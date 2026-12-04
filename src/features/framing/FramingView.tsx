@@ -19,6 +19,7 @@ import { SurfaceCard } from '../../components/ui';
 import {
   FRAMING_SCENES,
   getFramingScene,
+  type FramingSceneDefinition,
   type FramingSceneId,
 } from '../../data';
 import {
@@ -26,13 +27,21 @@ import {
   clampPanOffsets,
   FRAMING_MAX_ZOOM,
   FRAMING_MIN_ZOOM,
-  getAspectRatioNumeric,
   scoreCompositionChallenge,
 } from '../../engine';
 import type {
   AspectRatioPreset,
   CompositionGuideType,
 } from '../../types/photography';
+import { AiFramingCard } from './AiFramingCard';
+import {
+  analyzeImageForFraming,
+  rasterizeSourceToCanvas,
+  recomputeAiFramingForViewport,
+  resolveViewportAspect,
+  type DetectedSubject,
+  type FramingAspectOption,
+} from './aiFraming';
 import { FramingViewport } from './FramingViewport';
 
 const ASPECT_RATIOS: readonly AspectRatioPreset[] = [
@@ -63,11 +72,48 @@ interface LocalUploadedPhoto {
   aspect: number;
 }
 
+interface CropSnapshot {
+  zoom: number;
+  panX: number;
+  panY: number;
+  aspectRatio: FramingAspectOption;
+}
+
 type SliderStyleVars = CSSProperties & {
   '--attr-min': number;
   '--attr-max': number;
   '--control-value': number;
 };
+
+function buildSceneFallbackHint(scene: FramingSceneDefinition): DetectedSubject {
+  const { challenge } = scene;
+  const isPortrait =
+    challenge.mode === 'portrait-power-point' ||
+    challenge.subjectHeadTopY !== undefined;
+
+  return {
+    type: isPortrait ? 'portrait' : 'saliency',
+    label: isPortrait ? 'Portrait Subject' : 'Scene Focal Point',
+    confidence: 0.84,
+    box: isPortrait
+      ? {
+          x: clamp(challenge.subjectFocalPoint.x - 0.08, 0.04, 0.8),
+          y: clamp((challenge.subjectHeadTopY ?? 0.32) + 0.03, 0.04, 0.72),
+          width: 0.16,
+          height: 0.22,
+        }
+      : {
+          x: clamp(challenge.subjectFocalPoint.x - 0.16, 0.05, 0.65),
+          y: clamp(challenge.subjectFocalPoint.y - 0.16, 0.05, 0.65),
+          width: 0.32,
+          height: 0.32,
+        },
+    focalPoint: challenge.subjectFocalPoint,
+    headTopY: challenge.subjectHeadTopY,
+    gazeDirection: challenge.gazeDirection ?? 'center',
+    engine: 'canvas-saliency',
+  };
+}
 
 export function FramingView() {
   const initialScene = FRAMING_SCENES[0];
@@ -75,7 +121,7 @@ export function FramingView() {
   const [guide, setGuide] = useState<CompositionGuideType>(
     initialScene.challenge.recommendedGuide,
   );
-  const [aspectRatio, setAspectRatio] = useState<AspectRatioPreset>(
+  const [aspectRatio, setAspectRatio] = useState<FramingAspectOption>(
     initialScene.initialAspectRatio,
   );
   const [zoom, setZoom] = useState<number>(initialScene.initialZoom);
@@ -87,36 +133,102 @@ export function FramingView() {
     null,
   );
 
+  // Client-side AI Best Framing state
+  const [isAnalyzingAi, setIsAnalyzingAi] = useState(false);
+  const [aiStageLabel, setAiStageLabel] = useState('');
+  const [aiSubject, setAiSubject] = useState<DetectedSubject | null>(null);
+  const [aiEngineNote, setAiEngineNote] = useState('');
+  const [showAiOverlay, setShowAiOverlay] = useState(true);
+  const [beforeCrop, setBeforeCrop] = useState<CropSnapshot | null>(null);
+  const [isComparingBefore, setIsComparingBefore] = useState(false);
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const uploadedUrlRef = useRef<string | null>(null);
+  const sourceContainerRef = useRef<HTMLDivElement | null>(null);
+  const animRafRef = useRef<number | null>(null);
+  const analysisRunIdRef = useRef(0);
   const zoomSliderId = useId();
   const scoreProgressId = useId();
 
-  // Revoke any active object URL on unmount to prevent memory leaks
+  const cancelCropAnimation = () => {
+    if (animRafRef.current !== null) {
+      window.cancelAnimationFrame(animRafRef.current);
+      animRafRef.current = null;
+    }
+  };
+
+  // Revoke any active object URL & cancel pending animations on unmount
   useEffect(() => {
     return () => {
       if (uploadedUrlRef.current) {
         URL.revokeObjectURL(uploadedUrlRef.current);
       }
+      if (animRafRef.current !== null) {
+        window.cancelAnimationFrame(animRafRef.current);
+      }
     };
   }, []);
 
+  const clearAiAnalysis = () => {
+    analysisRunIdRef.current += 1;
+    cancelCropAnimation();
+    setIsAnalyzingAi(false);
+    setAiStageLabel('');
+    setAiSubject(null);
+    setAiEngineNote('');
+    setBeforeCrop(null);
+    setIsComparingBefore(false);
+  };
+
   const activeScene = getFramingScene(sceneId);
   const sourceAspect = uploadedPhoto?.aspect ?? activeScene.sourceAspect;
-  const viewportAspect = getAspectRatioNumeric(aspectRatio);
+
+  const displayAspectRatio =
+    isComparingBefore && beforeCrop ? beforeCrop.aspectRatio : aspectRatio;
+  const displayZoom = isComparingBefore && beforeCrop ? beforeCrop.zoom : zoom;
+  const displayPanX = isComparingBefore && beforeCrop ? beforeCrop.panX : panX;
+  const displayPanY = isComparingBefore && beforeCrop ? beforeCrop.panY : panY;
+
+  const viewportAspect = resolveViewportAspect(
+    displayAspectRatio,
+    sourceAspect,
+  );
+  const activeViewportAspect = resolveViewportAspect(aspectRatio, sourceAspect);
 
   const clamped = clampPanOffsets(
+    displayPanX,
+    displayPanY,
+    displayZoom,
+    sourceAspect,
+    viewportAspect,
+  );
+  const activeClamped = clampPanOffsets(
     panX,
     panY,
     zoom,
     sourceAspect,
-    viewportAspect,
+    activeViewportAspect,
   );
+
+  // Derive live AI framing analysis synchronously so aspect ratio or pan/zoom updates re-score at 0 latency
+  const aiAnalysis = aiSubject
+    ? recomputeAiFramingForViewport(
+        aiSubject,
+        {
+          zoom,
+          panX: activeClamped.panX,
+          panY: activeClamped.panY,
+          sourceAspect,
+          viewportAspect: activeViewportAspect,
+        },
+        aiEngineNote,
+      )
+    : null;
 
   const challengeScore = uploadedPhoto
     ? null
     : scoreCompositionChallenge(activeScene.challenge, {
-        zoom,
+        zoom: displayZoom,
         panX: clamped.panX,
         panY: clamped.panY,
         sourceAspect,
@@ -129,6 +241,7 @@ export function FramingView() {
       URL.revokeObjectURL(uploadedUrlRef.current);
       uploadedUrlRef.current = null;
     }
+    clearAiAnalysis();
     setUploadedPhoto(null);
     setSceneId(nextScene.id);
     setGuide(nextScene.challenge.recommendedGuide);
@@ -144,6 +257,7 @@ export function FramingView() {
     if (uploadedUrlRef.current) {
       URL.revokeObjectURL(uploadedUrlRef.current);
     }
+    clearAiAnalysis();
     const objectUrl = URL.createObjectURL(file);
     uploadedUrlRef.current = objectUrl;
     setUploadedPhoto({ url: objectUrl, name: file.name, aspect: 1.5 });
@@ -175,42 +289,57 @@ export function FramingView() {
       URL.revokeObjectURL(uploadedUrlRef.current);
       uploadedUrlRef.current = null;
     }
+    clearAiAnalysis();
     setUploadedPhoto(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
+    setAspectRatio(activeScene.initialAspectRatio);
     setZoom(activeScene.initialZoom);
     setPanX(activeScene.initialPanX);
     setPanY(activeScene.initialPanY);
   };
 
   const handlePanDelta = (dx: number, dy: number) => {
+    cancelCropAnimation();
+    setIsComparingBefore(false);
     const next = clampPanOffsets(
-      clamped.panX + dx,
-      clamped.panY + dy,
+      activeClamped.panX + dx,
+      activeClamped.panY + dy,
       zoom,
       sourceAspect,
-      viewportAspect,
+      activeViewportAspect,
     );
     setPanX(next.panX);
     setPanY(next.panY);
   };
 
   const handleSetZoom = (nextZoomValue: number) => {
+    cancelCropAnimation();
+    setIsComparingBefore(false);
     const safeZoom = clamp(nextZoomValue, FRAMING_MIN_ZOOM, FRAMING_MAX_ZOOM);
     const next = clampPanOffsets(
-      clamped.panX,
-      clamped.panY,
+      activeClamped.panX,
+      activeClamped.panY,
       safeZoom,
       sourceAspect,
-      viewportAspect,
+      activeViewportAspect,
     );
     setZoom(safeZoom);
     setPanX(next.panX);
     setPanY(next.panY);
   };
 
+  const handleSelectAspectRatio = (nextRatio: FramingAspectOption) => {
+    cancelCropAnimation();
+    setIsComparingBefore(false);
+    setAspectRatio(nextRatio);
+  };
+
   const handleResetCrop = () => {
+    cancelCropAnimation();
+    setIsComparingBefore(false);
+    setBeforeCrop(null);
     if (uploadedPhoto) {
       setZoom(1.1);
       setPanX(0);
@@ -222,10 +351,121 @@ export function FramingView() {
     }
   };
 
+  const handleAnalyzeBestFraming = async () => {
+    const runId = analysisRunIdRef.current + 1;
+    analysisRunIdRef.current = runId;
+    setIsAnalyzingAi(true);
+    setAiStageLabel('Preparing local image pixels...');
+
+    try {
+      const container = sourceContainerRef.current;
+      const sourceElement =
+        container?.querySelector('img') ?? container?.querySelector('svg') ?? null;
+
+      const canvas = await rasterizeSourceToCanvas(sourceElement);
+      if (analysisRunIdRef.current !== runId) {
+        return;
+      }
+
+      const result = await analyzeImageForFraming(
+        canvas,
+        {
+          zoom,
+          panX: activeClamped.panX,
+          panY: activeClamped.panY,
+          sourceAspect,
+          viewportAspect: activeViewportAspect,
+        },
+        {
+          fallbackSubjectHint: uploadedPhoto
+            ? undefined
+            : buildSceneFallbackHint(activeScene),
+          onStageChange: (label) => {
+            if (analysisRunIdRef.current === runId) {
+              setAiStageLabel(label);
+            }
+          },
+        },
+      );
+
+      if (analysisRunIdRef.current !== runId) {
+        return;
+      }
+
+      setAiSubject(result.subject);
+      setAiEngineNote(result.engineNote);
+      setShowAiOverlay(true);
+    } finally {
+      if (analysisRunIdRef.current === runId) {
+        setIsAnalyzingAi(false);
+        setAiStageLabel('');
+      }
+    }
+  };
+
+  const handleApplyAiFraming = () => {
+    if (!aiAnalysis) {
+      return;
+    }
+
+    cancelCropAnimation();
+    setIsComparingBefore(false);
+
+    // Preserve user's pre-apply framing for Hold: Before / After
+    setBeforeCrop({
+      zoom,
+      panX: activeClamped.panX,
+      panY: activeClamped.panY,
+      aspectRatio,
+    });
+
+    const targetZoom = aiAnalysis.suggestedCrop.zoom;
+    const targetPanX = aiAnalysis.suggestedCrop.panX;
+    const targetPanY = aiAnalysis.suggestedCrop.panY;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || typeof window.requestAnimationFrame !== 'function') {
+      setZoom(targetZoom);
+      setPanX(targetPanX);
+      setPanY(targetPanY);
+      return;
+    }
+
+    const startZoom = zoom;
+    const startPanX = activeClamped.panX;
+    const startPanY = activeClamped.panY;
+    const durationMs = 320;
+    let startTime: number | null = null;
+
+    const step = (now: number) => {
+      if (startTime === null) {
+        startTime = now;
+      }
+      const t = clamp((now - startTime) / durationMs, 0, 1);
+      // Smooth cubic ease-out
+      const eased = 1 - Math.pow(1 - t, 3);
+      setZoom(startZoom + (targetZoom - startZoom) * eased);
+      setPanX(startPanX + (targetPanX - startPanX) * eased);
+      setPanY(startPanY + (targetPanY - startPanY) * eased);
+
+      if (t < 1) {
+        animRafRef.current = window.requestAnimationFrame(step);
+      } else {
+        animRafRef.current = null;
+      }
+    };
+
+    animRafRef.current = window.requestAnimationFrame(step);
+  };
+
   const zoomSliderStyle: SliderStyleVars = {
     '--attr-min': FRAMING_MIN_ZOOM,
     '--attr-max': FRAMING_MAX_ZOOM,
-    '--control-value': zoom,
+    '--control-value': displayZoom,
   };
 
   return (
@@ -243,8 +483,8 @@ export function FramingView() {
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-muted">
           Pan and zoom inside a neutral darkroom viewfinder, toggle classic
-          composition guides, test your own photos locally, or complete live
-          composition challenges.
+          composition guides, test your own photos locally, or run client-side
+          AI framing analysis.
         </p>
       </div>
 
@@ -256,17 +496,21 @@ export function FramingView() {
             uploadedPhotoUrl={uploadedPhoto?.url ?? null}
             uploadedPhotoName={uploadedPhoto?.name ?? null}
             sourceAspect={sourceAspect}
-            aspectRatio={aspectRatio}
+            aspectRatio={displayAspectRatio}
             guide={guide}
             flipSpiralH={flipSpiralH}
             flipSpiralV={flipSpiralV}
-            zoom={zoom}
+            zoom={displayZoom}
             panX={clamped.panX}
             panY={clamped.panY}
             challengeTargetPoint={
               uploadedPhoto ? undefined : activeScene.challenge.targetPoint
             }
             challengePassed={challengeScore?.passed ?? false}
+            aiAnalysis={aiAnalysis}
+            showAiOverlay={showAiOverlay}
+            isComparingBefore={isComparingBefore}
+            sourceContainerRef={sourceContainerRef}
             onPanDelta={handlePanDelta}
             onZoomDelta={(delta) => handleSetZoom(zoom + delta)}
             onDropImageFile={handleLocalFile}
@@ -348,7 +592,10 @@ export function FramingView() {
               </ul>
             </SurfaceCard>
           ) : (
-            <SurfaceCard variant="panel" className="flex items-center justify-between gap-3 p-4">
+            <SurfaceCard
+              variant="panel"
+              className="flex items-center justify-between gap-3 p-4"
+            >
               <div className="flex items-center gap-2.5 text-xs text-slate-700">
                 <ShieldCheck
                   aria-hidden="true"
@@ -391,6 +638,64 @@ export function FramingView() {
             </button>
           </div>
 
+          {/* Client-Side AI Framing Assistant */}
+          <AiFramingCard
+            aspectRatio={aspectRatio}
+            onSelectAspectRatio={handleSelectAspectRatio}
+            isAnalyzing={isAnalyzingAi}
+            stageLabel={aiStageLabel}
+            analysis={aiAnalysis}
+            showAiOverlay={showAiOverlay}
+            onToggleAiOverlay={() => setShowAiOverlay((prev) => !prev)}
+            onAnalyze={() => {
+              void handleAnalyzeBestFraming();
+            }}
+            onApplyAiFraming={handleApplyAiFraming}
+            canCompareBeforeAfter={beforeCrop !== null}
+            isComparingBefore={isComparingBefore}
+            onStartCompareBefore={() => {
+              if (beforeCrop) {
+                setIsComparingBefore(true);
+              }
+            }}
+            onEndCompareBefore={() => setIsComparingBefore(false)}
+          />
+
+          {/* Client-Side Local Photo Upload */}
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-panel/60 p-4">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              aria-label="Upload local photo for framing practice"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) {
+                  handleLocalFile(file);
+                }
+              }}
+              className="sr-only"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold text-ink">
+                  Test Your Own Photo
+                </p>
+                <p className="mt-0.5 text-[11px] text-ink-muted">
+                  100% local via browser preview — never uploaded.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-accent shadow-xs ring-1 ring-slate-200 transition-colors hover:bg-blue-50"
+              >
+                <ImagePlus aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Upload Photo</span>
+              </button>
+            </div>
+          </div>
+
           {/* 3 Interactive Composition Challenges / Sample Scenes */}
           <div>
             <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-ink">
@@ -429,41 +734,6 @@ export function FramingView() {
                   </button>
                 );
               })}
-            </div>
-          </div>
-
-          {/* Client-Side Local Photo Upload */}
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-panel/60 p-4">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              aria-label="Upload local photo for framing practice"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) {
-                  handleLocalFile(file);
-                }
-              }}
-              className="sr-only"
-            />
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold text-ink">
-                  Test Your Own Photo
-                </p>
-                <p className="mt-0.5 text-[11px] text-ink-muted">
-                  100% local via browser preview — never uploaded.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-accent shadow-xs ring-1 ring-slate-200 transition-colors hover:bg-blue-50"
-              >
-                <ImagePlus aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>Upload Photo</span>
-              </button>
             </div>
           </div>
 
@@ -548,7 +818,7 @@ export function FramingView() {
                     key={ratio}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setAspectRatio(ratio)}
+                    onClick={() => handleSelectAspectRatio(ratio)}
                     className={`min-h-8 flex-1 rounded-full px-2.5 py-1 font-mono text-xs font-medium transition-colors ${
                       active
                         ? 'bg-accent text-white shadow-xs'
@@ -573,7 +843,7 @@ export function FramingView() {
                 <span>Crop Zoom</span>
               </label>
               <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-xs font-semibold text-ink ring-1 ring-slate-200/80">
-                {zoom.toFixed(2)}×
+                {displayZoom.toFixed(2)}×
               </span>
             </div>
 
@@ -581,7 +851,7 @@ export function FramingView() {
               <button
                 type="button"
                 aria-label="Zoom out"
-                disabled={zoom <= FRAMING_MIN_ZOOM}
+                disabled={displayZoom <= FRAMING_MIN_ZOOM}
                 onClick={() => handleSetZoom(zoom - 0.15)}
                 className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200/90 hover:bg-slate-100 disabled:opacity-40"
               >
@@ -593,8 +863,8 @@ export function FramingView() {
                 min={FRAMING_MIN_ZOOM}
                 max={FRAMING_MAX_ZOOM}
                 step={0.05}
-                value={zoom}
-                aria-valuetext={`Zoom ${zoom.toFixed(2)}x`}
+                value={displayZoom}
+                aria-valuetext={`Zoom ${displayZoom.toFixed(2)}x`}
                 style={zoomSliderStyle}
                 onChange={(event) => handleSetZoom(Number(event.target.value))}
                 className="snap-slider"
@@ -602,7 +872,7 @@ export function FramingView() {
               <button
                 type="button"
                 aria-label="Zoom in"
-                disabled={zoom >= FRAMING_MAX_ZOOM}
+                disabled={displayZoom >= FRAMING_MAX_ZOOM}
                 onClick={() => handleSetZoom(zoom + 0.15)}
                 className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200/90 hover:bg-slate-100 disabled:opacity-40"
               >

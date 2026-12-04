@@ -1,4 +1,11 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FramingView } from '../FramingView';
 
@@ -77,9 +84,66 @@ describe('Phase 2 Framing & Composition Sandbox', () => {
       'src',
       'blob:local-test-photo',
     );
-    expect(screen.getByText(/never uploaded to any server/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/never uploaded to any server/i),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     expect(revokeSpy).toHaveBeenCalledWith('blob:local-test-photo');
+  });
+
+  it('runs client-side AI Best Framing Analysis, toggles dashed overlays, applies crop, and supports Before/After compare', async () => {
+    render(<FramingView />);
+
+    // Privacy badge is displayed prominently
+    expect(
+      screen.getByText(
+        /Runs 100% in your browser — your photos never leave your device\./i,
+      ),
+    ).toBeInTheDocument();
+
+    // Aspect ratio selector inside AI Framing Assistant supports Original & standard crops
+    const aiRatioGroup = screen.getByRole('group', {
+      name: 'AI framing aspect ratio',
+    });
+    fireEvent.click(
+      within(aiRatioGroup).getByRole('button', { name: 'Original' }),
+    );
+    expect(screen.getByText('Aspect Original')).toBeInTheDocument();
+
+    // Trigger AI Best Framing Analysis
+    fireEvent.click(
+      screen.getByRole('button', { name: /Analyze Best Framing/i }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('AI Suggestion')).toBeInTheDocument();
+    });
+
+    // Dashed subject box + suggested crop overlay appear and can be toggled
+    expect(screen.getByTestId('ai-framing-overlay')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Hide AI Guides/i }));
+    expect(screen.queryByTestId('ai-framing-overlay')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Show AI Guides/i }));
+    expect(screen.getByTestId('ai-framing-overlay')).toBeInTheDocument();
+
+    // Before/After compare button starts disabled until Apply AI Framing is clicked
+    const compareBtn = screen.getByRole('button', {
+      name: /Hold: Before \/ After/i,
+    });
+    expect(compareBtn).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: /Apply AI Framing/i }));
+    expect(compareBtn).toBeEnabled();
+
+    // Hold Before/After reveals BEFORE badge and releases cleanly
+    fireEvent.pointerDown(compareBtn);
+    expect(
+      screen.getByText(/BEFORE · Original Framing/i),
+    ).toBeInTheDocument();
+    fireEvent.pointerUp(compareBtn);
+    expect(
+      screen.queryByText(/BEFORE · Original Framing/i),
+    ).not.toBeInTheDocument();
   });
 });

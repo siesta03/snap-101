@@ -21,6 +21,11 @@ export default defineConfig({
               test: /[\\/]node_modules[\\/]@react-three[\\/]/,
               priority: 15,
             },
+            {
+              name: 'mediapipe-vendor',
+              test: /[\\/]node_modules[\\/]@mediapipe[\\/]/,
+              priority: 15,
+            },
           ],
         },
       },
