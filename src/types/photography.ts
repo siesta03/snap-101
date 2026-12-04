@@ -64,6 +64,13 @@ export type CompositionGuideType =
 
 export type AspectRatioPreset = '3:2' | '4:5' | '16:9' | '1:1' | '9:16';
 
+export type StudioSubjectId = 'bust' | 'product' | 'reflective';
+
+export interface StudioBackdropSettings {
+  colorHex: string; // '#FFFFFF', '#141619', etc.
+  brightness: number; // 0.0 (unlit) to 2.5 (high-key blown out)
+}
+
 export interface StudioLight {
   id: string;
   name: string;

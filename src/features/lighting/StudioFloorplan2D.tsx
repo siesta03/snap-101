@@ -2,15 +2,16 @@ import { useRef, useState } from 'react';
 import {
   calculateLightColorHex,
   clamp,
+  STUDIO_MAX_BACKDROP_BRIGHTNESS,
   STUDIO_MAX_DISTANCE_M,
   STUDIO_MIN_DISTANCE_M,
 } from '../../engine';
 import { useLightingStore } from '../../store';
-import type { StudioLight } from '../../types/photography';
+import type { StudioLight, StudioSubjectId } from '../../types/photography';
 
 const VIEW_SIZE = 240;
 const CENTER = VIEW_SIZE / 2;
-const MAX_RADAR_R = 96;
+const MAX_RADAR_R = 94;
 
 const ROLE_SHORT_LABELS: Record<StudioLight['role'], string> = {
   key: 'K',
@@ -31,12 +32,90 @@ function lightToRadarXY(light: StudioLight): { x: number; y: number } {
   };
 }
 
+function FloorplanSubjectIcon({ subjectId }: { subjectId: StudioSubjectId }) {
+  if (subjectId === 'product') {
+    return (
+      <g data-testid="floorplan-subject-product">
+        <rect
+          x={CENTER - 13}
+          y={CENTER - 13}
+          width="26"
+          height="26"
+          rx="5"
+          fill="#475569"
+          stroke="#CBD5E1"
+          strokeWidth="1.2"
+        />
+        <circle
+          cx={CENTER}
+          cy={CENTER}
+          r="8.5"
+          fill="#E2E8F0"
+          stroke="#0F172A"
+          strokeWidth="1"
+        />
+        <circle cx={CENTER} cy={CENTER} r="3.5" fill="#D97706" />
+      </g>
+    );
+  }
+
+  if (subjectId === 'reflective') {
+    return (
+      <g data-testid="floorplan-subject-reflective">
+        <circle
+          cx={CENTER - 5}
+          cy={CENTER}
+          r="9"
+          fill="#F8FAFC"
+          stroke="#38BDF8"
+          strokeWidth="1.4"
+        />
+        <polygon
+          points={`${CENTER + 4},${CENTER + 9} ${CENTER + 14},${CENTER + 6} ${CENTER + 8},${CENTER - 7}`}
+          fill="#93C5FD"
+          stroke="#E0F2FE"
+          strokeWidth="1"
+        />
+      </g>
+    );
+  }
+
+  return (
+    <g data-testid="floorplan-subject-bust">
+      <ellipse
+        cx={CENTER}
+        cy={CENTER - 2}
+        rx="14"
+        ry="8"
+        fill="#475569"
+        stroke="#CBD5E1"
+        strokeWidth="1.2"
+      />
+      <circle
+        cx={CENTER}
+        cy={CENTER}
+        r="7.5"
+        fill="#CBD5E1"
+        stroke="#0F172A"
+        strokeWidth="1"
+      />
+      {/* Nose direction pointer toward front camera (+Z / bottom) */}
+      <polygon
+        points={`${CENTER - 3},${CENTER + 7} ${CENTER + 3},${CENTER + 7} ${CENTER},${CENTER + 12}`}
+        fill="#F8FAFC"
+      />
+    </g>
+  );
+}
+
 export function StudioFloorplan2D() {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
 
   const lights = useLightingStore((state) => state.lights);
   const selectedLightId = useLightingStore((state) => state.selectedLightId);
+  const subjectId = useLightingStore((state) => state.subjectId);
+  const backdrop = useLightingStore((state) => state.backdrop);
   const selectLight = useLightingStore((state) => state.selectLight);
   const updateLight = useLightingStore((state) => state.updateLight);
 
@@ -102,14 +181,25 @@ export function StudioFloorplan2D() {
     }
   };
 
+  const backdropGlowOpacity = clamp(
+    0.15 + (backdrop.brightness / STUDIO_MAX_BACKDROP_BRIGHTNESS) * 0.7,
+    0.15,
+    0.85,
+  );
+
   return (
     <div className="overflow-hidden rounded-[1.5rem] bg-darkroom p-4 text-slate-100 ring-1 ring-black/15 shadow-md">
       <div className="flex items-center justify-between gap-2 pb-2">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300">
           Top-Down Floorplan
         </p>
-        <span className="font-mono text-[10px] text-slate-400">
-          Drag K / F / R
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+          <span
+            aria-hidden="true"
+            style={{ backgroundColor: backdrop.colorHex }}
+            className="h-2.5 w-2.5 rounded-full ring-1 ring-white/30"
+          />
+          <span>BG {backdrop.brightness.toFixed(1)}×</span>
         </span>
       </div>
 
@@ -117,10 +207,40 @@ export function StudioFloorplan2D() {
         ref={svgRef}
         viewBox={`0 0 ${VIEW_SIZE} ${VIEW_SIZE}`}
         role="img"
-        aria-label="Top-down 2D studio floorplan showing subject, camera, and movable Key, Fill, and Rim lights"
+        aria-label={`Top-down 2D studio floorplan showing ${subjectId} subject, backdrop ${backdrop.colorHex}, camera, and movable Key, Fill, and Rim lights`}
         style={{ touchAction: 'none' }}
         className="mx-auto block aspect-square w-full max-w-[16rem] select-none rounded-2xl bg-darkroom-elevated ring-1 ring-white/10"
       >
+        {/* Synchronized Curved Cyclorama Backdrop Wall along top (-Z) */}
+        <g data-testid="floorplan-backdrop-arc">
+          <path
+            d="M 28 32 Q 120 12 212 32"
+            fill="none"
+            stroke={backdrop.colorHex}
+            strokeWidth={6 + backdrop.brightness * 3.5}
+            strokeLinecap="round"
+            opacity={backdropGlowOpacity * 0.45}
+          />
+          <path
+            d="M 28 32 Q 120 12 212 32"
+            fill="none"
+            stroke={backdrop.colorHex}
+            strokeWidth="4.5"
+            strokeLinecap="round"
+            opacity={clamp(0.45 + backdrop.brightness * 0.35, 0.45, 1)}
+          />
+          <text
+            x={CENTER}
+            y="14"
+            textAnchor="middle"
+            fill="rgba(226,232,240,0.75)"
+            fontSize="7"
+            fontFamily="monospace"
+          >
+            BACKDROP
+          </text>
+        </g>
+
         {/* Concentric distance rings (1m, 2m, 3m) */}
         {[1, 2, 3].map((meters) => {
           const r = (meters / STUDIO_MAX_DISTANCE_M) * MAX_RADAR_R;
@@ -148,8 +268,12 @@ export function StudioFloorplan2D() {
         })}
 
         {/* Studio cardinal axes */}
-        <g stroke="rgba(255,255,255,0.08)" strokeWidth="1" strokeDasharray="3 3">
-          <line x1={CENTER} y1="16" x2={CENTER} y2={VIEW_SIZE - 16} />
+        <g
+          stroke="rgba(255,255,255,0.08)"
+          strokeWidth="1"
+          strokeDasharray="3 3"
+        >
+          <line x1={CENTER} y1="24" x2={CENTER} y2={VIEW_SIZE - 18} />
           <line x1="16" y1={CENTER} x2={VIEW_SIZE - 16} y2={CENTER} />
         </g>
 
@@ -179,31 +303,8 @@ export function StudioFloorplan2D() {
           );
         })}
 
-        {/* Centered Subject Bust Icon facing downward (toward Camera at 0°) */}
-        <g>
-          <ellipse
-            cx={CENTER}
-            cy={CENTER - 2}
-            rx="14"
-            ry="8"
-            fill="#475569"
-            stroke="#CBD5E1"
-            strokeWidth="1.2"
-          />
-          <circle
-            cx={CENTER}
-            cy={CENTER}
-            r="7.5"
-            fill="#CBD5E1"
-            stroke="#0F172A"
-            strokeWidth="1"
-          />
-          {/* Nose direction pointer toward front camera (+Z / bottom) */}
-          <polygon
-            points={`${CENTER - 3},${CENTER + 7} ${CENTER + 3},${CENTER + 7} ${CENTER},${CENTER + 12}`}
-            fill="#F8FAFC"
-          />
-        </g>
+        {/* Dynamic Centered Subject Icon */}
+        <FloorplanSubjectIcon subjectId={subjectId} />
 
         {/* Camera Icon at 0° Front (bottom of floorplan) */}
         <g transform={`translate(${CENTER}, ${VIEW_SIZE - 17})`}>
@@ -285,7 +386,7 @@ export function StudioFloorplan2D() {
       </svg>
 
       {/* Compact legend */}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-3 font-mono text-[10px] text-slate-300">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2 font-mono text-[10px] text-slate-300">
         {lights.map((light) => (
           <button
             key={light.id}

@@ -1,17 +1,27 @@
-import type { StudioLight } from '../types/photography';
+import type {
+  StudioBackdropSettings,
+  StudioLight,
+  StudioSubjectId,
+} from '../types/photography';
 
 export type LightingPresetId =
   | 'rembrandt'
   | 'butterfly'
   | 'split'
   | 'loop'
-  | 'rim-backlight';
+  | 'rim-backlight'
+  | 'high-key-silhouette'
+  | 'high-key-bright'
+  | 'clamshell-beauty'
+  | 'low-key-dramatic'
+  | 'dual-gel-editorial';
 
 export interface LightingPresetDefinition {
   id: LightingPresetId;
   name: string;
   shortNote: string;
   lights: readonly StudioLight[];
+  backdrop: StudioBackdropSettings;
 }
 
 export interface StudioGelOption {
@@ -19,6 +29,76 @@ export interface StudioGelOption {
   label: string;
   hex: string;
 }
+
+export interface StudioBackdropSwatch {
+  id: string;
+  label: string;
+  hex: string;
+  suggestedBrightness: number;
+}
+
+export interface StudioSubjectOption {
+  id: StudioSubjectId;
+  label: string;
+  shortNote: string;
+}
+
+export const STUDIO_SUBJECTS: readonly StudioSubjectOption[] = [
+  {
+    id: 'bust',
+    label: 'Portrait Bust',
+    shortNote: 'Matte sculpted bust for facial shadow patterns',
+  },
+  {
+    id: 'product',
+    label: 'Product Bottle',
+    shortNote: 'Frosted glass bottle & metallic cap on plinth',
+  },
+  {
+    id: 'reflective',
+    label: 'Chrome & Glass',
+    shortNote: 'Mirror chrome sphere & prism showing live reflections',
+  },
+] as const;
+
+export const STUDIO_BACKDROP_SWATCHES: readonly StudioBackdropSwatch[] = [
+  {
+    id: 'high-key-white',
+    label: 'Pure White',
+    hex: '#FFFFFF',
+    suggestedBrightness: 2.1,
+  },
+  {
+    id: 'studio-gray',
+    label: 'Studio Gray',
+    hex: '#D1D5DB',
+    suggestedBrightness: 0.7,
+  },
+  {
+    id: 'deep-darkroom',
+    label: 'Darkroom',
+    hex: '#141619',
+    suggestedBrightness: 0.15,
+  },
+  {
+    id: 'warm-sand',
+    label: 'Warm Sand',
+    hex: '#F5E6D3',
+    suggestedBrightness: 1.25,
+  },
+  {
+    id: 'studio-blue',
+    label: 'Studio Blue',
+    hex: '#93C5FD',
+    suggestedBrightness: 1.35,
+  },
+  {
+    id: 'coral-pink',
+    label: 'Coral Pink',
+    hex: '#FDA4AF',
+    suggestedBrightness: 1.35,
+  },
+] as const;
 
 export const STUDIO_GEL_SWATCHES: readonly StudioGelOption[] = [
   { id: 'neutral', label: 'Neutral', hex: '#FFFFFF' },
@@ -33,6 +113,7 @@ export const LIGHTING_PRESETS: readonly LightingPresetDefinition[] = [
     id: 'rembrandt',
     name: 'Rembrandt',
     shortNote: '45° elevated key · classic cheek triangle',
+    backdrop: { colorHex: '#141619', brightness: 0.15 },
     lights: [
       {
         id: 'key',
@@ -82,6 +163,7 @@ export const LIGHTING_PRESETS: readonly LightingPresetDefinition[] = [
     id: 'butterfly',
     name: 'Butterfly / Paramount',
     shortNote: 'High centered key · beauty glamour shadow',
+    backdrop: { colorHex: '#141619', brightness: 0.25 },
     lights: [
       {
         id: 'key',
@@ -131,6 +213,7 @@ export const LIGHTING_PRESETS: readonly LightingPresetDefinition[] = [
     id: 'split',
     name: 'Split',
     shortNote: '90° side key · dramatic 50/50 contrast',
+    backdrop: { colorHex: '#141619', brightness: 0.1 },
     lights: [
       {
         id: 'key',
@@ -180,6 +263,7 @@ export const LIGHTING_PRESETS: readonly LightingPresetDefinition[] = [
     id: 'loop',
     name: 'Loop',
     shortNote: '30° key · soft cheek loop & approachable fill',
+    backdrop: { colorHex: '#D1D5DB', brightness: 0.45 },
     lights: [
       {
         id: 'key',
@@ -229,6 +313,7 @@ export const LIGHTING_PRESETS: readonly LightingPresetDefinition[] = [
     id: 'rim-backlight',
     name: 'Rim Backlight',
     shortNote: 'Dominant rear lights · crisp silhouette halo',
+    backdrop: { colorHex: '#141619', brightness: 0.08 },
     lights: [
       {
         id: 'key',
@@ -269,6 +354,256 @@ export const LIGHTING_PRESETS: readonly LightingPresetDefinition[] = [
         powerStops: 1.3,
         softness: 0.25,
         kelvin: 3800,
+        modifier: 'snoot',
+        gelColorHex: '#FFBE76',
+      },
+    ],
+  },
+  {
+    id: 'high-key-silhouette',
+    name: 'High-Key Silhouette',
+    shortNote: 'Front lights off · pure white blown-out backdrop',
+    backdrop: { colorHex: '#FFFFFF', brightness: 2.2 },
+    lights: [
+      {
+        id: 'key',
+        name: 'Key Light',
+        role: 'key',
+        enabled: false,
+        angleDeg: 35,
+        elevationDeg: 30,
+        distanceM: 2.0,
+        powerStops: 0,
+        softness: 0.7,
+        kelvin: 5500,
+        modifier: 'softbox',
+        gelColorHex: '#FFFFFF',
+      },
+      {
+        id: 'fill',
+        name: 'Fill Light',
+        role: 'fill',
+        enabled: false,
+        angleDeg: -40,
+        elevationDeg: 10,
+        distanceM: 2.4,
+        powerStops: -1.5,
+        softness: 0.9,
+        kelvin: 5500,
+        modifier: 'umbrella',
+        gelColorHex: '#FFFFFF',
+      },
+      {
+        id: 'rim',
+        name: 'Rim / Hair Light',
+        role: 'rim',
+        enabled: true,
+        angleDeg: 155,
+        elevationDeg: 34,
+        distanceM: 2.1,
+        powerStops: -0.4,
+        softness: 0.25,
+        kelvin: 5600,
+        modifier: 'snoot',
+        gelColorHex: '#FFFFFF',
+      },
+    ],
+  },
+  {
+    id: 'high-key-bright',
+    name: 'High-Key Bright Studio',
+    shortNote: 'Pure white sweep · airy soft front key & fill',
+    backdrop: { colorHex: '#FFFFFF', brightness: 2.1 },
+    lights: [
+      {
+        id: 'key',
+        name: 'Key Light',
+        role: 'key',
+        enabled: true,
+        angleDeg: 22,
+        elevationDeg: 28,
+        distanceM: 1.9,
+        powerStops: 0.8,
+        softness: 0.9,
+        kelvin: 5500,
+        modifier: 'softbox',
+        gelColorHex: '#FFFFFF',
+      },
+      {
+        id: 'fill',
+        name: 'Fill Light',
+        role: 'fill',
+        enabled: true,
+        angleDeg: -28,
+        elevationDeg: 12,
+        distanceM: 2.0,
+        powerStops: 0.1,
+        softness: 0.95,
+        kelvin: 5600,
+        modifier: 'umbrella',
+        gelColorHex: '#FFFFFF',
+      },
+      {
+        id: 'rim',
+        name: 'Rim / Hair Light',
+        role: 'rim',
+        enabled: true,
+        angleDeg: 170,
+        elevationDeg: 45,
+        distanceM: 2.2,
+        powerStops: -0.2,
+        softness: 0.7,
+        kelvin: 5800,
+        modifier: 'softbox',
+        gelColorHex: '#FFFFFF',
+      },
+    ],
+  },
+  {
+    id: 'clamshell-beauty',
+    name: 'Clamshell Beauty',
+    shortNote: 'High key + lower front fill · smooth beauty glow',
+    backdrop: { colorHex: '#D1D5DB', brightness: 0.75 },
+    lights: [
+      {
+        id: 'key',
+        name: 'Key Light',
+        role: 'key',
+        enabled: true,
+        angleDeg: 0,
+        elevationDeg: 38,
+        distanceM: 1.8,
+        powerStops: 0.9,
+        softness: 0.8,
+        kelvin: 5500,
+        modifier: 'softbox',
+        gelColorHex: '#FFFFFF',
+      },
+      {
+        id: 'fill',
+        name: 'Fill Light',
+        role: 'fill',
+        enabled: true,
+        angleDeg: 0,
+        elevationDeg: -14,
+        distanceM: 1.9,
+        powerStops: -0.2,
+        softness: 0.92,
+        kelvin: 5600,
+        modifier: 'umbrella',
+        gelColorHex: '#FFFFFF',
+      },
+      {
+        id: 'rim',
+        name: 'Rim / Hair Light',
+        role: 'rim',
+        enabled: true,
+        angleDeg: 180,
+        elevationDeg: 50,
+        distanceM: 2.2,
+        powerStops: -0.5,
+        softness: 0.5,
+        kelvin: 5800,
+        modifier: 'softbox',
+        gelColorHex: '#FFFFFF',
+      },
+    ],
+  },
+  {
+    id: 'low-key-dramatic',
+    name: 'Low-Key Dramatic',
+    shortNote: 'Near-black sweep · single hard chiaroscuro key',
+    backdrop: { colorHex: '#141619', brightness: 0.0 },
+    lights: [
+      {
+        id: 'key',
+        name: 'Key Light',
+        role: 'key',
+        enabled: true,
+        angleDeg: 70,
+        elevationDeg: 24,
+        distanceM: 1.85,
+        powerStops: 1.1,
+        softness: 0.15,
+        kelvin: 5000,
+        modifier: 'bare',
+        gelColorHex: '#FFFFFF',
+      },
+      {
+        id: 'fill',
+        name: 'Fill Light',
+        role: 'fill',
+        enabled: false,
+        angleDeg: -50,
+        elevationDeg: 8,
+        distanceM: 2.6,
+        powerStops: -2.8,
+        softness: 0.8,
+        kelvin: 5500,
+        modifier: 'umbrella',
+        gelColorHex: '#FFFFFF',
+      },
+      {
+        id: 'rim',
+        name: 'Rim / Hair Light',
+        role: 'rim',
+        enabled: false,
+        angleDeg: -145,
+        elevationDeg: 38,
+        distanceM: 2.3,
+        powerStops: -1.0,
+        softness: 0.3,
+        kelvin: 5500,
+        modifier: 'snoot',
+        gelColorHex: '#FFFFFF',
+      },
+    ],
+  },
+  {
+    id: 'dual-gel-editorial',
+    name: 'Dual-Gel Editorial',
+    shortNote: 'Cool Cyan key + warm Amber rim on dark sweep',
+    backdrop: { colorHex: '#141619', brightness: 0.12 },
+    lights: [
+      {
+        id: 'key',
+        name: 'Key Light',
+        role: 'key',
+        enabled: true,
+        angleDeg: 50,
+        elevationDeg: 28,
+        distanceM: 1.9,
+        powerStops: 0.9,
+        softness: 0.45,
+        kelvin: 6400,
+        modifier: 'softbox',
+        gelColorHex: '#81ECEC',
+      },
+      {
+        id: 'fill',
+        name: 'Fill Light',
+        role: 'fill',
+        enabled: false,
+        angleDeg: -50,
+        elevationDeg: 10,
+        distanceM: 2.5,
+        powerStops: -2.0,
+        softness: 0.8,
+        kelvin: 5600,
+        modifier: 'umbrella',
+        gelColorHex: '#FFFFFF',
+      },
+      {
+        id: 'rim',
+        name: 'Rim / Hair Light',
+        role: 'rim',
+        enabled: true,
+        angleDeg: -130,
+        elevationDeg: 34,
+        distanceM: 1.85,
+        powerStops: 1.0,
+        softness: 0.3,
+        kelvin: 3600,
         modifier: 'snoot',
         gelColorHex: '#FFBE76',
       },

@@ -14,12 +14,16 @@ export type {
 export {
   getLightingPreset,
   LIGHTING_PRESETS,
+  STUDIO_BACKDROP_SWATCHES,
   STUDIO_GEL_SWATCHES,
+  STUDIO_SUBJECTS,
 } from './lightingPresets';
 export type {
   LightingPresetDefinition,
   LightingPresetId,
+  StudioBackdropSwatch,
   StudioGelOption,
+  StudioSubjectOption,
 } from './lightingPresets';
 export { KNOWLEDGE_TRACKS, NAV_TABS } from './navigation';
 export type { KnowledgeTrackPreview, NavTabDefinition } from './navigation';

@@ -10,7 +10,8 @@ import { StudioScene3D } from './StudioScene3D';
 export function LightingView() {
   const [cameraResetCounter, setCameraResetCounter] = useState(0);
   const lights = useLightingStore((state) => state.lights);
-  const detectedPattern = detectStudioLightingPattern(lights);
+  const backdrop = useLightingStore((state) => state.backdrop);
+  const detectedPattern = detectStudioLightingPattern(lights, backdrop);
 
   return (
     <div className="space-y-6">
@@ -26,8 +27,9 @@ export function LightingView() {
           3D Studio Lighting Visualizer
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-muted">
-          Position Key, Fill, and Rim lights in 3D space or drag them across the
-          top-down floorplan to study classic portrait shadow patterns live.
+          Position Key, Fill, and Rim lights in 3D space, switch portrait,
+          product, and reflective chrome subjects, and dial bright or colored
+          cyclorama backdrops for silhouettes and editorial moods.
         </p>
       </div>
 
@@ -61,7 +63,7 @@ export function LightingView() {
                 </p>
               </div>
 
-              <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-200/80 pt-4">
+              <dl className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-200/80 pt-4 sm:grid-cols-4">
                 {lights.map((light) => (
                   <div
                     key={light.id}
@@ -75,12 +77,25 @@ export function LightingView() {
                     </dd>
                   </div>
                 ))}
+                <div className="rounded-xl bg-panel px-2.5 py-2 text-center">
+                  <dt className="truncate text-[10px] font-semibold uppercase text-ink-muted">
+                    Backdrop
+                  </dt>
+                  <dd className="mt-0.5 inline-flex items-center justify-center gap-1 font-mono text-xs font-semibold text-ink">
+                    <span
+                      aria-hidden="true"
+                      style={{ backgroundColor: backdrop.colorHex }}
+                      className="h-2.5 w-2.5 rounded-full ring-1 ring-black/20"
+                    />
+                    <span>{backdrop.brightness.toFixed(1)}×</span>
+                  </dd>
+                </div>
               </dl>
             </SurfaceCard>
           </div>
         </div>
 
-        {/* Right: Soft UI Presets + Movable Light Inspector */}
+        {/* Right: Soft UI Subject, Backdrop, Presets & Movable Light Inspector */}
         <LightingControlPanel />
       </div>
     </div>

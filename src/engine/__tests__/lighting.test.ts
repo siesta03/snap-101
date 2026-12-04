@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { getLightingPreset, LIGHTING_PRESETS } from '../../data';
 import {
+  calculateBackdropEmissiveIntensity,
+  calculateBackdropLightIntensity,
+  calculateBackdropSceneHex,
   calculateLightColorHex,
   calculateLightIntensity,
   calculateLightPosition3D,
   calculateSpotBeamParams,
   detectStudioLightingPattern,
+  isHighKeySilhouetteSetup,
+  sanitizeHexColor,
   STUDIO_SUBJECT_EYE_HEIGHT_M,
 } from '../index';
 
-describe('src/engine/lighting — 3D coordinates, inverse-square falloff, gels, and pattern detection', () => {
+describe('src/engine/lighting — 3D coordinates, inverse-square falloff, gels, backdrop, and pattern detection', () => {
   it('converts polar studio coordinates to exact 3D world positions', () => {
     // 0° front camera axis, 0° elevation, 2m => [0, eyeHeight, +2]
     const [fx, fy, fz] = calculateLightPosition3D(0, 0, 2.0);
@@ -58,24 +63,50 @@ describe('src/engine/lighting — 3D coordinates, inverse-square falloff, gels, 
     expect(warmHex).not.toBe(coolGelHex);
   });
 
-  it('detects all 5 classic lighting patterns accurately from presets', () => {
-    expect(LIGHTING_PRESETS).toHaveLength(5);
+  it('computes backdrop glow/wash intensity, sanitizes hex colors, and identifies silhouette rigs', () => {
+    expect(sanitizeHexColor('#fda4af')).toBe('#FDA4AF');
+    expect(sanitizeHexColor('fff')).toBe('#FFFFFF');
+    expect(sanitizeHexColor('invalid', '#141619')).toBe('#141619');
 
-    expect(
-      detectStudioLightingPattern(getLightingPreset('rembrandt').lights).name,
-    ).toBe('Rembrandt');
-    expect(
-      detectStudioLightingPattern(getLightingPreset('butterfly').lights).name,
-    ).toBe('Butterfly / Paramount');
-    expect(
-      detectStudioLightingPattern(getLightingPreset('split').lights).name,
-    ).toBe('Split');
-    expect(
-      detectStudioLightingPattern(getLightingPreset('loop').lights).name,
-    ).toBe('Loop');
-    expect(
-      detectStudioLightingPattern(getLightingPreset('rim-backlight').lights)
-        .name,
-    ).toBe('Rim Backlight');
+    expect(calculateBackdropEmissiveIntensity(0)).toBe(0);
+    expect(calculateBackdropEmissiveIntensity(2.5)).toBeGreaterThan(
+      calculateBackdropEmissiveIntensity(1.0),
+    );
+    expect(calculateBackdropLightIntensity(0)).toBe(0);
+    expect(calculateBackdropLightIntensity(2.5)).toBeGreaterThan(40);
+    expect(calculateBackdropSceneHex('#FFFFFF', 2.2)).toBe('#FFFFFF');
+
+    const silPreset = getLightingPreset('high-key-silhouette');
+    expect(isHighKeySilhouetteSetup(silPreset.lights, silPreset.backdrop)).toBe(
+      true,
+    );
+    const remPreset = getLightingPreset('rembrandt');
+    expect(isHighKeySilhouetteSetup(remPreset.lights, remPreset.backdrop)).toBe(
+      false,
+    );
+  });
+
+  it('detects all 10 classic and modern studio lighting patterns accurately from presets', () => {
+    expect(LIGHTING_PRESETS).toHaveLength(10);
+
+    const expected: ReadonlyArray<[Parameters<typeof getLightingPreset>[0], string]> = [
+      ['rembrandt', 'Rembrandt'],
+      ['butterfly', 'Butterfly / Paramount'],
+      ['split', 'Split'],
+      ['loop', 'Loop'],
+      ['rim-backlight', 'Rim Backlight'],
+      ['high-key-silhouette', 'High-Key Silhouette'],
+      ['high-key-bright', 'High-Key Bright Studio'],
+      ['clamshell-beauty', 'Clamshell Beauty'],
+      ['low-key-dramatic', 'Low-Key Dramatic'],
+      ['dual-gel-editorial', 'Dual-Gel Editorial'],
+    ];
+
+    for (const [presetId, expectedName] of expected) {
+      const preset = getLightingPreset(presetId);
+      expect(
+        detectStudioLightingPattern(preset.lights, preset.backdrop).name,
+      ).toBe(expectedName);
+    }
   });
 });

@@ -1,5 +1,9 @@
 import {
   Compass,
+  Contrast,
+  FlaskConical,
+  Gem,
+  Layers,
   Lightbulb,
   MoveVertical,
   Palette,
@@ -9,16 +13,26 @@ import {
   SlidersHorizontal,
   Sparkles,
   Sun,
+  User,
 } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useId } from 'react';
 import { SurfaceCard } from '../../components/ui';
-import { LIGHTING_PRESETS, STUDIO_GEL_SWATCHES } from '../../data';
+import {
+  LIGHTING_PRESETS,
+  STUDIO_BACKDROP_SWATCHES,
+  STUDIO_GEL_SWATCHES,
+  STUDIO_SUBJECTS,
+  type StudioBackdropSwatch,
+} from '../../data';
 import {
   calculateLightColorHex,
+  isHighKeySilhouetteSetup,
+  STUDIO_MAX_BACKDROP_BRIGHTNESS,
   STUDIO_MAX_DISTANCE_M,
   STUDIO_MAX_ELEVATION_DEG,
   STUDIO_MAX_POWER_STOPS,
+  STUDIO_MIN_BACKDROP_BRIGHTNESS,
   STUDIO_MIN_DISTANCE_M,
   STUDIO_MIN_ELEVATION_DEG,
   STUDIO_MIN_POWER_STOPS,
@@ -26,6 +40,7 @@ import {
   WHITE_BALANCE_MIN_K,
 } from '../../engine';
 import { useLightingStore } from '../../store';
+import type { StudioSubjectId } from '../../types/photography';
 
 type SliderStyleVars = CSSProperties & {
   '--attr-min': number;
@@ -97,21 +112,55 @@ function LightSliderRow({
   );
 }
 
+function SubjectIcon({ subjectId }: { subjectId: StudioSubjectId }) {
+  switch (subjectId) {
+    case 'product':
+      return <FlaskConical aria-hidden="true" className="h-3.5 w-3.5" />;
+    case 'reflective':
+      return <Gem aria-hidden="true" className="h-3.5 w-3.5" />;
+    case 'bust':
+      return <User aria-hidden="true" className="h-3.5 w-3.5" />;
+  }
+}
+
 export function LightingControlPanel() {
   const lights = useLightingStore((state) => state.lights);
   const selectedLightId = useLightingStore((state) => state.selectedLightId);
   const activePresetId = useLightingStore((state) => state.activePresetId);
+  const subjectId = useLightingStore((state) => state.subjectId);
+  const backdrop = useLightingStore((state) => state.backdrop);
+
   const selectLight = useLightingStore((state) => state.selectLight);
   const toggleLight = useLightingStore((state) => state.toggleLight);
   const updateLight = useLightingStore((state) => state.updateLight);
+  const setSubjectId = useLightingStore((state) => state.setSubjectId);
+  const setBackdropColor = useLightingStore((state) => state.setBackdropColor);
+  const setBackdropBrightness = useLightingStore(
+    (state) => state.setBackdropBrightness,
+  );
+  const toggleSilhouetteMode = useLightingStore(
+    (state) => state.toggleSilhouetteMode,
+  );
   const applyPreset = useLightingStore((state) => state.applyPreset);
   const resetStudio = useLightingStore((state) => state.resetStudio);
 
+  const customColorId = useId();
+
   const selectedLight =
     lights.find((light) => light.id === selectedLightId) ?? lights[0];
+  const isSilhouetteActive = isHighKeySilhouetteSetup(lights, backdrop);
 
   const intensitySign = selectedLight.powerStops > 0 ? '+' : '';
   const softnessPct = Math.round(selectedLight.softness * 100);
+
+  const handleSelectBackdropSwatch = (swatch: StudioBackdropSwatch) => {
+    setBackdropColor(swatch.hex);
+    if (swatch.id === 'deep-darkroom') {
+      setBackdropBrightness(swatch.suggestedBrightness);
+    } else if (backdrop.brightness < swatch.suggestedBrightness) {
+      setBackdropBrightness(swatch.suggestedBrightness);
+    }
+  };
 
   return (
     <SurfaceCard className="space-y-5 p-5 sm:p-6">
@@ -137,7 +186,40 @@ export function LightingControlPanel() {
         </button>
       </div>
 
-      {/* One-Click Classic Studio Presets */}
+      {/* 3D Subject Switcher */}
+      <div>
+        <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-ink">
+          <Layers aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
+          <span>3D Studio Subject</span>
+        </p>
+        <div
+          role="group"
+          aria-label="Studio 3D subject"
+          className="grid grid-cols-3 gap-1.5"
+        >
+          {STUDIO_SUBJECTS.map((subject) => {
+            const active = subjectId === subject.id;
+            return (
+              <button
+                key={subject.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSubjectId(subject.id)}
+                className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-2xl px-2.5 py-2 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'bg-accent text-white shadow-xs'
+                    : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                }`}
+              >
+                <SubjectIcon subjectId={subject.id} />
+                <span className="truncate">{subject.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* One-Click Studio Presets (10 Presets) */}
       <div>
         <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-ink">
           <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
@@ -168,6 +250,96 @@ export function LightingControlPanel() {
           })}
         </div>
       </div>
+
+      {/* Backdrop Studio Panel */}
+      <section
+        aria-label="Backdrop Studio Panel"
+        className="space-y-3 rounded-2xl border border-slate-200/90 bg-panel/60 p-3.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+            <Palette aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
+            <span>Backdrop Studio</span>
+          </p>
+
+          <button
+            type="button"
+            aria-pressed={isSilhouetteActive}
+            onClick={toggleSilhouetteMode}
+            className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+              isSilhouetteActive
+                ? 'bg-ink text-white shadow-xs'
+                : 'bg-white text-slate-800 ring-1 ring-slate-200 hover:bg-slate-100'
+            }`}
+          >
+            <Contrast aria-hidden="true" className="h-3.5 w-3.5" />
+            <span>
+              {isSilhouetteActive
+                ? 'Exit Silhouette'
+                : 'Silhouette Quick Toggle'}
+            </span>
+          </button>
+        </div>
+
+        {/* Backdrop Swatches + Custom Color Picker */}
+        <div
+          role="group"
+          aria-label="Backdrop color swatches"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {STUDIO_BACKDROP_SWATCHES.map((swatch) => {
+            const active =
+              backdrop.colorHex.toUpperCase() === swatch.hex.toUpperCase();
+            return (
+              <button
+                key={swatch.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => handleSelectBackdropSwatch(swatch)}
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  active
+                    ? 'bg-accent text-white shadow-xs'
+                    : 'bg-white text-slate-700 ring-1 ring-slate-200/90 hover:bg-slate-100'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{ backgroundColor: swatch.hex }}
+                  className="h-3 w-3 rounded-full ring-1 ring-black/20"
+                />
+                <span>{swatch.label}</span>
+              </button>
+            );
+          })}
+
+          <label
+            htmlFor={customColorId}
+            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-slate-700 ring-1 ring-slate-200/90 hover:bg-slate-100"
+          >
+            <input
+              id={customColorId}
+              type="color"
+              aria-label="Custom backdrop color"
+              value={backdrop.colorHex}
+              onChange={(event) => setBackdropColor(event.target.value)}
+              className="h-4 w-4 cursor-pointer rounded border-0 bg-transparent p-0"
+            />
+            <span>{backdrop.colorHex}</span>
+          </label>
+        </div>
+
+        {/* Backdrop Brightness / Backlight Intensity */}
+        <LightSliderRow
+          label="Backdrop Brightness"
+          icon={<Sun aria-hidden="true" className="h-3.5 w-3.5" />}
+          valueText={`${backdrop.brightness.toFixed(1)}×`}
+          min={STUDIO_MIN_BACKDROP_BRIGHTNESS}
+          max={STUDIO_MAX_BACKDROP_BRIGHTNESS}
+          step={0.1}
+          value={backdrop.brightness}
+          onChange={setBackdropBrightness}
+        />
+      </section>
 
       {/* 3-Light Selector Pills */}
       <div>

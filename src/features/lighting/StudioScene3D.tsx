@@ -1,18 +1,31 @@
-import { OrbitControls } from '@react-three/drei';
+import { Environment, Lightformer, OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { RotateCcw } from 'lucide-react';
 import { Component, type ReactNode, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import {
+  calculateBackdropEmissiveIntensity,
+  calculateBackdropLightIntensity,
+  calculateBackdropSceneHex,
   calculateLightColorHex,
   calculateLightIntensity,
   calculateLightPosition3D,
   calculateSpotBeamParams,
+  clamp,
+  isHighKeySilhouetteSetup,
   STUDIO_SUBJECT_EYE_HEIGHT_M,
 } from '../../engine';
 import { useLightingStore } from '../../store';
-import type { StudioLight } from '../../types/photography';
-import { StudioBustMesh } from './StudioBustMesh';
+import type {
+  StudioBackdropSettings,
+  StudioLight,
+  StudioSubjectId,
+} from '../../types/photography';
+import {
+  PortraitBustSubject,
+  ProductBottleSubject,
+  ReflectiveSculptureSubject,
+} from './subjects';
 
 interface WebGLErrorBoundaryProps {
   children: ReactNode;
@@ -50,7 +63,11 @@ class WebGLErrorBoundary extends Component<
   }
 }
 
-function CycloramaBackdrop() {
+interface CycloramaBackdropProps {
+  backdrop: StudioBackdropSettings;
+}
+
+function CycloramaBackdrop({ backdrop }: CycloramaBackdropProps) {
   const coveGeometry = useMemo(() => {
     // Smooth studio infinity cyclorama sweeping from floor into vertical wall
     const points: THREE.Vector2[] = [];
@@ -107,13 +124,20 @@ function CycloramaBackdrop() {
     };
   }, [coveGeometry]);
 
+  const emissiveIntensity = calculateBackdropEmissiveIntensity(
+    backdrop.brightness,
+  );
+  const isBrightSweep = backdrop.brightness >= 1.1;
+
   return (
     <group>
       <mesh geometry={coveGeometry} receiveShadow>
         <meshStandardMaterial
-          color="#202429"
+          color={backdrop.colorHex}
+          emissive={backdrop.colorHex}
+          emissiveIntensity={emissiveIntensity}
           roughness={0.94}
-          metalness={0.02}
+          metalness={0.01}
           side={THREE.DoubleSide}
         />
       </mesh>
@@ -127,9 +151,9 @@ function CycloramaBackdrop() {
         >
           <ringGeometry args={[radius - 0.008, radius + 0.008, 64]} />
           <meshBasicMaterial
-            color="#FFFFFF"
+            color={isBrightSweep ? '#0F172A' : '#FFFFFF'}
             transparent
-            opacity={0.08}
+            opacity={isBrightSweep ? 0.1 : 0.08}
             depthWrite={false}
           />
         </mesh>
@@ -186,7 +210,7 @@ function StudioSpotRig({ light, isSelected, target }: StudioSpotRigProps) {
         shadow-bias={-0.0005}
       />
 
-      {/* Minimal physical softbox fixture housing aimed at the bust */}
+      {/* Minimal physical softbox fixture housing aimed at the subject */}
       <group ref={fixtureRef} position={position}>
         <mesh scale={[beam.softboxScale, beam.softboxScale * 0.78, 1]}>
           <boxGeometry args={[0.26, 0.26, 0.06]} />
@@ -212,18 +236,46 @@ function StudioSpotRig({ light, isSelected, target }: StudioSpotRigProps) {
   );
 }
 
+function ActiveStudioSubject({ subjectId }: { subjectId: StudioSubjectId }) {
+  switch (subjectId) {
+    case 'product':
+      return <ProductBottleSubject />;
+    case 'reflective':
+      return <ReflectiveSculptureSubject />;
+    case 'bust':
+      return <PortraitBustSubject />;
+  }
+}
+
 function StudioStageContent({ resetCounter }: { resetCounter: number }) {
   const lights = useLightingStore((state) => state.lights);
   const selectedLightId = useLightingStore((state) => state.selectedLightId);
+  const subjectId = useLightingStore((state) => state.subjectId);
+  const backdrop = useLightingStore((state) => state.backdrop);
+
   const controlsRef = useRef<React.ComponentRef<typeof OrbitControls> | null>(
     null,
   );
+  const backdropSpotRef = useRef<THREE.SpotLight | null>(null);
 
   const faceTarget = useMemo(() => {
     const obj = new THREE.Object3D();
     obj.position.set(0, STUDIO_SUBJECT_EYE_HEIGHT_M, 0);
     return obj;
   }, []);
+
+  const backdropTarget = useMemo(() => {
+    const obj = new THREE.Object3D();
+    obj.position.set(0, 1.55, -2.8);
+    return obj;
+  }, []);
+
+  useEffect(() => {
+    if (backdropSpotRef.current) {
+      backdropSpotRef.current.target = backdropTarget;
+      backdropSpotRef.current.target.updateMatrixWorld();
+    }
+  }, [backdropTarget]);
 
   useEffect(() => {
     if (resetCounter === 0 || !controlsRef.current) {
@@ -235,19 +287,107 @@ function StudioStageContent({ resetCounter }: { resetCounter: number }) {
     ctrl.update();
   }, [resetCounter]);
 
+  const isSilhouette = isHighKeySilhouetteSetup(lights, backdrop);
+  const sceneBgHex = calculateBackdropSceneHex(
+    backdrop.colorHex,
+    backdrop.brightness,
+  );
+  const backdropWashIntensity = calculateBackdropLightIntensity(
+    backdrop.brightness,
+  );
+
   return (
     <>
-      <color attach="background" args={['#181A1C']} />
-      <fog attach="fog" args={['#181A1C', 6.5, 13]} />
+      <color attach="background" args={[sceneBgHex]} />
+      <fog attach="fog" args={[sceneBgHex, 6.8, 13.5]} />
 
-      {/* Subtle neutral darkroom bounce so shadows stay readable without washing out Split/Rim */}
-      <ambientLight intensity={0.07} color="#E2E8F0" />
-      <hemisphereLight args={['#CBD5E1', '#181A1C', 0.09]} />
+      {/* Dynamic procedural IBL cubemap: re-bakes cleanly whenever lights or backdrop change */}
+      <Environment resolution={256} frames={1}>
+        {lights.map((light) => {
+          if (!light.enabled) {
+            return null;
+          }
+          const pos = calculateLightPosition3D(
+            light.angleDeg,
+            light.elevationDeg,
+            light.distanceM * 1.45,
+          );
+          const beam = calculateSpotBeamParams(light.softness);
+          const colorHex = calculateLightColorHex(
+            light.kelvin,
+            light.gelColorHex,
+          );
+          const envIntensity = clamp(
+            Math.pow(2, light.powerStops) * 2.5,
+            0.35,
+            10,
+          );
+
+          return (
+            <Lightformer
+              key={light.id}
+              form="rect"
+              position={pos}
+              target={[0, STUDIO_SUBJECT_EYE_HEIGHT_M, 0]}
+              scale={[beam.softboxScale * 1.5, beam.softboxScale * 1.1, 1]}
+              color={colorHex}
+              intensity={envIntensity}
+            />
+          );
+        })}
+
+        {/* Rear backdrop Lightformer reflects bright/colored sweeps onto Chrome & Glass subjects */}
+        {backdrop.brightness > 0.05 ? (
+          <Lightformer
+            form="rect"
+            position={[0, 1.8, -5.2]}
+            target={[0, STUDIO_SUBJECT_EYE_HEIGHT_M, 0]}
+            scale={[11, 6.5, 1]}
+            color={backdrop.colorHex}
+            intensity={backdrop.brightness * 1.55}
+          />
+        ) : null}
+
+        {/* Minimal neutral studio ceiling bounce disabled during Silhouette mode */}
+        {!isSilhouette ? (
+          <Lightformer
+            form="ring"
+            position={[0, 6, 0]}
+            rotation={[Math.PI / 2, 0, 0]}
+            scale={6}
+            color="#E2E8F0"
+            intensity={0.14}
+          />
+        ) : null}
+      </Environment>
+
+      {/* Drop ambient fill near zero in Silhouette mode so front faces stay crisp dark */}
+      <ambientLight intensity={isSilhouette ? 0.008 : 0.06} color="#E2E8F0" />
+      <hemisphereLight
+        args={[
+          '#CBD5E1',
+          '#181A1C',
+          isSilhouette ? 0.01 : 0.08,
+        ]}
+      />
 
       <primitive object={faceTarget} />
+      <primitive object={backdropTarget} />
 
-      <CycloramaBackdrop />
-      <StudioBustMesh />
+      {/* Dedicated studio backdrop wash light aimed strictly behind subject at the cyclorama */}
+      <spotLight
+        ref={backdropSpotRef}
+        position={[0, 2.9, -1.05]}
+        color={backdrop.colorHex}
+        intensity={backdropWashIntensity}
+        distance={9}
+        decay={1.4}
+        angle={1.18}
+        penumbra={0.92}
+      />
+
+      <CycloramaBackdrop backdrop={backdrop} />
+      <ActiveStudioSubject subjectId={subjectId} />
 
       {lights.map((light) => (
         <StudioSpotRig
@@ -284,6 +424,14 @@ export function StudioScene3D({
   onResetCamera,
   patternName,
 }: StudioScene3DProps) {
+  const subjectId = useLightingStore((state) => state.subjectId);
+  const subjectHudName =
+    subjectId === 'product'
+      ? 'Product Bottle'
+      : subjectId === 'reflective'
+        ? 'Chrome & Glass'
+        : 'Portrait Bust';
+
   return (
     <div className="overflow-hidden rounded-[2rem] bg-darkroom text-slate-100 ring-1 ring-black/15 shadow-lg">
       <div className="relative aspect-[4/3] w-full bg-darkroom-elevated sm:aspect-[3/2]">
@@ -304,14 +452,14 @@ export function StudioScene3D({
 
         {/* Top translucent studio HUD chips */}
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 sm:p-4">
-          <span className="rounded-full bg-darkroom/80 px-3 py-1 font-mono text-[11px] font-semibold text-sky-300 ring-1 ring-white/15 backdrop-blur-md">
+          <span className="rounded-full bg-darkroom/85 px-3 py-1 font-mono text-[11px] font-semibold text-sky-300 ring-1 ring-white/15 backdrop-blur-md">
             Pattern: {patternName}
           </span>
 
           <button
             type="button"
             onClick={onResetCamera}
-            className="pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full bg-darkroom/80 px-3 py-1.5 font-mono text-[11px] font-medium text-slate-200 ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-darkroom"
+            className="pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full bg-darkroom/85 px-3 py-1.5 font-mono text-[11px] font-medium text-slate-200 ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-darkroom"
           >
             <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
             <span>Reset Camera</span>
@@ -321,7 +469,7 @@ export function StudioScene3D({
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-darkroom px-5 py-3 font-mono text-xs text-slate-300">
         <span>Drag 3D viewport to orbit · Scroll to zoom</span>
-        <span>Cyclorama Studio · 3-Light Rig</span>
+        <span>{subjectHudName} · 3-Light + Cyclorama</span>
       </div>
     </div>
   );
