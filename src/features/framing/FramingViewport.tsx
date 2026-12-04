@@ -230,7 +230,7 @@ export function FramingViewport({
         }}
         onDragLeave={() => setIsFileHover(false)}
         onDrop={handleDrop}
-        className={`relative flex min-h-[18rem] items-center justify-center bg-darkroom-elevated p-4 sm:min-h-[26rem] sm:p-6 ${
+        className={`relative flex min-h-[14rem] items-center justify-center bg-darkroom-elevated p-3 sm:min-h-[20rem] sm:p-5 lg:min-h-[26rem] lg:p-6 ${
           isFileHover ? 'ring-2 ring-inset ring-sky-400' : ''
         }`}
       >
@@ -250,7 +250,9 @@ export function FramingViewport({
             touchAction: 'none',
           }}
           className={`relative overflow-hidden rounded-xl bg-black shadow-2xl ring-1 ring-white/20 select-none ${
-            isTallAspect ? 'h-[26rem] max-w-full' : 'w-full max-w-full'
+            isTallAspect
+              ? 'h-[15rem] max-w-full sm:h-[21rem] lg:h-[26rem]'
+              : 'w-full max-w-full'
           } ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         >
           {/* Math-synchronized pan/zoom source layer */}

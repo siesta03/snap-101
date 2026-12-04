@@ -488,33 +488,35 @@ export function FramingView() {
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.42fr)_minmax(20rem,1fr)] lg:items-start">
-        {/* Left: Darkroom Framing Viewfinder + Live Challenge Score Card */}
-        <div className="space-y-4">
-          <FramingViewport
-            sceneId={sceneId}
-            uploadedPhotoUrl={uploadedPhoto?.url ?? null}
-            uploadedPhotoName={uploadedPhoto?.name ?? null}
-            sourceAspect={sourceAspect}
-            aspectRatio={displayAspectRatio}
-            guide={guide}
-            flipSpiralH={flipSpiralH}
-            flipSpiralV={flipSpiralV}
-            zoom={displayZoom}
-            panX={clamped.panX}
-            panY={clamped.panY}
-            challengeTargetPoint={
-              uploadedPhoto ? undefined : activeScene.challenge.targetPoint
-            }
-            challengePassed={challengeScore?.passed ?? false}
-            aiAnalysis={aiAnalysis}
-            showAiOverlay={showAiOverlay}
-            isComparingBefore={isComparingBefore}
-            sourceContainerRef={sourceContainerRef}
-            onPanDelta={handlePanDelta}
-            onZoomDelta={(delta) => handleSetZoom(zoom + delta)}
-            onDropImageFile={handleLocalFile}
-          />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.42fr)_minmax(20rem,1fr)] lg:items-start lg:gap-6">
+        {/* Left: Sticky Darkroom Framing Viewfinder + Live Challenge Score Card */}
+        <div className="sticky-stage-scroll contents lg:sticky lg:top-[5.25rem] lg:-mx-1 lg:block lg:max-h-[calc(100dvh-6.25rem)] lg:space-y-4 lg:overflow-y-auto lg:px-1 lg:pb-2">
+          <div className="sticky top-2 z-20 -mx-4 bg-canvas/95 px-4 py-1.5 backdrop-blur-sm md:top-[5.25rem] lg:static lg:z-auto lg:mx-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+            <FramingViewport
+              sceneId={sceneId}
+              uploadedPhotoUrl={uploadedPhoto?.url ?? null}
+              uploadedPhotoName={uploadedPhoto?.name ?? null}
+              sourceAspect={sourceAspect}
+              aspectRatio={displayAspectRatio}
+              guide={guide}
+              flipSpiralH={flipSpiralH}
+              flipSpiralV={flipSpiralV}
+              zoom={displayZoom}
+              panX={clamped.panX}
+              panY={clamped.panY}
+              challengeTargetPoint={
+                uploadedPhoto ? undefined : activeScene.challenge.targetPoint
+              }
+              challengePassed={challengeScore?.passed ?? false}
+              aiAnalysis={aiAnalysis}
+              showAiOverlay={showAiOverlay}
+              isComparingBefore={isComparingBefore}
+              sourceContainerRef={sourceContainerRef}
+              onPanDelta={handlePanDelta}
+              onZoomDelta={(delta) => handleSetZoom(zoom + delta)}
+              onDropImageFile={handleLocalFile}
+            />
+          </div>
 
           {/* Live Composition Challenge Scoring Card */}
           {challengeScore ? (

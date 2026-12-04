@@ -434,7 +434,7 @@ export function StudioScene3D({
 
   return (
     <div className="overflow-hidden rounded-[2rem] bg-darkroom text-slate-100 ring-1 ring-black/15 shadow-lg">
-      <div className="relative aspect-[4/3] w-full bg-darkroom-elevated sm:aspect-[3/2]">
+      <div className="relative aspect-[3/2] max-h-[42dvh] w-full bg-darkroom-elevated lg:max-h-none">
         <WebGLErrorBoundary>
           <Canvas
             shadows

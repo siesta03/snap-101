@@ -105,13 +105,18 @@
   }
   to {
     opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
+    transform: none;
+    filter: none;
   }
 }
 
 .view-enter {
-  animation: view-blur-fade 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: view-blur-fade 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.sticky-stage-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 0.55) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

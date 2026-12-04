@@ -33,14 +33,16 @@ export function LightingView() {
         </p>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(21rem,1fr)] xl:items-start">
-        {/* Left: 3D WebGL Studio + Synchronized 2D Top-Down Diagram & Pattern Readout */}
-        <div className="space-y-4">
-          <StudioScene3D
-            resetCounter={cameraResetCounter}
-            onResetCamera={() => setCameraResetCounter((n) => n + 1)}
-            patternName={detectedPattern.name}
-          />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.38fr)_minmax(20rem,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(21rem,1fr)]">
+        {/* Left: Sticky 3D WebGL Studio + Synchronized 2D Top-Down Diagram & Pattern Readout */}
+        <div className="sticky-stage-scroll contents lg:sticky lg:top-[5.25rem] lg:-mx-1 lg:block lg:max-h-[calc(100dvh-6.25rem)] lg:space-y-4 lg:overflow-y-auto lg:px-1 lg:pb-2">
+          <div className="sticky top-2 z-20 -mx-4 bg-canvas/95 px-4 py-1.5 backdrop-blur-sm md:top-[5.25rem] lg:static lg:z-auto lg:mx-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+            <StudioScene3D
+              resetCounter={cameraResetCounter}
+              onResetCamera={() => setCameraResetCounter((n) => n + 1)}
+              patternName={detectedPattern.name}
+            />
+          </div>
 
           <div className="grid gap-4 md:grid-cols-[17.5rem_minmax(0,1fr)] md:items-stretch">
             <StudioFloorplan2D />

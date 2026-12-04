@@ -62,7 +62,7 @@ export function App() {
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
+      <header className="z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-md md:sticky md:top-0">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <a
             href="#simulator"
