@@ -57,23 +57,37 @@ export type {
   SceneSimulationContext,
 } from './exposure';
 export {
+  ASTRO_500_RULE_CONSTANT,
+  calculateAllPlaneBlurs,
   calculateBackgroundBlurPx,
+  calculateCameraShake,
   calculateDepthOfField,
   calculateEquivalentFocalLength,
   calculateHorizontalFovDeg,
   calculateLensCompression,
+  calculatePlaneBlurPx,
+  calculateStarTrails,
   DOF_BLUR_CONSTANT,
+  FOCUS_PLANE_DEPTHS,
   formatAperture,
   formatShutterSpeed,
   getCropFactor,
+  getDefaultFocusPointForPlane,
   getDepthOfFieldLabel,
   MAX_BACKGROUND_BLUR_PX,
+  MAX_CAMERA_SHAKE_BLUR_PX,
+  MAX_STAR_TRAIL_LENGTH_PX,
+  resolveFocusPlaneFromPoint,
 } from './optics';
 export type {
+  CameraShakeResult,
   DepthOfFieldLabel,
   DepthOfFieldResult,
   LensCompressionResult,
+  MultiPlaneBlurResult,
   PerspectiveCompressionLabel,
+  SceneFocusLayout,
+  StarTrailResult,
 } from './optics';
 export {
   ASPECT_RATIO_VALUES,

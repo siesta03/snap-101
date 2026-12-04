@@ -1,6 +1,8 @@
 import type {
   CameraSettings,
   DerivedExposureMetrics,
+  FocusPlane,
+  StabilizationMode,
 } from '../types/photography';
 import {
   APERTURE_STOPS,
@@ -13,9 +15,11 @@ import {
   SHUTTER_SPEED_SECONDS,
 } from './constants';
 import {
+  calculateCameraShake,
   calculateDepthOfField,
   calculateEquivalentFocalLength,
   calculateHorizontalFovDeg,
+  calculateStarTrails,
 } from './optics';
 import { calculateWhiteBalanceTint, clampKelvin } from './whiteBalance';
 
@@ -64,6 +68,7 @@ export interface MotionBlurResult {
   streakPx: number;
   label: MotionBlurLabel;
   cameraShakeWarning: boolean;
+  cameraShakeBlurPx: number;
 }
 
 export interface IsoNoiseResult {
@@ -79,6 +84,9 @@ export interface DiagnosticFeedback {
   motion: MotionBlurLabel;
   noise: NoiseLabel;
   cameraShakeWarning: boolean;
+  cameraShakeBlurPx: number;
+  starTrailWarning: boolean;
+  starTrailLength: number;
   whiteBalanceNote: string | null;
   tone: 'balanced' | 'warning';
   summary: string;
@@ -88,6 +96,9 @@ export interface SceneSimulationContext {
   ambientEv: number;
   ambientKelvin?: number;
   subjectMotionSpeed?: number;
+  stabilization?: StabilizationMode;
+  focusPlane?: FocusPlane;
+  isNightSky?: boolean;
 }
 
 function assertPositiveTriangle(triangle: ExposureTriangle): void {
@@ -189,19 +200,14 @@ export function getEvMeterReading(evOffset: number): EvMeterReading {
 export function hasCameraShakeRisk(
   shutterSeconds: number,
   equivalentFocalMm: number,
+  stabilization: StabilizationMode = 'handheld',
 ): boolean {
-  if (
-    !Number.isFinite(shutterSeconds) ||
-    shutterSeconds <= 0 ||
-    !Number.isFinite(equivalentFocalMm) ||
-    equivalentFocalMm <= 0
-  ) {
-    throw new RangeError(
-      'shutterSeconds and equivalentFocalMm must be finite positive numbers.',
-    );
-  }
-
-  return shutterSeconds > 1 / equivalentFocalMm;
+  return calculateCameraShake(
+    shutterSeconds,
+    equivalentFocalMm,
+    'full-frame',
+    stabilization,
+  ).hasShake;
 }
 
 /**
@@ -212,6 +218,7 @@ export function calculateMotionBlur(
   shutterSeconds: number,
   subjectMotionSpeed: number = DEFAULT_SUBJECT_MOTION_SPEED,
   equivalentFocalMm?: number,
+  stabilization: StabilizationMode = 'handheld',
 ): MotionBlurResult {
   if (!Number.isFinite(shutterSeconds) || shutterSeconds <= 0) {
     throw new RangeError('shutterSeconds must be a finite positive number.');
@@ -226,14 +233,15 @@ export function calculateMotionBlur(
   const rawStreak = MOTION_STREAK_CONSTANT * clampedSpeed * shutterSeconds;
   const streakPx = clamp(rawStreak, 0, MAX_MOTION_STREAK_PX);
 
-  // Fast shutter speeds (<= 1/500s) freeze typical action; smooth saturating curve above that
   const trailFactor =
-    clampedSpeed === 0
-      ? 0
-      : clamp(1 - Math.exp(-streakPx / 16), 0, 1);
+    clampedSpeed === 0 ? 0 : clamp(1 - Math.exp(-streakPx / 16), 0, 1);
 
   let label: MotionBlurLabel;
-  if (clampedSpeed === 0 || (shutterSeconds <= 1 / 500 && streakPx < 1.5) || streakPx < 1.0) {
+  if (
+    clampedSpeed === 0 ||
+    (shutterSeconds <= 1 / 500 && streakPx < 1.5) ||
+    streakPx < 1.0
+  ) {
     label = 'Motion frozen';
   } else if (streakPx < 4.0) {
     label = 'Slight motion blur';
@@ -243,16 +251,22 @@ export function calculateMotionBlur(
     label = 'Heavy motion trails';
   }
 
-  const cameraShakeWarning =
+  const shake =
     equivalentFocalMm !== undefined
-      ? hasCameraShakeRisk(shutterSeconds, equivalentFocalMm)
-      : false;
+      ? calculateCameraShake(
+          shutterSeconds,
+          equivalentFocalMm,
+          'full-frame',
+          stabilization,
+        )
+      : { hasShake: false, cameraShakeBlurPx: 0 };
 
   return {
     trailFactor,
     streakPx,
     label,
-    cameraShakeWarning,
+    cameraShakeWarning: shake.hasShake,
+    cameraShakeBlurPx: shake.cameraShakeBlurPx,
   };
 }
 
@@ -321,6 +335,8 @@ export function generateDiagnosticFeedback(
   const ambientKelvin = scene.ambientKelvin ?? DEFAULT_AMBIENT_KELVIN;
   const subjectMotionSpeed =
     scene.subjectMotionSpeed ?? DEFAULT_SUBJECT_MOTION_SPEED;
+  const stabilization = scene.stabilization ?? 'handheld';
+  const isNightSky = scene.isNightSky ?? false;
 
   const evOffset = calculateEvOffsetFromAmbient(settings, scene.ambientEv);
   const exposure = getExposureVerdict(evOffset);
@@ -338,6 +354,13 @@ export function generateDiagnosticFeedback(
     settings.shutterSeconds,
     subjectMotionSpeed,
     equivalentFocalMm,
+    stabilization,
+  );
+  const starTrails = calculateStarTrails(
+    settings.shutterSeconds,
+    settings.focalLengthMm,
+    settings.sensorFormat,
+    isNightSky,
   );
   const noise = calculateIsoNoise(settings.iso);
   const wb = calculateWhiteBalanceTint(settings.whiteBalanceK, ambientKelvin);
@@ -348,7 +371,9 @@ export function generateDiagnosticFeedback(
   const parts: string[] = [
     exposure,
     dof.summaryPhrase,
-    motion.label,
+    isNightSky && starTrails.hasStarTrails
+      ? 'Star trails (exceeds 500 Rule)'
+      : motion.label,
     noise.label,
   ];
 
@@ -362,6 +387,7 @@ export function generateDiagnosticFeedback(
   const hasWarning =
     exposure !== 'Balanced exposure' ||
     motion.cameraShakeWarning ||
+    starTrails.hasStarTrails ||
     noise.label === 'Heavy noise';
 
   return {
@@ -370,6 +396,9 @@ export function generateDiagnosticFeedback(
     motion: motion.label,
     noise: noise.label,
     cameraShakeWarning: motion.cameraShakeWarning,
+    cameraShakeBlurPx: motion.cameraShakeBlurPx,
+    starTrailWarning: starTrails.hasStarTrails,
+    starTrailLength: starTrails.starTrailLength,
     whiteBalanceNote,
     tone: hasWarning ? 'warning' : 'balanced',
     summary: parts.join(' · '),
@@ -386,6 +415,8 @@ export function deriveExposureMetrics(
 ): DerivedExposureMetrics {
   const subjectMotionSpeed =
     scene.subjectMotionSpeed ?? DEFAULT_SUBJECT_MOTION_SPEED;
+  const stabilization = scene.stabilization ?? 'handheld';
+  const isNightSky = scene.isNightSky ?? false;
 
   const evOffset = calculateEvOffsetFromAmbient(settings, scene.ambientEv);
   const equivalentFocalMm = calculateEquivalentFocalLength(
@@ -402,6 +433,13 @@ export function deriveExposureMetrics(
     settings.shutterSeconds,
     subjectMotionSpeed,
     equivalentFocalMm,
+    stabilization,
+  );
+  const starTrails = calculateStarTrails(
+    settings.shutterSeconds,
+    settings.focalLengthMm,
+    settings.sensorFormat,
+    isNightSky,
   );
   const noise = calculateIsoNoise(settings.iso);
   const diagnostic = generateDiagnosticFeedback(settings, scene);
@@ -414,6 +452,8 @@ export function deriveExposureMetrics(
     motionStreakPx: motion.streakPx,
     noiseAlpha: noise.noiseAlpha,
     cameraShakeWarning: motion.cameraShakeWarning,
+    cameraShakeBlurPx: motion.cameraShakeBlurPx,
+    starTrailLength: starTrails.starTrailLength,
     diagnosticSummary: diagnostic.summary,
   };
 }
@@ -425,14 +465,40 @@ export function deriveExposureMetrics(
 export function findBalancedSettingsForScene(
   ambientEv: number = DEFAULT_AMBIENT_EV,
   ambientKelvin: number = DEFAULT_AMBIENT_KELVIN,
+  options?: { isNightSky?: boolean },
 ): CameraSettings {
   const whiteBalanceK = clampKelvin(ambientKelvin);
 
-  // Preserve the canonical spec baseline for the default EV 10 scene
+  // Canonical baseline for default EV 10 Golden Hour scene
   if (Math.abs(ambientEv - DEFAULT_AMBIENT_EV) < 0.01) {
     return {
       ...BASELINE_CAMERA_SETTINGS,
       whiteBalanceK,
+    };
+  }
+
+  // Canonical Astrophotography baseline for ultra-dark Night Sky (EV -7):
+  // 18mm wide angle, f/2.0, 15s (under 500/18 = 27.8s sharp star limit), ISO 3200 (~0 EV)
+  if (options?.isNightSky || ambientEv <= -4) {
+    return {
+      ...BASELINE_CAMERA_SETTINGS,
+      aperture: 2.0,
+      shutterSeconds: 15,
+      iso: 3200,
+      whiteBalanceK,
+      focalLengthMm: 18,
+    };
+  }
+
+  // Bright Daylight Beach / Plaza (EV 15): crisp f/8, 1/500s, ISO 100 (~0.03 EV)
+  if (ambientEv >= 14.5) {
+    return {
+      ...BASELINE_CAMERA_SETTINGS,
+      aperture: 8.0,
+      shutterSeconds: 1 / 500,
+      iso: 100,
+      whiteBalanceK,
+      focalLengthMm: 35,
     };
   }
 
@@ -450,7 +516,6 @@ export function findBalancedSettingsForScene(
         const evError = Math.abs(
           calculateEvOffsetFromAmbient({ aperture, shutterSeconds, iso }, ambientEv),
         );
-        // Prefer minimal EV error first, then low ISO, moderate aperture, and safe handheld shutter (>= 1/60s)
         const isoPenalty = Math.log2(iso / 100) * 0.08;
         const shakePenalty = shutterSeconds > 1 / 60 ? 0.35 : 0;
         const aperturePenalty = Math.abs(Math.log2(aperture / 4.0)) * 0.06;

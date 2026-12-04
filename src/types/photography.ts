@@ -7,6 +7,13 @@ export type AppTabId =
 
 export type ShootingMode = 'M' | 'Av' | 'Tv';
 export type SensorFormat = 'full-frame' | 'apsc-1.5' | 'apsc-1.6';
+export type StabilizationMode = 'handheld' | 'tripod';
+export type FocusPlane = 'foreground' | 'subject' | 'background';
+
+export interface FocusPoint {
+  x: number; // normalized 0..1 left-to-right
+  y: number; // normalized 0..1 top-to-bottom
+}
 
 export interface CameraSettings {
   aperture: number; // e.g., 2.8
@@ -41,6 +48,8 @@ export interface DerivedExposureMetrics {
   motionStreakPx: number;
   noiseAlpha: number;
   cameraShakeWarning: boolean;
+  cameraShakeBlurPx: number;
+  starTrailLength: number;
   diagnosticSummary: string;
 }
 

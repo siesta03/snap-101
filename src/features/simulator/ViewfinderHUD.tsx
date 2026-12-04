@@ -1,26 +1,51 @@
-import { AlertTriangle, ChevronLeft, ChevronRight, Grid3x3 } from 'lucide-react';
+import {
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  Grid3x3,
+  Shield,
+  Sparkles,
+} from 'lucide-react';
 import { useState } from 'react';
 import { getSimulatorScene } from '../../data';
 import {
+  calculateCameraShake,
   calculateEquivalentFocalLength,
   calculateEvOffsetFromAmbient,
   calculateHorizontalFovDeg,
+  calculateStarTrails,
   EV_METER_LIMIT,
   formatAperture,
   formatShutterSpeed,
   getEvMeterReading,
-  hasCameraShakeRisk,
 } from '../../engine';
 import { useCameraStore } from '../../store';
+import type { FocusPlane } from '../../types/photography';
 
 const METER_TICKS = [-3, -2, -1, 0, 1, 2, 3] as const;
 
-export function ViewfinderHUD() {
+const FOCUS_PLANE_LABELS: Record<FocusPlane, string> = {
+  foreground: 'Foreground',
+  subject: 'Subject',
+  background: 'Background',
+};
+
+interface ViewfinderHUDProps {
+  shutterFlashActive?: boolean;
+}
+
+export function ViewfinderHUD({
+  shutterFlashActive = false,
+}: ViewfinderHUDProps) {
   const [showGrid, setShowGrid] = useState(true);
 
   const activeSceneId = useCameraStore((state) => state.activeSceneId);
   const settings = useCameraStore((state) => state.settings);
   const ambientEv = useCameraStore((state) => state.ambientEv);
+  const stabilization = useCameraStore((state) => state.stabilization);
+  const focusPlane = useCameraStore((state) => state.focusPlane);
+  const focusPoint = useCameraStore((state) => state.focusPoint);
+  const focusLockId = useCameraStore((state) => state.focusLockId);
 
   const scene = getSimulatorScene(activeSceneId);
   const equivalentFocalMm = calculateEquivalentFocalLength(
@@ -30,19 +55,26 @@ export function ViewfinderHUD() {
   const horizontalFov = calculateHorizontalFovDeg(equivalentFocalMm);
   const evOffset = calculateEvOffsetFromAmbient(settings, ambientEv);
   const meter = getEvMeterReading(evOffset);
-  const shakeWarning = hasCameraShakeRisk(
+  const shake = calculateCameraShake(
     settings.shutterSeconds,
-    equivalentFocalMm,
+    settings.focalLengthMm,
+    settings.sensorFormat,
+    stabilization,
+  );
+  const starTrails = calculateStarTrails(
+    settings.shutterSeconds,
+    settings.focalLengthMm,
+    settings.sensorFormat,
+    scene.isNightSky,
   );
 
-  // Convert clamped EV [-3..+3] to percentage [0..100] along the meter track
   const needlePercent =
     ((meter.clampedEv + EV_METER_LIMIT) / (EV_METER_LIMIT * 2)) * 100;
   const isMeterBalanced = Math.abs(meter.evOffset) <= 0.45;
 
   return (
     <>
-      {/* Rule-of-Thirds & focus reticle overlay */}
+      {/* Rule-of-Thirds overlay */}
       {showGrid ? (
         <svg
           aria-hidden="true"
@@ -55,7 +87,7 @@ export function ViewfinderHUD() {
             y1="0"
             x2="100"
             y2="200"
-            stroke="rgba(255, 255, 255, 0.24)"
+            stroke="rgba(255, 255, 255, 0.22)"
             strokeWidth="0.75"
           />
           <line
@@ -63,7 +95,7 @@ export function ViewfinderHUD() {
             y1="0"
             x2="200"
             y2="200"
-            stroke="rgba(255, 255, 255, 0.24)"
+            stroke="rgba(255, 255, 255, 0.22)"
             strokeWidth="0.75"
           />
           <line
@@ -71,7 +103,7 @@ export function ViewfinderHUD() {
             y1="66.67"
             x2="300"
             y2="66.67"
-            stroke="rgba(255, 255, 255, 0.24)"
+            stroke="rgba(255, 255, 255, 0.22)"
             strokeWidth="0.75"
           />
           <line
@@ -79,17 +111,35 @@ export function ViewfinderHUD() {
             y1="133.33"
             x2="300"
             y2="133.33"
-            stroke="rgba(255, 255, 255, 0.24)"
+            stroke="rgba(255, 255, 255, 0.22)"
             strokeWidth="0.75"
           />
-          {/* Subtle focus bracket on midground portrait plane */}
-          <path
-            d="M 190 62 L 190 54 L 198 54 M 214 54 L 222 54 L 222 62 M 222 86 L 222 94 L 214 94 M 198 94 L 190 94 L 190 86"
-            fill="none"
-            stroke="rgba(255, 255, 255, 0.55)"
-            strokeWidth="1.2"
-          />
         </svg>
+      ) : null}
+
+      {/* Animated Camera AF Focus Box Reticle (locks green on tap or zone select) */}
+      <div
+        key={focusLockId}
+        aria-hidden="true"
+        style={{
+          left: `${(focusPoint.x * 100).toFixed(1)}%`,
+          top: `${(focusPoint.y * 100).toFixed(1)}%`,
+          transform: 'translate(-50%, -50%)',
+        }}
+        className="af-reticle-box pointer-events-none absolute h-12 w-12 rounded-md border-2 border-emerald-400 shadow-[0_0_0_1px_rgba(0,0,0,0.45)]"
+      >
+        <span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-400" />
+        <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-emerald-300">
+          AF · {FOCUS_PLANE_LABELS[focusPlane]}
+        </span>
+      </div>
+
+      {/* Brief shutter blackout/flash curtain on photo capture */}
+      {shutterFlashActive ? (
+        <div
+          aria-hidden="true"
+          className="shutter-curtain-flash pointer-events-none absolute inset-0 z-20 bg-black"
+        />
       ) : null}
 
       {/* Top translucent HUD status bar */}
@@ -98,10 +148,23 @@ export function ViewfinderHUD() {
           <span className="rounded-full bg-darkroom/75 px-3 py-1 font-mono text-[11px] font-medium text-slate-100 ring-1 ring-white/15 backdrop-blur-md">
             {scene.name} · EV {scene.ambientEv}
           </span>
-          {shakeWarning ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1 font-mono text-[11px] font-semibold text-amber-300 ring-1 ring-amber-400/40 backdrop-blur-md">
+
+          {stabilization === 'tripod' ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 px-3 py-1 font-mono text-[11px] font-semibold text-sky-300 ring-1 ring-sky-400/40 backdrop-blur-md">
+              <Shield aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Tripod Locked</span>
+            </span>
+          ) : shake.hasShake ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/25 px-3 py-1 font-mono text-[11px] font-semibold text-amber-300 ring-1 ring-amber-400/45 backdrop-blur-md">
               <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Shake Risk</span>
+            </span>
+          ) : null}
+
+          {starTrails.hasStarTrails ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/25 px-3 py-1 font-mono text-[11px] font-semibold text-amber-200 ring-1 ring-amber-400/45 backdrop-blur-md">
+              <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Star Trails (500 Rule)</span>
             </span>
           ) : null}
         </div>
@@ -159,14 +222,11 @@ export function ViewfinderHUD() {
                 }`}
               />
               <div className="relative w-36 pt-3">
-                {/* Graduated -3..0..+3 tick track */}
                 <div className="relative h-1.5 rounded-full bg-white/20">
-                  {/* Center zero mark */}
                   <span
                     aria-hidden="true"
                     className="absolute left-1/2 top-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-white/60"
                   />
-                  {/* Live needle */}
                   <span
                     aria-hidden="true"
                     style={{ left: `${needlePercent}%` }}

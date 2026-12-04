@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   APERTURE_STOPS,
   BASELINE_CAMERA_SETTINGS,
+  calculateAllPlaneBlurs,
   calculateBackgroundBlurPx,
   calculateCameraEv100,
+  calculateCameraShake,
   calculateDepthOfField,
   calculateEquivalentFocalLength,
   calculateEvOffset,
@@ -13,6 +15,8 @@ import {
   calculateIsoNoise,
   calculateLensCompression,
   calculateMotionBlur,
+  calculatePlaneBlurPx,
+  calculateStarTrails,
   calculateWhiteBalanceTint,
   clampKelvin,
   DEFAULT_AMBIENT_EV,
@@ -29,7 +33,10 @@ import {
   ISO_STOPS,
   kelvinToRgb,
   MAX_BACKGROUND_BLUR_PX,
+  MAX_CAMERA_SHAKE_BLUR_PX,
   MAX_NOISE_ALPHA,
+  MAX_STAR_TRAIL_LENGTH_PX,
+  resolveFocusPlaneFromPoint,
   SHUTTER_SPEED_SECONDS,
   WHITE_BALANCE_MAX_K,
   WHITE_BALANCE_MIN_K,
@@ -474,5 +481,123 @@ describe('src/store/useCameraStore — discrete stops, presets, and resetToBalan
     expect(Math.abs(brightEvOffset)).toBeLessThan(0.35);
     expect(brightState.settings.whiteBalanceK).toBe(6500);
     expect(brightState.activeWhiteBalancePresetId).toBe('cloudy');
+  });
+
+  it('covers 19 daylight-to-astro shutter stops, stabilization, and focus planes', () => {
+    expect(SHUTTER_SPEED_SECONDS).toHaveLength(19);
+    expect(SHUTTER_SPEED_SECONDS[0]).toBe(1 / 4000);
+    expect(SHUTTER_SPEED_SECONDS[SHUTTER_SPEED_SECONDS.length - 1]).toBe(30);
+
+    const store = useCameraStore.getState();
+    store.selectScene('night-sky-astro');
+    expect(useCameraStore.getState().ambientEv).toBe(-7);
+    expect(useCameraStore.getState().settings.shutterSeconds).toBe(15);
+    expect(useCameraStore.getState().focusPlane).toBe('background');
+
+    store.setStabilization('tripod');
+    expect(useCameraStore.getState().stabilization).toBe('tripod');
+
+    store.setFocusPlane('foreground');
+    expect(useCameraStore.getState().focusPlane).toBe('foreground');
+
+    store.selectScene('daylight-beach-plaza');
+    expect(useCameraStore.getState().ambientEv).toBe(15);
+    expect(useCameraStore.getState().settings.aperture).toBe(8.0);
+    expect(useCameraStore.getState().settings.shutterSeconds).toBe(1 / 500);
+    expect(useCameraStore.getState().settings.iso).toBe(100);
+  });
+});
+
+describe('src/engine/optics — Reciprocal Rule shake, multi-plane focus blur, and 500 Rule star trails', () => {
+  it('computes Reciprocal Rule handheld shake blur and zeros it on tripod', () => {
+    // 50mm full-frame safe shutter = 1/50s => 1/60s safe, 1/15s triggers shake
+    const safeHandheld = calculateCameraShake(1 / 60, 50, 'full-frame', 'handheld');
+    expect(safeHandheld.hasShake).toBe(false);
+    expect(safeHandheld.cameraShakeBlurPx).toBe(0);
+
+    const shakyHandheld = calculateCameraShake(1 / 15, 50, 'full-frame', 'handheld');
+    expect(shakyHandheld.hasShake).toBe(true);
+    expect(shakyHandheld.cameraShakeBlurPx).toBeGreaterThan(2);
+
+    const astroHandheld = calculateCameraShake(15, 18, 'full-frame', 'handheld');
+    expect(astroHandheld.hasShake).toBe(true);
+    expect(astroHandheld.cameraShakeBlurPx).toBeGreaterThan(15);
+    expect(astroHandheld.cameraShakeBlurPx).toBeLessThanOrEqual(
+      MAX_CAMERA_SHAKE_BLUR_PX,
+    );
+
+    // APS-C 1.5x at 50mm = 75mm eq => 1/60s triggers handheld shake
+    const apscShake = calculateCameraShake(1 / 60, 50, 'apsc-1.5', 'handheld');
+    expect(apscShake.hasShake).toBe(true);
+
+    // Tripod ALWAYS eliminates camera shake regardless of shutter or focal length
+    const tripodAstro = calculateCameraShake(30, 135, 'full-frame', 'tripod');
+    expect(tripodAstro.hasShake).toBe(false);
+    expect(tripodAstro.cameraShakeBlurPx).toBe(0);
+
+    const tripodDiag = generateDiagnosticFeedback(
+      { ...BASELINE_CAMERA_SETTINGS, shutterSeconds: 15, aperture: 2.0, iso: 3200, focalLengthMm: 18 },
+      { ambientEv: -7, ambientKelvin: 4200, subjectMotionSpeed: 0, stabilization: 'tripod', isNightSky: true },
+    );
+    expect(tripodDiag.cameraShakeWarning).toBe(false);
+    expect(tripodDiag.cameraShakeBlurPx).toBe(0);
+  });
+
+  it('blurs foreground, subject, and background proportionally to |planeDepth - focusDepth|', () => {
+    // Focused on Subject: subject is sharp (0), background = 24px at f/1.4 50mm, foreground blurred
+    const focusSubject = calculateAllPlaneBlurs('subject', 1.4, 50, 'full-frame');
+    expect(focusSubject.subjectBlurPx).toBe(0);
+    expect(focusSubject.backgroundBlurPx).toBeCloseTo(24, 1);
+    expect(focusSubject.foregroundBlurPx).toBeGreaterThan(10);
+
+    // Focused on Background: background is tack sharp (0), subject & foreground blur out
+    const focusBg = calculateAllPlaneBlurs('background', 1.4, 50, 'full-frame');
+    expect(focusBg.backgroundBlurPx).toBe(0);
+    expect(focusBg.subjectBlurPx).toBeCloseTo(24, 1);
+    expect(focusBg.foregroundBlurPx).toBeGreaterThan(focusBg.subjectBlurPx);
+
+    // Focused on Foreground: foreground sharp (0), subject & background blur out
+    const focusFg = calculateAllPlaneBlurs('foreground', 2.8, 50, 'full-frame');
+    expect(focusFg.foregroundBlurPx).toBe(0);
+    expect(focusFg.subjectBlurPx).toBeGreaterThan(0);
+    expect(focusFg.backgroundBlurPx).toBeGreaterThan(focusFg.subjectBlurPx);
+
+    // Stopping down reduces defocus blur proportionally
+    expect(calculatePlaneBlurPx('subject', 'background', 11, 50)).toBeLessThan(
+      calculatePlaneBlurPx('subject', 'background', 1.4, 50),
+    );
+
+    // Pure focus hit-zone mapping
+    expect(resolveFocusPlaneFromPoint({ x: 0.14, y: 0.78 }, 'portrait')).toBe('foreground');
+    expect(resolveFocusPlaneFromPoint({ x: 0.67, y: 0.54 }, 'portrait')).toBe('subject');
+    expect(resolveFocusPlaneFromPoint({ x: 0.35, y: 0.25 }, 'portrait')).toBe('background');
+    expect(resolveFocusPlaneFromPoint({ x: 0.24, y: 0.78 }, 'astro')).toBe('foreground');
+    expect(resolveFocusPlaneFromPoint({ x: 0.6, y: 0.6 }, 'astro')).toBe('subject');
+    expect(resolveFocusPlaneFromPoint({ x: 0.5, y: 0.2 }, 'astro')).toBe('background');
+  });
+
+  it('calculates astrophotography star trails using the 500 Rule (500 / equivalentFocalMm)', () => {
+    // 18mm full-frame limit = 500 / 18 ≈ 27.78s
+    const sharp15s = calculateStarTrails(15, 18, 'full-frame', true);
+    expect(sharp15s.maxSharpShutterSeconds).toBeCloseTo(500 / 18, 2);
+    expect(sharp15s.hasStarTrails).toBe(false);
+    expect(sharp15s.starTrailLength).toBe(0);
+
+    const trails30s = calculateStarTrails(30, 18, 'full-frame', true);
+    expect(trails30s.hasStarTrails).toBe(true);
+    expect(trails30s.starTrailLength).toBeGreaterThan(0);
+    expect(trails30s.starTrailLength).toBeLessThanOrEqual(
+      MAX_STAR_TRAIL_LENGTH_PX,
+    );
+
+    // 50mm full-frame limit = 10s => 8s sharp, 20s trails longer than 15s
+    expect(calculateStarTrails(8, 50, 'full-frame', true).starTrailLength).toBe(0);
+    const trail15 = calculateStarTrails(15, 50, 'full-frame', true);
+    const trail20 = calculateStarTrails(20, 50, 'full-frame', true);
+    expect(trail15.hasStarTrails).toBe(true);
+    expect(trail20.starTrailLength).toBeGreaterThan(trail15.starTrailLength);
+
+    // Non-astro scenes never produce star trails
+    expect(calculateStarTrails(30, 50, 'full-frame', false).starTrailLength).toBe(0);
   });
 });

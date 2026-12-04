@@ -15,6 +15,7 @@ import {
   DEFAULT_SUBJECT_MOTION_SPEED,
   findBalancedSettingsForScene,
   FOCAL_LENGTH_STOPS_MM,
+  getDefaultFocusPointForPlane,
   getWhiteBalancePreset,
   ISO_STOPS,
   SHUTTER_SPEED_SECONDS,
@@ -26,8 +27,11 @@ import {
 } from '../engine';
 import type {
   CameraSettings,
+  FocusPlane,
+  FocusPoint,
   SensorFormat,
   ShootingMode,
+  StabilizationMode,
 } from '../types/photography';
 
 export interface SceneEnvironmentUpdate {
@@ -42,6 +46,10 @@ export interface CameraState {
   ambientEv: number;
   ambientKelvin: number;
   subjectMotionSpeed: number;
+  stabilization: StabilizationMode;
+  focusPlane: FocusPlane;
+  focusPoint: FocusPoint;
+  focusLockId: number;
   activeWhiteBalancePresetId: WhiteBalancePresetId | 'custom';
   selectScene: (sceneId: SimulatorSceneId) => void;
   applyPreset: (preset: LessonSimulatorPreset) => void;
@@ -57,6 +65,9 @@ export interface CameraState {
   stepFocalLength: (delta: number) => void;
   setSensorFormat: (sensorFormat: SensorFormat) => void;
   setShootingMode: (mode: ShootingMode) => void;
+  setStabilization: (mode: StabilizationMode) => void;
+  setFocusPlane: (plane: FocusPlane) => void;
+  setFocusAtPoint: (point: FocusPoint, plane: FocusPlane) => void;
   setSceneEnvironment: (env: SceneEnvironmentUpdate) => void;
   updateSettings: (partial: Partial<CameraSettings>) => void;
   resetToBalanced: () => void;
@@ -99,22 +110,32 @@ function sanitizePartialSettings(
   };
 }
 
+const initialScene = getSimulatorScene(DEFAULT_SIMULATOR_SCENE_ID);
+
 export const useCameraStore = create<CameraState>((set) => ({
   activeSceneId: DEFAULT_SIMULATOR_SCENE_ID,
   settings: { ...BASELINE_CAMERA_SETTINGS },
   ambientEv: DEFAULT_AMBIENT_EV,
   ambientKelvin: DEFAULT_AMBIENT_KELVIN,
   subjectMotionSpeed: DEFAULT_SUBJECT_MOTION_SPEED,
+  stabilization: 'handheld',
+  focusPlane: initialScene.defaultFocusPlane,
+  focusPoint: getDefaultFocusPointForPlane(
+    initialScene.defaultFocusPlane,
+    initialScene.focusLayout,
+  ),
+  focusLockId: 0,
   activeWhiteBalancePresetId: resolveWhiteBalancePresetId(
     BASELINE_CAMERA_SETTINGS.whiteBalanceK,
   ),
 
   selectScene: (sceneId) =>
-    set(() => {
+    set((state) => {
       const scene = getSimulatorScene(sceneId);
       const balanced = findBalancedSettingsForScene(
         scene.ambientEv,
         scene.ambientKelvin,
+        { isNightSky: scene.isNightSky },
       );
       return {
         activeSceneId: scene.id,
@@ -122,6 +143,12 @@ export const useCameraStore = create<CameraState>((set) => ({
         ambientKelvin: scene.ambientKelvin,
         subjectMotionSpeed: scene.subjectMotionSpeed,
         settings: balanced,
+        focusPlane: scene.defaultFocusPlane,
+        focusPoint: getDefaultFocusPointForPlane(
+          scene.defaultFocusPlane,
+          scene.focusLayout,
+        ),
+        focusLockId: state.focusLockId + 1,
         activeWhiteBalancePresetId: resolveWhiteBalancePresetId(
           balanced.whiteBalanceK,
         ),
@@ -129,11 +156,12 @@ export const useCameraStore = create<CameraState>((set) => ({
     }),
 
   applyPreset: (preset) =>
-    set(() => {
+    set((state) => {
       const scene = getSimulatorScene(preset.sceneId);
       const baseForScene = findBalancedSettingsForScene(
         scene.ambientEv,
         scene.ambientKelvin,
+        { isNightSky: scene.isNightSky },
       );
       const nextSettings = sanitizePartialSettings(
         baseForScene,
@@ -145,6 +173,12 @@ export const useCameraStore = create<CameraState>((set) => ({
         ambientKelvin: scene.ambientKelvin,
         subjectMotionSpeed: scene.subjectMotionSpeed,
         settings: nextSettings,
+        focusPlane: scene.defaultFocusPlane,
+        focusPoint: getDefaultFocusPointForPlane(
+          scene.defaultFocusPlane,
+          scene.focusLayout,
+        ),
+        focusLockId: state.focusLockId + 1,
         activeWhiteBalancePresetId: resolveWhiteBalancePresetId(
           nextSettings.whiteBalanceK,
         ),
@@ -271,6 +305,28 @@ export const useCameraStore = create<CameraState>((set) => ({
       },
     })),
 
+  setStabilization: (stabilization) => set({ stabilization }),
+
+  setFocusPlane: (plane) =>
+    set((state) => {
+      const scene = getSimulatorScene(state.activeSceneId);
+      return {
+        focusPlane: plane,
+        focusPoint: getDefaultFocusPointForPlane(plane, scene.focusLayout),
+        focusLockId: state.focusLockId + 1,
+      };
+    }),
+
+  setFocusAtPoint: (point, plane) =>
+    set((state) => ({
+      focusPlane: plane,
+      focusPoint: {
+        x: clamp(point.x, 0.05, 0.95),
+        y: clamp(point.y, 0.05, 0.95),
+      },
+      focusLockId: state.focusLockId + 1,
+    })),
+
   setSceneEnvironment: (env) =>
     set((state) => ({
       ambientEv: env.ambientEv ?? state.ambientEv,
@@ -297,12 +353,20 @@ export const useCameraStore = create<CameraState>((set) => ({
 
   resetToBalanced: () =>
     set((state) => {
+      const scene = getSimulatorScene(state.activeSceneId);
       const balanced = findBalancedSettingsForScene(
         state.ambientEv,
         state.ambientKelvin,
+        { isNightSky: scene.isNightSky },
       );
       return {
         settings: balanced,
+        focusPlane: scene.defaultFocusPlane,
+        focusPoint: getDefaultFocusPointForPlane(
+          scene.defaultFocusPlane,
+          scene.focusLayout,
+        ),
+        focusLockId: state.focusLockId + 1,
         activeWhiteBalancePresetId: resolveWhiteBalancePresetId(
           balanced.whiteBalanceK,
         ),

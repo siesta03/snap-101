@@ -1,6 +1,8 @@
 export { useAppStore } from './useAppStore';
 export { useCameraStore } from './useCameraStore';
 export type { CameraState, SceneEnvironmentUpdate } from './useCameraStore';
+export { MAX_SESSION_CAPTURES, useCaptureStore } from './useCaptureStore';
+export type { CapturedShot, CaptureState } from './useCaptureStore';
 export {
   COMPLETED_LESSONS_STORAGE_KEY,
   useKnowledgeStore,

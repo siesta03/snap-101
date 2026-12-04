@@ -2,9 +2,11 @@ import {
   Aperture,
   Camera,
   Gauge,
+  Hand,
   Minus,
   Plus,
   RotateCcw,
+  Shield,
   SlidersHorizontal,
   Sparkles,
   Sun,
@@ -13,13 +15,15 @@ import {
 import type { CSSProperties, ReactNode } from 'react';
 import { useId } from 'react';
 import { SurfaceCard } from '../../components/ui';
-import { SIMULATOR_SCENES } from '../../data';
+import { getSimulatorScene, SIMULATOR_SCENES } from '../../data';
 import {
   APERTURE_STOPS,
+  calculateCameraShake,
   calculateDepthOfField,
   calculateIsoNoise,
   calculateLensCompression,
   calculateMotionBlur,
+  calculateStarTrails,
   calculateWhiteBalanceTint,
   FOCAL_LENGTH_STOPS_MM,
   formatAperture,
@@ -143,13 +147,18 @@ const SENSOR_OPTIONS: readonly { id: SensorFormat; label: string }[] = [
   { id: 'apsc-1.6', label: 'APS-C 1.6×' },
 ];
 
-export function ControlDeck() {
+interface ControlDeckProps {
+  onCaptureShot: () => void;
+}
+
+export function ControlDeck({ onCaptureShot }: ControlDeckProps) {
   const activeSceneId = useCameraStore((state) => state.activeSceneId);
   const settings = useCameraStore((state) => state.settings);
   const ambientKelvin = useCameraStore((state) => state.ambientKelvin);
   const subjectMotionSpeed = useCameraStore(
     (state) => state.subjectMotionSpeed,
   );
+  const stabilization = useCameraStore((state) => state.stabilization);
   const activeWbPreset = useCameraStore(
     (state) => state.activeWhiteBalancePresetId,
   );
@@ -168,7 +177,10 @@ export function ControlDeck() {
   const setFocalLength = useCameraStore((state) => state.setFocalLength);
   const stepFocalLength = useCameraStore((state) => state.stepFocalLength);
   const setSensorFormat = useCameraStore((state) => state.setSensorFormat);
+  const setStabilization = useCameraStore((state) => state.setStabilization);
   const resetToBalanced = useCameraStore((state) => state.resetToBalanced);
+
+  const scene = getSimulatorScene(activeSceneId);
 
   const apertureIndex = Math.max(
     0,
@@ -204,6 +216,19 @@ export function ControlDeck() {
     settings.shutterSeconds,
     subjectMotionSpeed,
     compression.equivalentFocalMm,
+    stabilization,
+  );
+  const shake = calculateCameraShake(
+    settings.shutterSeconds,
+    settings.focalLengthMm,
+    settings.sensorFormat,
+    stabilization,
+  );
+  const starTrails = calculateStarTrails(
+    settings.shutterSeconds,
+    settings.focalLengthMm,
+    settings.sensorFormat,
+    scene.isNightSky,
   );
   const noise = calculateIsoNoise(settings.iso);
   const wbTint = calculateWhiteBalanceTint(
@@ -211,10 +236,18 @@ export function ControlDeck() {
     ambientKelvin,
   );
 
+  const shutterSubBadge = shake.hasShake
+    ? 'Shake risk'
+    : scene.isNightSky
+      ? starTrails.hasStarTrails
+        ? 'Star trails'
+        : 'Pinpoint stars'
+      : motion.label;
+
   return (
     <SurfaceCard className="p-5 sm:p-6">
-      {/* Header + Reset */}
-      <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
+      {/* Header + Tactile Shutter Release & Reset */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
         <div className="flex items-center gap-2.5">
           <SlidersHorizontal
             aria-hidden="true"
@@ -224,6 +257,7 @@ export function ControlDeck() {
             Camera Control Deck
           </h2>
         </div>
+
         <button
           type="button"
           onClick={resetToBalanced}
@@ -234,36 +268,108 @@ export function ControlDeck() {
         </button>
       </div>
 
-      {/* Scene Selector */}
+      {/* Physical-Style Shutter Release Button */}
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-[1.25rem] border border-slate-200/90 bg-panel/75 p-3">
+        <div>
+          <p className="text-xs font-semibold text-ink">Shutter Release</p>
+          <p className="mt-0.5 text-[11px] text-ink-muted">
+            Capture HUD-free photo · Press{' '}
+            <kbd className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200">
+              Space
+            </kbd>
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onCaptureShot}
+          aria-label="Capture photo"
+          className="group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white p-1.5 pr-4 text-xs font-semibold text-ink shadow-sm ring-1 ring-slate-300/90 transition-all hover:ring-accent active:scale-[0.98]"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-white shadow-inner ring-4 ring-blue-100 transition-colors group-hover:bg-accent-hover">
+            <Camera aria-hidden="true" className="h-4 w-4" />
+          </span>
+          <span>Shoot</span>
+        </button>
+      </div>
+
+      {/* 4-Scene Selector */}
       <div className="mt-4">
         <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-ink">
           <Camera aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
           <span>Scene</span>
         </p>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {SIMULATOR_SCENES.map((scene) => {
-            const isSelected = scene.id === activeSceneId;
+        <div className="grid grid-cols-2 gap-2">
+          {SIMULATOR_SCENES.map((item) => {
+            const isSelected = item.id === activeSceneId;
             return (
               <button
-                key={scene.id}
+                key={item.id}
                 type="button"
                 aria-pressed={isSelected}
-                onClick={() => selectScene(scene.id)}
-                className={`min-h-12 rounded-2xl border px-3.5 py-2.5 text-left transition-colors ${
+                onClick={() => selectScene(item.id)}
+                className={`min-h-12 rounded-2xl border px-3 py-2 text-left transition-colors ${
                   isSelected
                     ? 'border-accent bg-blue-50/75 text-ink ring-1 ring-accent/25'
                     : 'border-slate-200/90 bg-panel/70 text-slate-700 hover:bg-panel'
                 }`}
               >
                 <span className="block text-xs font-semibold text-ink">
-                  {scene.name}
+                  {item.name}
                 </span>
-                <span className="mt-0.5 block text-[11px] text-ink-muted">
-                  EV {scene.ambientEv} · {scene.ambientKelvin}K
+                <span className="mt-0.5 block font-mono text-[10px] text-ink-muted">
+                  EV {item.ambientEv} · {item.ambientKelvin}K
                 </span>
               </button>
             );
           })}
+        </div>
+      </div>
+
+      {/* Stabilization Mode (Handheld vs. Tripod) */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-panel/85 px-4 py-2.5">
+        <div>
+          <span className="block text-xs font-semibold text-ink">
+            Stabilization
+          </span>
+          <span className="block font-mono text-[10px] text-ink-muted">
+            {stabilization === 'tripod'
+              ? 'Zero camera shake'
+              : `Safe ≥ 1/${Math.round(compression.equivalentFocalMm)}s`}
+          </span>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Camera stabilization mode"
+          className="flex items-center gap-1 rounded-full bg-white/80 p-1 ring-1 ring-slate-200/80"
+        >
+          <button
+            type="button"
+            aria-pressed={stabilization === 'handheld'}
+            onClick={() => setStabilization('handheld')}
+            className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+              stabilization === 'handheld'
+                ? 'bg-accent text-white shadow-xs'
+                : 'text-slate-600 hover:text-ink'
+            }`}
+          >
+            <Hand aria-hidden="true" className="h-3.5 w-3.5" />
+            <span>Handheld</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={stabilization === 'tripod'}
+            onClick={() => setStabilization('tripod')}
+            className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+              stabilization === 'tripod'
+                ? 'bg-accent text-white shadow-xs'
+                : 'text-slate-600 hover:text-ink'
+            }`}
+          >
+            <Shield aria-hidden="true" className="h-3.5 w-3.5" />
+            <span>Tripod</span>
+          </button>
         </div>
       </div>
 
@@ -288,7 +394,7 @@ export function ControlDeck() {
           label="Shutter Speed"
           icon={<Gauge aria-hidden="true" className="h-3.5 w-3.5" />}
           valueText={formatShutterSpeed(settings.shutterSeconds)}
-          subBadge={motion.cameraShakeWarning ? 'Shake risk' : motion.label}
+          subBadge={shutterSubBadge}
           min={0}
           max={SHUTTER_SPEED_SECONDS.length - 1}
           value={shutterIndex}

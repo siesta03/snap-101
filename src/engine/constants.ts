@@ -20,7 +20,6 @@ export const SHUTTER_SPEED_SECONDS = [
   1 / 1000,
   1 / 500,
   1 / 250,
-  1 / 160,
   1 / 125,
   1 / 60,
   1 / 30,
@@ -29,10 +28,12 @@ export const SHUTTER_SPEED_SECONDS = [
   1 / 4,
   1 / 2,
   1,
-  5,
-  10,
+  2,
+  4,
+  8,
   15,
   20,
+  30,
 ] as const;
 
 export const ISO_STOPS = [
