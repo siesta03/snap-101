@@ -15,8 +15,8 @@ export function SurfaceCard({
 }: SurfaceCardProps) {
   const surfaceClasses =
     variant === 'elevated'
-      ? 'bg-card/95 border border-white/80 soft-card-shadow backdrop-blur-sm'
-      : 'bg-panel border border-slate-200/80';
+      ? 'soft-surface-elevated border border-sky-200/80 soft-card-shadow backdrop-blur-md'
+      : 'bg-panel/90 border border-sky-200/70';
 
   const radiusClasses =
     radius === 'hero' ? 'rounded-[2.5rem]' : 'rounded-[1.5rem]';

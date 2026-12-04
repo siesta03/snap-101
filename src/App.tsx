@@ -1,4 +1,3 @@
-import { Aperture } from 'lucide-react';
 import { lazy, Suspense, useEffect } from 'react';
 import { SurfaceCard, TopNavTabs } from './components/ui';
 import { NAV_TABS } from './data';
@@ -12,6 +11,9 @@ import type { AppTabId } from './types/photography';
 const LightingView = lazy(() => import('./features/lighting/LightingView'));
 
 const VALID_TABS = new Set<string>(NAV_TABS.map((tab) => tab.id));
+
+const LOGO_URL = `${import.meta.env.BASE_URL}images/snap101-logo.png`;
+const COPYRIGHT_YEAR = new Date().getFullYear();
 
 function readTabFromHash(): AppTabId | null {
   const hash = window.location.hash.replace(/^#/, '');
@@ -54,7 +56,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-dvh bg-canvas text-ink">
+    <div className="flex min-h-dvh flex-col text-ink">
       <a
         href="#main-content"
         className="visually-hidden fixed left-4 top-4 z-50 rounded-full bg-accent px-4 py-2 text-sm font-medium text-white shadow-md"
@@ -62,7 +64,7 @@ export function App() {
         Skip to main content
       </a>
 
-      <header className="z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-md md:sticky md:top-0">
+      <header className="soft-chrome-bar z-40 border-b border-sky-200/80 backdrop-blur-md md:sticky md:top-0">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <a
             href="#simulator"
@@ -70,17 +72,31 @@ export function App() {
               event.preventDefault();
               handleSelectTab('simulator');
             }}
-            className="inline-flex items-center gap-2.5 rounded-full py-1 pr-2 text-ink"
+            className="group inline-flex items-center gap-3 rounded-2xl py-0.5 pr-2 text-ink transition-opacity hover:opacity-95"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-accent text-white shadow-xs">
-              <Aperture aria-hidden="true" className="h-5 w-5" />
-            </span>
+            <img
+              src={LOGO_URL}
+              alt=""
+              width={44}
+              height={40}
+              data-testid="brand-logo"
+              className="logo-mark-shadow h-10 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.03] sm:h-11"
+            />
             <span className="flex flex-col">
-              <span className="text-base font-semibold leading-tight tracking-tight">
+              <span className="text-base font-bold leading-snug tracking-tight text-ink sm:text-[1.0625rem]">
                 Snap 101
               </span>
-              <span className="text-[11px] font-medium leading-tight text-ink-muted">
-                Photography Sandbox
+              <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium leading-snug text-ink-muted">
+                <span>Photography Sandbox</span>
+                <span
+                  aria-hidden="true"
+                  className="text-sky-500/80"
+                >
+                  ·
+                </span>
+                <span className="rounded-full bg-sky-100/90 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-700 ring-1 ring-sky-200/90">
+                  by Lazy Sleep
+                </span>
               </span>
             </span>
           </a>
@@ -89,7 +105,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <div key={activeTab} className="view-enter">
           {activeTab === 'simulator' && <SimulatorView />}
           {activeTab === 'knowledge' && <KnowledgeView />}
@@ -116,6 +132,28 @@ export function App() {
           )}
         </div>
       </main>
+
+      <footer className="soft-chrome-bar mt-10 border-t border-sky-200/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-ink-muted sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2.5">
+            <img
+              src={LOGO_URL}
+              alt=""
+              width={28}
+              height={26}
+              className="logo-mark-shadow h-6 w-auto shrink-0 object-contain"
+            />
+            <span className="font-semibold text-ink">Snap 101</span>
+            <span aria-hidden="true" className="text-sky-400">
+              ·
+            </span>
+            <span>Interactive Photography Sandbox</span>
+          </div>
+          <p className="text-xs font-medium text-ink-muted">
+            © {COPYRIGHT_YEAR} Lazy Sleep. All rights reserved.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }

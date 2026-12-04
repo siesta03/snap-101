@@ -111,7 +111,7 @@ export function CaptureToast() {
         className="snap-toast-popover"
       >
         {toastShot ? (
-          <div className="soft-card-shadow flex max-w-sm items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/95 p-3 text-ink backdrop-blur-md">
+          <div className="soft-card-shadow flex max-w-sm items-center gap-3 rounded-2xl border border-sky-200/90 bg-card/95 p-3 text-ink backdrop-blur-md">
             <img
               src={toastShot.dataUrl}
               alt=""

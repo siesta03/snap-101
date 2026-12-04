@@ -39,9 +39,9 @@ export const SIMULATOR_SCENES: readonly SimulatorSceneConfig[] = [
     focusLayout: 'portrait',
     defaultFocusPlane: 'subject',
     planeLabels: {
-      foreground: 'Foliage Edge',
-      subject: 'Street Portrait',
-      background: 'Sunset Skyline',
+      foreground: 'Near Foliage',
+      subject: 'Close Portrait',
+      background: 'Street & Skyline',
     },
   },
   {
@@ -57,9 +57,9 @@ export const SIMULATOR_SCENES: readonly SimulatorSceneConfig[] = [
     focusLayout: 'portrait',
     defaultFocusPlane: 'subject',
     planeLabels: {
-      foreground: 'Glass Railing',
-      subject: 'Night Portrait',
-      background: 'City Bokeh',
+      foreground: 'Near Railing',
+      subject: 'Close Portrait',
+      background: 'Traffic & Skyline',
     },
   },
   {
@@ -93,9 +93,9 @@ export const SIMULATOR_SCENES: readonly SimulatorSceneConfig[] = [
     focusLayout: 'plaza',
     defaultFocusPlane: 'subject',
     planeLabels: {
-      foreground: 'Palm Frond',
-      subject: 'Sunlit Subject',
-      background: 'Clouds & Ocean',
+      foreground: 'Near Palm',
+      subject: 'Close Portrait',
+      background: 'Plaza & Ocean',
     },
   },
 ] as const;

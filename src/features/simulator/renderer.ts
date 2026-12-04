@@ -379,14 +379,19 @@ export class ViewfinderRenderer {
       );
     }
 
-    // Animated moving element (respects midground subject blur if user focused elsewhere)
+    // Plane 1.5: Middle-distance street lane (passing cyclist / city car / boardwalk runner)
+    // Sits optically behind the close portrait subject and ahead of the distant skyline.
     const animationTime = reducedMotion ? 2.4 : elapsedSeconds;
     if (sceneId !== 'night-sky-astro') {
+      const horizonY = h * 0.62;
       sceneCtx.save();
-      const movingBlur = planeBlurs.subjectBlurPx * scaleFactor * 0.75;
+      const movingBlur = planeBlurs.midgroundBlurPx * scaleFactor;
       if (movingBlur > 0.35) {
         sceneCtx.filter = `blur(${movingBlur.toFixed(2)}px)`;
       }
+      sceneCtx.translate(w * 0.48, horizonY);
+      sceneCtx.scale(compression.midgroundScale, compression.midgroundScale);
+      sceneCtx.translate(-w * 0.48, -horizonY);
       this.renderMovingPlane(
         sceneCtx,
         sceneId,
@@ -667,6 +672,21 @@ export class ViewfinderRenderer {
     ctx.fillStyle = roadGlow;
     ctx.fillRect(-w * 0.35, horizonY, w * 1.7, h * 0.65);
 
+    // Subtle mid-street lane stripe & foreground sidewalk curb separating portrait from street lane
+    ctx.strokeStyle = 'rgba(253, 224, 152, 0.28)';
+    ctx.lineWidth = 2.2 * scaleFactor;
+    ctx.setLineDash([28 * scaleFactor, 24 * scaleFactor]);
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.35, horizonY + h * 0.11);
+    ctx.lineTo(w * 1.35, horizonY + h * 0.11);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#52525B';
+    ctx.fillRect(-w * 0.35, horizonY + h * 0.18, w * 1.7, h * 0.28);
+    ctx.fillStyle = 'rgba(241, 245, 249, 0.22)';
+    ctx.fillRect(-w * 0.35, horizonY + h * 0.18, w * 1.7, 3 * scaleFactor);
+
     const lamps = [0.15, 0.3, 0.44, 0.72, 0.88];
     for (const lx of lamps) {
       const px = lx * w;
@@ -738,6 +758,21 @@ export class ViewfinderRenderer {
 
     ctx.fillStyle = '#11161F';
     ctx.fillRect(-w * 0.35, horizonY, w * 1.7, h * 0.65);
+
+    // Subtle wet-asphalt mid-street lane stripe & near sidewalk curb separating portrait from traffic
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+    ctx.lineWidth = 2.2 * scaleFactor;
+    ctx.setLineDash([30 * scaleFactor, 26 * scaleFactor]);
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.35, horizonY + h * 0.11);
+    ctx.lineTo(w * 1.35, horizonY + h * 0.11);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#1A212E';
+    ctx.fillRect(-w * 0.35, horizonY + h * 0.185, w * 1.7, h * 0.28);
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.fillRect(-w * 0.35, horizonY + h * 0.185, w * 1.7, 3 * scaleFactor);
 
     for (const orb of NIGHT_BOKEH) {
       const baseR = orb.radius * 0.45;
@@ -1498,7 +1533,8 @@ export class ViewfinderRenderer {
       const cycleDuration = 4.6;
       const progress = (elapsedSeconds % cycleDuration) / cycleDuration;
       const x = (-0.12 + progress * 1.24) * w;
-      const groundY = h * 0.84;
+      const groundY = h * 0.785;
+      const runnerScale = s * 0.92;
       const streakLength = streakPx * 1.45 * s;
       const samples =
         streakPx < 1.2 ? 0 : Math.min(18, Math.max(4, Math.round(streakPx * 0.4)));
@@ -1511,7 +1547,7 @@ export class ViewfinderRenderer {
           ctx,
           ghostX,
           groundY,
-          s,
+          runnerScale,
           elapsedSeconds * 11 - ratio * 1.4,
           alpha,
         );
@@ -1520,7 +1556,7 @@ export class ViewfinderRenderer {
         ctx,
         x,
         groundY,
-        s,
+        runnerScale,
         elapsedSeconds * 11,
         streakPx > 14 ? 0.82 : 1,
       );
@@ -1529,12 +1565,13 @@ export class ViewfinderRenderer {
 
     const cycleDuration = sceneId === 'golden-hour-street' ? 5.6 : 4.2;
     const progress = (elapsedSeconds % cycleDuration) / cycleDuration;
-    const x = (-0.18 + progress * 1.36) * w;
-    const laneY = h * 0.78;
+    const x = (-0.22 + progress * 1.44) * w;
+    const laneY = h * 0.755;
     const streakLength = streakPx * 1.45 * s;
 
     if (sceneId === 'golden-hour-street') {
       const wheelAngle = elapsedSeconds * 9.5;
+      const cyclistScale = s * 0.86;
       const samples =
         streakPx < 1.2
           ? 0
@@ -1545,14 +1582,38 @@ export class ViewfinderRenderer {
         const ghostX = x - ratio * streakLength;
         const alpha =
           (1 - ratio) * clamp(0.18 + trailFactor * 0.34, 0.12, 0.45);
-        this.drawCyclist(ctx, ghostX, laneY, s, wheelAngle - ratio * 1.4, alpha);
+        this.drawCyclist(
+          ctx,
+          ghostX,
+          laneY,
+          cyclistScale,
+          wheelAngle - ratio * 1.4,
+          alpha,
+        );
       }
 
       const mainAlpha = streakPx > 14 ? 0.82 : 1;
-      this.drawCyclist(ctx, x, laneY, s, wheelAngle, mainAlpha, trailFactor);
+      this.drawCyclist(
+        ctx,
+        x,
+        laneY,
+        cyclistScale,
+        wheelAngle,
+        mainAlpha,
+        trailFactor,
+      );
     } else {
+      // Scale passing city car to realistic middle-distance sedan proportions relative to cyclist & portrait
+      const carScale = s * 1.36;
       if (streakPx >= 1.2) {
-        this.drawNightLightTrails(ctx, x, laneY, s, streakLength, trailFactor);
+        this.drawNightLightTrails(
+          ctx,
+          x,
+          laneY,
+          carScale,
+          streakLength,
+          trailFactor,
+        );
       }
       const samples =
         streakPx < 1.2
@@ -1562,9 +1623,9 @@ export class ViewfinderRenderer {
         const ratio = i / (samples + 1);
         const ghostX = x - ratio * streakLength;
         const alpha = (1 - ratio) * clamp(0.16 + trailFactor * 0.3, 0.1, 0.4);
-        this.drawNightCar(ctx, ghostX, laneY, s, alpha);
+        this.drawNightCar(ctx, ghostX, laneY, carScale, alpha);
       }
-      this.drawNightCar(ctx, x, laneY, s, streakPx > 14 ? 0.84 : 1);
+      this.drawNightCar(ctx, x, laneY, carScale, streakPx > 14 ? 0.84 : 1);
     }
   }
 

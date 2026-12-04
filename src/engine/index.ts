@@ -65,6 +65,7 @@ export {
   calculateEquivalentFocalLength,
   calculateHorizontalFovDeg,
   calculateLensCompression,
+  calculateMidgroundBlurPx,
   calculatePlaneBlurPx,
   calculateStarTrails,
   DOF_BLUR_CONSTANT,
@@ -77,6 +78,7 @@ export {
   MAX_BACKGROUND_BLUR_PX,
   MAX_CAMERA_SHAKE_BLUR_PX,
   MAX_STAR_TRAIL_LENGTH_PX,
+  MIDGROUND_MOVING_DEPTH,
   resolveFocusPlaneFromPoint,
 } from './optics';
 export type {

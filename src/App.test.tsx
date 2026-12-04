@@ -35,6 +35,18 @@ describe('Snap 101 landing shell', () => {
       screen.getByRole('heading', { level: 1, name: 'Camera Settings Simulator' }),
     ).toBeInTheDocument();
     expect(document.title).toBe('Camera Simulator | Snap 101');
+
+    // Brand logo, developer credit, and Lazy Sleep copyright footer
+    const brandLogo = screen.getByTestId('brand-logo');
+    expect(brandLogo).toHaveAttribute(
+      'src',
+      expect.stringContaining('images/snap101-logo.png'),
+    );
+    expect(screen.getByText('Photography Sandbox')).toBeInTheDocument();
+    expect(screen.getByText('by Lazy Sleep')).toBeInTheDocument();
+
+    const footer = screen.getByRole('contentinfo');
+    expect(footer).toHaveTextContent(/© \d{4} Lazy Sleep\. All rights reserved\./);
   });
 
   it('switches views, current-page indicator, and document title across all tabs', () => {

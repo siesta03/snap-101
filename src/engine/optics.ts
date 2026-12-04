@@ -22,7 +22,11 @@ export const MAX_STAR_TRAIL_LENGTH_PX = 42;
 export const ASTRO_500_RULE_CONSTANT = 500;
 
 /**
- * Normalized optical depth planes (0 = near foreground, 0.45 = midground subject, 1.0 = distant background).
+ * Normalized optical depth planes:
+ * - 0.00 = near foreground edge (foliage / glass railing / palm frond)
+ * - 0.45 = close portrait subject standing on the near sidewalk
+ * - 0.74 = middle-distance street lane (passing cyclist / city car / boardwalk runner)
+ * - 1.00 = distant background (skyline / horizon / stars)
  * Default subject-to-background separation (0.55) preserves exact background blur calibration.
  */
 export const FOCUS_PLANE_DEPTHS: Record<FocusPlane, number> = {
@@ -31,15 +35,19 @@ export const FOCUS_PLANE_DEPTHS: Record<FocusPlane, number> = {
   background: 1.0,
 };
 
+export const MIDGROUND_MOVING_DEPTH = 0.74;
+
 const REFERENCE_PLANE_SEPARATION =
   FOCUS_PLANE_DEPTHS.background - FOCUS_PLANE_DEPTHS.subject;
 
 /**
  * Pinhole perspective depth ratios relative to camera-to-subject distance at 50mm:
  * - Background sits 4x the reference subject distance behind the focal plane.
+ * - Middle street lane (cyclist / car / runner) sits 1.2x behind the portrait subject.
  * - Near foreground sits 0.12x the reference subject distance in front of the focal plane.
  */
 const BACKGROUND_DEPTH_RATIO = 4.0;
+const MIDGROUND_DEPTH_RATIO = 1.2;
 const FOREGROUND_DEPTH_RATIO = 0.12;
 const MIN_FOREGROUND_DENOMINATOR = 0.25;
 
@@ -58,6 +66,7 @@ export interface DepthOfFieldResult {
 export interface MultiPlaneBlurResult {
   foregroundBlurPx: number;
   subjectBlurPx: number;
+  midgroundBlurPx: number;
   backgroundBlurPx: number;
 }
 
@@ -83,6 +92,7 @@ export interface LensCompressionResult {
   equivalentFocalMm: number;
   horizontalFovDeg: number;
   backgroundScale: number;
+  midgroundScale: number;
   foregroundScale: number;
   subjectScale: number;
   compressionRatio: number;
@@ -161,6 +171,33 @@ export function calculatePlaneBlurPx(
   return clamp(scaled, 0, MAX_BACKGROUND_BLUR_PX);
 }
 
+/**
+ * Computes depth-of-field blur radius (px) for the middle-distance moving lane
+ * (bicycle / car / boardwalk runner) situated between the close portrait subject
+ * and the distant background horizon.
+ */
+export function calculateMidgroundBlurPx(
+  focusPlane: FocusPlane,
+  aperture: number,
+  focalLengthMm: number = REFERENCE_FOCAL_LENGTH_MM,
+  sensorFormat: SensorFormat = 'full-frame',
+): number {
+  const depthDelta = Math.abs(
+    MIDGROUND_MOVING_DEPTH - FOCUS_PLANE_DEPTHS[focusPlane],
+  );
+  if (depthDelta === 0) {
+    return 0;
+  }
+
+  const baseBlur = calculateBackgroundBlurPx(
+    aperture,
+    focalLengthMm,
+    sensorFormat,
+  );
+  const scaled = baseBlur * (depthDelta / REFERENCE_PLANE_SEPARATION);
+  return clamp(scaled, 0, MAX_BACKGROUND_BLUR_PX);
+}
+
 export function calculateAllPlaneBlurs(
   focusPlane: FocusPlane,
   aperture: number,
@@ -177,6 +214,12 @@ export function calculateAllPlaneBlurs(
     ),
     subjectBlurPx: calculatePlaneBlurPx(
       'subject',
+      focusPlane,
+      aperture,
+      focalLengthMm,
+      sensorFormat,
+    ),
+    midgroundBlurPx: calculateMidgroundBlurPx(
       focusPlane,
       aperture,
       focalLengthMm,
@@ -384,6 +427,10 @@ export function calculateLensCompression(
     (1 + BACKGROUND_DEPTH_RATIO) /
     (1 + BACKGROUND_DEPTH_RATIO * inverseFocalRatio);
 
+  const midgroundScale =
+    (1 + MIDGROUND_DEPTH_RATIO) /
+    (1 + MIDGROUND_DEPTH_RATIO * inverseFocalRatio);
+
   const foregroundDenominator = Math.max(
     MIN_FOREGROUND_DENOMINATOR,
     1 - FOREGROUND_DEPTH_RATIO * inverseFocalRatio,
@@ -406,6 +453,7 @@ export function calculateLensCompression(
     equivalentFocalMm,
     horizontalFovDeg,
     backgroundScale,
+    midgroundScale,
     foregroundScale,
     subjectScale,
     compressionRatio,

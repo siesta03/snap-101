@@ -1,24 +1,34 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #e8edf2;
-  --color-panel: #f1f5f9;
-  --color-card: #ffffff;
+  --color-canvas: #d5e2ef;
+  --color-panel: #e2ecf6;
+  --color-card: #f0f6fc;
   --color-darkroom: #181a1c;
   --color-darkroom-elevated: #222528;
   --color-accent: #2563eb;
   --color-accent-hover: #1d4ed8;
   --color-meter-amber: #d97706;
-  --color-ink: #0f172a;
-  --color-ink-muted: #475569;
+  --color-ink: #0f1c2e;
+  --color-ink-muted: #3f536b;
   --radius-card: 1.5rem;
   --radius-hero: 2.5rem;
   --font-sans:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+    "Plus Jakarta Sans Variable", "Plus Jakarta Sans", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono:
-    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    monospace;
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular,
+    Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  --in-oklab: ;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
 }
 
 @layer base {
@@ -26,6 +36,9 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-size-adjust: from-font;
+    line-height: 1.5;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -34,7 +47,39 @@
     margin: 0;
     min-block-size: 100dvh;
     background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(
+        ellipse 82% 58% at 10% 0%,
+        rgb(186 214 242 / 0.75),
+        transparent 64%
+      ),
+      radial-gradient(
+        ellipse 74% 52% at 92% 10%,
+        rgb(196 229 236 / 0.68),
+        transparent 62%
+      ),
+      radial-gradient(
+        ellipse 78% 58% at 52% 100%,
+        rgb(194 214 238 / 0.62),
+        transparent 68%
+      ),
+      linear-gradient(
+        155deg var(--in-oklab),
+        #cfdfee 0%,
+        #dce7f3 48%,
+        #cddded 100%
+      );
+    background-attachment: fixed;
     color: var(--color-ink);
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   :where(a:any-link, button, input, select, textarea, [tabindex="-1"]):focus-visible {
@@ -56,17 +101,41 @@
   white-space: nowrap !important;
 }
 
-/* Soft UI elevated light-mode shadows (calibrated neutral tint, zero purple) */
+/* Soft UI pastel-blue elevated light-mode surfaces & shadows (zero purple) */
+.soft-surface-elevated {
+  background-color: var(--color-card);
+  background-image: linear-gradient(
+    160deg var(--in-oklab),
+    rgb(244 248 253 / 0.92) 0%,
+    rgb(233 242 251 / 0.88) 100%
+  );
+}
+
+.soft-chrome-bar {
+  background-color: rgb(226 237 248 / 0.84);
+  background-image: linear-gradient(
+    to right var(--in-oklab),
+    rgb(222 235 248 / 0.84),
+    rgb(233 243 251 / 0.82),
+    rgb(223 237 248 / 0.84)
+  );
+}
+
+.logo-mark-shadow {
+  filter: drop-shadow(0 2px 4px rgb(15 28 46 / 0.16));
+}
+
 .soft-card-shadow {
   box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.04),
-    0 10px 30px -12px rgb(15 23 42 / 0.09);
+    inset 0 1px 0 rgb(255 255 255 / 0.72),
+    0 1px 2px rgb(15 28 46 / 0.05),
+    0 12px 30px -14px rgb(24 52 86 / 0.14);
 }
 
 .soft-bar-shadow {
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.8),
-    0 1px 2px rgb(15 23 42 / 0.05);
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 1px 2px rgb(15 28 46 / 0.06);
 }
 
 /* Non-color-only active nav indicator that survives forced-colors mode */

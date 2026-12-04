@@ -304,18 +304,22 @@ describe('src/engine/optics — DOF bokeh, crop factor, FOV, and lens compressio
     // 50mm is the neutral 1:1 reference point
     const ref50 = calculateLensCompression(50, 'full-frame');
     expect(ref50.backgroundScale).toBeCloseTo(1, 6);
+    expect(ref50.midgroundScale).toBeCloseTo(1, 6);
     expect(ref50.foregroundScale).toBeCloseTo(1, 6);
     expect(ref50.subjectScale).toBe(1);
     expect(ref50.compressionRatio).toBeCloseTo(1, 6);
     expect(ref50.perspectiveLabel).toBe('Natural Perspective');
 
     // As focal length increases (18mm -> 135mm):
-    // - background magnifies (compresses closer behind subject)
+    // - background magnifies most, midground street lane magnifies intermediately
     // - near foreground shrinks slightly (less wide-angle looming)
     // - compression ratio monotonically increases
     for (let i = 1; i < results.length; i += 1) {
       expect(results[i].backgroundScale).toBeGreaterThan(
         results[i - 1].backgroundScale,
+      );
+      expect(results[i].midgroundScale).toBeGreaterThan(
+        results[i - 1].midgroundScale,
       );
       expect(results[i].foregroundScale).toBeLessThan(
         results[i - 1].foregroundScale,
@@ -326,11 +330,14 @@ describe('src/engine/optics — DOF bokeh, crop factor, FOV, and lens compressio
     }
 
     expect(results[0].perspectiveLabel).toBe('Wide-Angle Expansion');
-    expect(results[0].backgroundScale).toBeLessThan(1);
+    expect(results[0].backgroundScale).toBeLessThan(results[0].midgroundScale);
+    expect(results[0].midgroundScale).toBeLessThan(1);
     expect(results[0].foregroundScale).toBeGreaterThan(1);
 
     const tele135 = results[results.length - 1];
     expect(tele135.perspectiveLabel).toBe('Telephoto Compression');
+    expect(tele135.backgroundScale).toBeGreaterThan(tele135.midgroundScale);
+    expect(tele135.midgroundScale).toBeGreaterThan(1);
     expect(tele135.backgroundScale).toBeGreaterThan(1.8);
     expect(tele135.foregroundScale).toBeLessThan(1);
   });
@@ -543,24 +550,34 @@ describe('src/engine/optics — Reciprocal Rule shake, multi-plane focus blur, a
     expect(tripodDiag.cameraShakeBlurPx).toBe(0);
   });
 
-  it('blurs foreground, subject, and background proportionally to |planeDepth - focusDepth|', () => {
-    // Focused on Subject: subject is sharp (0), background = 24px at f/1.4 50mm, foreground blurred
+  it('blurs foreground, close portrait subject, midground street lane, and background proportionally to optical distance', () => {
+    // Focused on Subject (close portrait at 0.45):
+    // subject is tack sharp (0), middle street lane (0.74) is moderately soft, background (1.0) is creamiest (24px)
     const focusSubject = calculateAllPlaneBlurs('subject', 1.4, 50, 'full-frame');
     expect(focusSubject.subjectBlurPx).toBe(0);
+    expect(focusSubject.midgroundBlurPx).toBeGreaterThan(0);
+    expect(focusSubject.midgroundBlurPx).toBeLessThan(
+      focusSubject.backgroundBlurPx,
+    );
     expect(focusSubject.backgroundBlurPx).toBeCloseTo(24, 1);
     expect(focusSubject.foregroundBlurPx).toBeGreaterThan(10);
 
-    // Focused on Background: background is tack sharp (0), subject & foreground blur out
+    // Focused on Background (1.0):
+    // background is sharp (0), middle street lane (0.74) is gentler blur than close portrait (0.45), foreground blurriest
     const focusBg = calculateAllPlaneBlurs('background', 1.4, 50, 'full-frame');
     expect(focusBg.backgroundBlurPx).toBe(0);
+    expect(focusBg.midgroundBlurPx).toBeGreaterThan(0);
+    expect(focusBg.midgroundBlurPx).toBeLessThan(focusBg.subjectBlurPx);
     expect(focusBg.subjectBlurPx).toBeCloseTo(24, 1);
     expect(focusBg.foregroundBlurPx).toBeGreaterThan(focusBg.subjectBlurPx);
 
-    // Focused on Foreground: foreground sharp (0), subject & background blur out
+    // Focused on Foreground (0.0):
+    // strictly monotonic defocus away from lens: foreground (0) < subject (0.45) < midground (0.74) < background (1.0)
     const focusFg = calculateAllPlaneBlurs('foreground', 2.8, 50, 'full-frame');
     expect(focusFg.foregroundBlurPx).toBe(0);
     expect(focusFg.subjectBlurPx).toBeGreaterThan(0);
-    expect(focusFg.backgroundBlurPx).toBeGreaterThan(focusFg.subjectBlurPx);
+    expect(focusFg.midgroundBlurPx).toBeGreaterThan(focusFg.subjectBlurPx);
+    expect(focusFg.backgroundBlurPx).toBeGreaterThan(focusFg.midgroundBlurPx);
 
     // Stopping down reduces defocus blur proportionally
     expect(calculatePlaneBlurPx('subject', 'background', 11, 50)).toBeLessThan(
