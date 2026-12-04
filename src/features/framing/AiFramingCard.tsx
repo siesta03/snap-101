@@ -75,26 +75,26 @@ export function AiFramingCard({
   return (
     <section
       aria-label="AI Framing Assistant"
-      className="rounded-2xl border border-blue-200/80 bg-blue-50/45 p-4 space-y-3.5"
+      className="space-y-3.5 rounded-2xl border border-sky-400/25 bg-sky-500/10 p-4"
     >
       {/* Header + Local Privacy Badge */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-accent">
+          <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-sky-300">
             <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
             <span>AI Framing Assistant</span>
           </h3>
           {analysis ? (
-            <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-accent ring-1 ring-blue-200/80">
+            <span className="rounded-full bg-card px-2.5 py-0.5 font-mono text-[10px] font-semibold text-sky-300 ring-1 ring-sky-400/35">
               {analysis.subject.label}
             </span>
           ) : null}
         </div>
 
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200/80">
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-panel/90 px-2.5 py-1 text-[11px] font-medium text-ink-muted ring-1 ring-slate-700/80">
           <ShieldCheck
             aria-hidden="true"
-            className="h-3.5 w-3.5 shrink-0 text-emerald-600"
+            className="h-3.5 w-3.5 shrink-0 text-emerald-400"
           />
           <span>
             Runs 100% in your browser — your photos never leave your device.
@@ -123,7 +123,7 @@ export function AiFramingCard({
                 className={`min-h-8 flex-1 rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
                   active
                     ? 'bg-accent text-white shadow-xs'
-                    : 'bg-white text-slate-700 ring-1 ring-slate-200/90 hover:bg-panel'
+                    : 'bg-card text-ink-muted ring-1 ring-slate-700/85 hover:bg-slate-800 hover:text-ink'
                 }`}
               >
                 {option.label}
@@ -162,7 +162,7 @@ export function AiFramingCard({
       {analysis ? (
         <div
           aria-live="polite"
-          className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs"
+          className="space-y-3 rounded-2xl border border-slate-700/80 bg-card p-3.5 shadow-xs"
         >
           {/* Current vs. AI Score Comparison */}
           <div className="grid grid-cols-2 gap-2">
@@ -175,13 +175,13 @@ export function AiFramingCard({
                 <span className="text-xs font-medium text-ink-muted">/100</span>
               </p>
             </div>
-            <div className="rounded-xl bg-blue-50/80 px-3 py-2 ring-1 ring-blue-200/80">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">
+            <div className="rounded-xl bg-sky-500/15 px-3 py-2 ring-1 ring-sky-400/35">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-300">
                 AI Suggestion
               </p>
-              <p className="mt-0.5 font-mono text-base font-bold text-accent">
+              <p className="mt-0.5 font-mono text-base font-bold text-sky-200">
                 {analysis.suggestedScore}
-                <span className="text-xs font-medium text-blue-700/70">
+                <span className="text-xs font-medium text-sky-300/75">
                   /100
                 </span>
               </p>
@@ -196,8 +196,8 @@ export function AiFramingCard({
               onClick={onToggleAiOverlay}
               className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                 showAiOverlay
-                  ? 'bg-blue-50 text-accent ring-1 ring-blue-300'
-                  : 'bg-panel text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200/75'
+                  ? 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/40'
+                  : 'bg-panel text-ink-muted ring-1 ring-slate-700 hover:bg-slate-800 hover:text-ink'
               }`}
             >
               {showAiOverlay ? (
@@ -214,15 +214,15 @@ export function AiFramingCard({
           </div>
 
           {/* Actionable Coaching Tips */}
-          <ul className="space-y-1.5 border-t border-slate-100 pt-2.5">
+          <ul className="space-y-1.5 border-t border-slate-700/70 pt-2.5">
             {analysis.coachingTips.map((tip) => (
               <li
                 key={tip}
-                className="flex items-start gap-2 text-xs leading-relaxed text-slate-700"
+                className="flex items-start gap-2 text-xs leading-relaxed text-ink"
               >
                 <Check
                   aria-hidden="true"
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400"
                 />
                 <span>{tip}</span>
               </li>
@@ -234,7 +234,7 @@ export function AiFramingCard({
             <button
               type="button"
               onClick={onApplyAiFraming}
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-ink px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
+              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
             >
               <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Apply AI Framing</span>
@@ -263,8 +263,8 @@ export function AiFramingCard({
               }
               className={`inline-flex min-h-10 select-none items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                 isComparingBefore
-                  ? 'bg-amber-500 text-white ring-1 ring-amber-600'
-                  : 'bg-panel text-slate-800 ring-1 ring-slate-200 hover:bg-slate-200/80'
+                  ? 'bg-amber-500 text-slate-950 ring-1 ring-amber-400'
+                  : 'bg-panel text-ink ring-1 ring-slate-700 hover:bg-slate-800'
               }`}
             >
               <Columns2 aria-hidden="true" className="h-3.5 w-3.5" />

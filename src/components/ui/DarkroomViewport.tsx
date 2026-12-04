@@ -13,7 +13,7 @@ export function DarkroomViewport({
 }: DarkroomViewportProps) {
   return (
     <div
-      className={`overflow-hidden rounded-[2rem] bg-darkroom text-slate-100 ring-1 ring-black/15 shadow-lg ${className}`.trim()}
+      className={`overflow-hidden rounded-[2rem] bg-darkroom text-slate-100 ring-1 ring-white/12 shadow-xl ${className}`.trim()}
     >
       <div className="relative aspect-[3/2] w-full bg-darkroom-elevated">
         {children}

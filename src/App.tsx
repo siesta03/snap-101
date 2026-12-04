@@ -64,7 +64,7 @@ export function App() {
         Skip to main content
       </a>
 
-      <header className="soft-chrome-bar z-40 border-b border-sky-200/80 backdrop-blur-md md:sticky md:top-0">
+      <header className="soft-chrome-bar z-40 border-b border-slate-700/60 backdrop-blur-md md:sticky md:top-0">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <a
             href="#simulator"
@@ -74,27 +74,26 @@ export function App() {
             }}
             className="group inline-flex items-center gap-3 rounded-2xl py-0.5 pr-2 text-ink transition-opacity hover:opacity-95"
           >
-            <img
-              src={LOGO_URL}
-              alt=""
-              width={44}
-              height={40}
-              data-testid="brand-logo"
-              className="logo-mark-shadow h-10 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.03] sm:h-11"
-            />
+            <span className="flex items-center justify-center rounded-2xl bg-sky-100/10 p-1.5 ring-1 ring-sky-300/20">
+              <img
+                src={LOGO_URL}
+                alt=""
+                width={40}
+                height={36}
+                data-testid="brand-logo"
+                className="logo-mark-shadow h-9 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.04] sm:h-10"
+              />
+            </span>
             <span className="flex flex-col">
               <span className="text-base font-bold leading-snug tracking-tight text-ink sm:text-[1.0625rem]">
                 Snap 101
               </span>
               <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium leading-snug text-ink-muted">
                 <span>Photography Sandbox</span>
-                <span
-                  aria-hidden="true"
-                  className="text-sky-500/80"
-                >
+                <span aria-hidden="true" className="text-slate-500">
                   ·
                 </span>
-                <span className="rounded-full bg-sky-100/90 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-700 ring-1 ring-sky-200/90">
+                <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-sky-200 ring-1 ring-sky-400/25">
                   by Lazy Sleep
                 </span>
               </span>
@@ -133,18 +132,20 @@ export function App() {
         </div>
       </main>
 
-      <footer className="soft-chrome-bar mt-10 border-t border-sky-200/80 backdrop-blur-md">
+      <footer className="soft-chrome-bar mt-10 border-t border-slate-700/60 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-ink-muted sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
-            <img
-              src={LOGO_URL}
-              alt=""
-              width={28}
-              height={26}
-              className="logo-mark-shadow h-6 w-auto shrink-0 object-contain"
-            />
+            <span className="flex items-center justify-center rounded-xl bg-sky-100/10 p-1 ring-1 ring-sky-300/20">
+              <img
+                src={LOGO_URL}
+                alt=""
+                width={26}
+                height={24}
+                className="logo-mark-shadow h-5 w-auto shrink-0 object-contain"
+              />
+            </span>
             <span className="font-semibold text-ink">Snap 101</span>
-            <span aria-hidden="true" className="text-sky-400">
+            <span aria-hidden="true" className="text-slate-500">
               ·
             </span>
             <span>Interactive Photography Sandbox</span>

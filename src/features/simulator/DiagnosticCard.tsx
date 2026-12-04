@@ -98,13 +98,14 @@ export function DiagnosticCard() {
   const maxDefocusPx = Math.max(
     planeBlurs.foregroundBlurPx,
     planeBlurs.subjectBlurPx,
+    planeBlurs.midgroundBlurPx,
     planeBlurs.backgroundBlurPx,
   );
 
   return (
     <SurfaceCard
       className={`p-5 transition-colors duration-200 ${
-        isWarning ? 'ring-1 ring-amber-300/80' : ''
+        isWarning ? 'ring-1 ring-amber-400/45' : ''
       }`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -112,8 +113,8 @@ export function DiagnosticCard() {
           <span
             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl ${
               isWarning
-                ? 'bg-amber-100 text-meter-amber'
-                : 'bg-blue-50 text-accent'
+                ? 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/30'
+                : 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/25'
             }`}
           >
             {isWarning ? (
@@ -139,8 +140,8 @@ export function DiagnosticCard() {
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
             isWarning
-              ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-300/80'
-              : 'bg-blue-50 text-accent ring-1 ring-blue-200'
+              ? 'bg-amber-500/15 text-amber-200 ring-1 ring-amber-400/35'
+              : 'bg-sky-500/15 text-sky-200 ring-1 ring-sky-400/30'
           }`}
         >
           <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />

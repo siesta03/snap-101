@@ -170,7 +170,7 @@ export function ViewfinderCanvas({ ref }: ViewfinderCanvasProps) {
     <canvas
       ref={canvasRef}
       onClick={handleCanvasClick}
-      aria-label="Live simulated camera viewfinder. Click anywhere to tap-to-focus on foreground, subject, or background."
+      aria-label="Live simulated camera viewfinder. Click anywhere to tap-to-focus on foreground, main subject, midground street traffic, or background."
       role="img"
       className="block h-full w-full cursor-crosshair"
     />

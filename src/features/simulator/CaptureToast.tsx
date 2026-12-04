@@ -111,7 +111,7 @@ export function CaptureToast() {
         className="snap-toast-popover"
       >
         {toastShot ? (
-          <div className="soft-card-shadow flex max-w-sm items-center gap-3 rounded-2xl border border-sky-200/90 bg-card/95 p-3 text-ink backdrop-blur-md">
+          <div className="soft-card-shadow flex max-w-sm items-center gap-3 rounded-2xl border border-slate-700/85 bg-card/95 p-3 text-ink backdrop-blur-md">
             <img
               src={toastShot.dataUrl}
               alt=""
@@ -140,7 +140,7 @@ export function CaptureToast() {
               type="button"
               aria-label="Dismiss capture notification"
               onClick={dismissToast}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel text-slate-600 hover:bg-slate-200/80"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel text-ink-muted ring-1 ring-slate-700 hover:bg-slate-800 hover:text-ink"
             >
               <X aria-hidden="true" className="h-3.5 w-3.5" />
             </button>

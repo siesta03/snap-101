@@ -8,7 +8,7 @@ export type AppTabId =
 export type ShootingMode = 'M' | 'Av' | 'Tv';
 export type SensorFormat = 'full-frame' | 'apsc-1.5' | 'apsc-1.6';
 export type StabilizationMode = 'handheld' | 'tripod';
-export type FocusPlane = 'foreground' | 'subject' | 'background';
+export type FocusPlane = 'foreground' | 'subject' | 'midground' | 'background';
 
 export interface FocusPoint {
   x: number; // normalized 0..1 left-to-right

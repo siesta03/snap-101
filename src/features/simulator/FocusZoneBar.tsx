@@ -7,6 +7,7 @@ import type { FocusPlane } from '../../types/photography';
 const FOCUS_PLANES: readonly { id: FocusPlane; label: string }[] = [
   { id: 'foreground', label: 'Foreground' },
   { id: 'subject', label: 'Subject' },
+  { id: 'midground', label: 'Midground' },
   { id: 'background', label: 'Background' },
 ];
 
@@ -16,6 +17,9 @@ export function FocusZoneBar() {
   const setFocusPlane = useCameraStore((state) => state.setFocusPlane);
 
   const scene = getSimulatorScene(activeSceneId);
+  const availablePlanes = FOCUS_PLANES.filter((item) =>
+    scene.focusPlanes.includes(item.id),
+  );
 
   return (
     <SurfaceCard className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
@@ -32,7 +36,7 @@ export function FocusZoneBar() {
         aria-label="Focus zone selection"
         className="flex flex-wrap items-center gap-1.5"
       >
-        {FOCUS_PLANES.map((item) => {
+        {availablePlanes.map((item) => {
           const active = focusPlane === item.id;
           return (
             <button
@@ -40,10 +44,10 @@ export function FocusZoneBar() {
               type="button"
               aria-pressed={active}
               onClick={() => setFocusPlane(item.id)}
-              className={`min-h-8 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+              className={`min-h-8 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                 active
                   ? 'bg-accent text-white shadow-xs'
-                  : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                  : 'bg-panel text-ink-muted ring-1 ring-slate-700/80 hover:bg-slate-800/80 hover:text-ink'
               }`}
             >
               <span>{item.label}</span>

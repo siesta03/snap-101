@@ -56,15 +56,15 @@ export function PoseCard({
 
   const difficultyStyles =
     pose.difficulty === 'Beginner'
-      ? 'bg-blue-50 text-accent ring-1 ring-blue-200'
+      ? 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/30'
       : pose.difficulty === 'Intermediate'
-        ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-300/80'
-        : 'bg-slate-200/80 text-slate-800 ring-1 ring-slate-300';
+        ? 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/35'
+        : 'bg-slate-700/70 text-slate-200 ring-1 ring-slate-600/80';
 
   return (
     <SurfaceCard className="flex flex-col overflow-hidden p-4">
       {/* Neutral Darkroom Preview (Silhouette / Photo Reference / Overlay) */}
-      <div className="relative overflow-hidden rounded-[1.25rem] bg-darkroom ring-1 ring-black/15">
+      <div className="relative overflow-hidden rounded-[1.25rem] bg-darkroom ring-1 ring-white/12">
         <PoseMediaFrame
           pose={pose}
           displayMode={displayMode}
@@ -113,8 +113,8 @@ export function PoseCard({
         <span
           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
             pose.environment === 'studio'
-              ? 'bg-slate-800 text-white'
-              : 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
+              ? 'bg-slate-800 text-slate-100 ring-1 ring-slate-600/80'
+              : 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/35'
           }`}
         >
           {pose.environment === 'studio' ? (
@@ -126,7 +126,7 @@ export function PoseCard({
             {pose.environment === 'studio' ? 'Studio (Indoor)' : 'Outdoor'}
           </span>
         </span>
-        <span className="rounded-full bg-panel px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+        <span className="rounded-full bg-panel px-2.5 py-0.5 text-[11px] font-semibold text-ink-muted ring-1 ring-slate-700/70">
           {categoryLabel}
         </span>
         <span
@@ -167,8 +167,8 @@ export function PoseCard({
       </div>
 
       {/* 3 Short Verbal Coaching Cues */}
-      <div className="mt-4 flex-1 rounded-2xl bg-panel/80 p-3.5">
-        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-accent">
+      <div className="mt-4 flex-1 rounded-2xl bg-panel/85 p-3.5">
+        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-300">
           <MessageSquareQuote aria-hidden="true" className="h-3.5 w-3.5" />
           <span>Say To Subject</span>
         </p>
@@ -176,9 +176,9 @@ export function PoseCard({
           {pose.directorCues.map((cue, index) => (
             <li
               key={cue}
-              className="flex items-start gap-2 text-xs leading-relaxed text-slate-800"
+              className="flex items-start gap-2 text-xs leading-relaxed text-ink"
             >
-              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white font-mono text-[10px] font-bold text-accent ring-1 ring-slate-200">
+              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-card font-mono text-[10px] font-bold text-sky-300 ring-1 ring-slate-700">
                 {index + 1}
               </span>
               <span>&ldquo;{cue}&rdquo;</span>
@@ -189,19 +189,19 @@ export function PoseCard({
 
       {/* Environment Set Tip Preview */}
       {pose.environmentTips[0] ? (
-        <div className="mt-3 rounded-2xl border border-blue-200/70 bg-blue-50/40 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-800">
-          <p className="flex items-center gap-1.5 font-semibold text-accent">
+        <div className="mt-3 rounded-2xl border border-sky-400/25 bg-sky-500/10 px-3.5 py-2.5 text-[11px] leading-relaxed text-ink">
+          <p className="flex items-center gap-1.5 font-semibold text-sky-300">
             <Lightbulb aria-hidden="true" className="h-3 w-3" />
             <span>
               {pose.environment === 'studio' ? 'Studio Tip' : 'Outdoor Tip'}
             </span>
           </p>
-          <p className="mt-1">{pose.environmentTips[0]}</p>
+          <p className="mt-1 text-ink-muted">{pose.environmentTips[0]}</p>
         </div>
       ) : null}
 
       {/* Quick Mistake vs Fix Footer + Detail Trigger */}
-      <div className="mt-3 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-[11px] leading-relaxed">
+      <div className="mt-3 rounded-2xl border border-slate-700/75 bg-panel/75 px-3.5 py-2.5 text-[11px] leading-relaxed">
         <div className="flex items-center justify-between gap-2">
           <p className="flex items-center gap-1.5 font-semibold text-ink">
             <Camera aria-hidden="true" className="h-3 w-3 text-meter-amber" />
@@ -210,17 +210,17 @@ export function PoseCard({
           <button
             type="button"
             onClick={onOpenDetail}
-            className="text-[11px] font-semibold text-accent hover:underline"
+            className="text-[11px] font-semibold text-sky-300 hover:underline"
           >
             Full Guide →
           </button>
         </div>
         <p className="mt-1 text-ink-muted">
-          <span className="font-semibold text-amber-800">Avoid:</span>{' '}
+          <span className="font-semibold text-amber-300">Avoid:</span>{' '}
           {pose.mistakeVsFix.mistake}
         </p>
-        <p className="mt-0.5 text-slate-800">
-          <span className="font-semibold text-emerald-700">Try:</span>{' '}
+        <p className="mt-0.5 text-ink">
+          <span className="font-semibold text-emerald-400">Try:</span>{' '}
           {pose.mistakeVsFix.fix}
         </p>
       </div>

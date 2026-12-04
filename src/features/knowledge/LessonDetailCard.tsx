@@ -33,8 +33,8 @@ export function LessonDetailCard({
 }: LessonDetailCardProps) {
   const difficultyStyles =
     lesson.difficulty === 'Beginner'
-      ? 'bg-blue-50 text-accent ring-1 ring-blue-200'
-      : 'bg-amber-50 text-amber-800 ring-1 ring-amber-300/80';
+      ? 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/30'
+      : 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/35';
 
   const isLightingStudioLink = lesson.practiceTarget.kind === 'lighting';
   const practiceMetaLabel =
@@ -45,7 +45,7 @@ export function LessonDetailCard({
   return (
     <SurfaceCard radius="hero" className="p-5 sm:p-8">
       {/* Header Row */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200/80 pb-5">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-700/70 pb-5">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <span
@@ -73,8 +73,8 @@ export function LessonDetailCard({
           onClick={onToggleComplete}
           className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
             isCompleted
-              ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-100'
-              : 'bg-panel text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200/75'
+              ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/35 hover:bg-emerald-500/25'
+              : 'bg-panel text-ink-muted ring-1 ring-slate-700 hover:bg-slate-800 hover:text-ink'
           }`}
         >
           <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
@@ -102,10 +102,10 @@ export function LessonDetailCard({
         {lesson.visualCards.map((card) => (
           <div
             key={card.title}
-            className="rounded-2xl border border-slate-200/80 bg-panel/70 p-4"
+            className="rounded-2xl border border-slate-700/70 bg-panel/80 p-4"
           >
             <p className="text-xs font-semibold text-ink">{card.title}</p>
-            <p className="mt-1 font-mono text-sm font-semibold text-accent">
+            <p className="mt-1 font-mono text-sm font-semibold text-sky-300">
               {card.metric}
             </p>
             <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
@@ -117,8 +117,8 @@ export function LessonDetailCard({
 
       {/* Quick Do / Avoid Comparison Card */}
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/45 p-4">
-          <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-800">
+        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+          <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-300">
             <Check aria-hidden="true" className="h-3.5 w-3.5" />
             <span>Do</span>
           </h3>
@@ -126,11 +126,11 @@ export function LessonDetailCard({
             {lesson.doAvoid.map((item) => (
               <li
                 key={item.doRule}
-                className="flex items-start gap-2 text-xs leading-relaxed text-slate-800"
+                className="flex items-start gap-2 text-xs leading-relaxed text-ink"
               >
                 <Check
                   aria-hidden="true"
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400"
                 />
                 <span>{item.doRule}</span>
               </li>
@@ -138,8 +138,8 @@ export function LessonDetailCard({
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/55 p-4">
-          <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-900">
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4">
+          <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-300">
             <X aria-hidden="true" className="h-3.5 w-3.5" />
             <span>Avoid</span>
           </h3>
@@ -147,11 +147,11 @@ export function LessonDetailCard({
             {lesson.doAvoid.map((item) => (
               <li
                 key={item.avoidRule}
-                className="flex items-start gap-2 text-xs leading-relaxed text-slate-800"
+                className="flex items-start gap-2 text-xs leading-relaxed text-ink"
               >
                 <X
                   aria-hidden="true"
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-meter-amber"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400"
                 />
                 <span>{item.avoidRule}</span>
               </li>
@@ -170,7 +170,7 @@ export function LessonDetailCard({
       </div>
 
       {/* Try This in Simulator / Lighting Studio CTA + Prev/Next */}
-      <div className="mt-6 flex flex-col gap-3 border-t border-slate-200/80 pt-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-3 border-t border-slate-700/70 pt-5 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
           onClick={onLaunchPractice}
@@ -195,7 +195,7 @@ export function LessonDetailCard({
               disabled={!onPrevious}
               onClick={onPrevious}
               aria-label="Previous lesson"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-panel text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-200/75 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-panel text-ink-muted ring-1 ring-slate-700 transition-colors hover:bg-slate-800 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -204,7 +204,7 @@ export function LessonDetailCard({
               disabled={!onNext}
               onClick={onNext}
               aria-label="Next lesson"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-panel text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-200/75 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-panel text-ink-muted ring-1 ring-slate-700 transition-colors hover:bg-slate-800 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </button>

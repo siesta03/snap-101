@@ -571,6 +571,14 @@ describe('src/engine/optics — Reciprocal Rule shake, multi-plane focus blur, a
     expect(focusBg.subjectBlurPx).toBeCloseTo(24, 1);
     expect(focusBg.foregroundBlurPx).toBeGreaterThan(focusBg.subjectBlurPx);
 
+    // Focused on Midground (middle street lane at 0.74: car / cyclist / runner):
+    // midground is tack sharp (0), close portrait (0.45) & far skyline (1.0) both soften, near foreground blurs most
+    const focusMid = calculateAllPlaneBlurs('midground', 1.4, 50, 'full-frame');
+    expect(focusMid.midgroundBlurPx).toBe(0);
+    expect(focusMid.subjectBlurPx).toBeGreaterThan(0);
+    expect(focusMid.backgroundBlurPx).toBeGreaterThan(0);
+    expect(focusMid.foregroundBlurPx).toBeGreaterThan(focusMid.subjectBlurPx);
+
     // Focused on Foreground (0.0):
     // strictly monotonic defocus away from lens: foreground (0) < subject (0.45) < midground (0.74) < background (1.0)
     const focusFg = calculateAllPlaneBlurs('foreground', 2.8, 50, 'full-frame');
@@ -587,6 +595,8 @@ describe('src/engine/optics — Reciprocal Rule shake, multi-plane focus blur, a
     // Pure focus hit-zone mapping
     expect(resolveFocusPlaneFromPoint({ x: 0.14, y: 0.78 }, 'portrait')).toBe('foreground');
     expect(resolveFocusPlaneFromPoint({ x: 0.67, y: 0.54 }, 'portrait')).toBe('subject');
+    expect(resolveFocusPlaneFromPoint({ x: 0.36, y: 0.72 }, 'portrait')).toBe('midground');
+    expect(resolveFocusPlaneFromPoint({ x: 0.42, y: 0.75 }, 'plaza')).toBe('midground');
     expect(resolveFocusPlaneFromPoint({ x: 0.35, y: 0.25 }, 'portrait')).toBe('background');
     expect(resolveFocusPlaneFromPoint({ x: 0.24, y: 0.78 }, 'astro')).toBe('foreground');
     expect(resolveFocusPlaneFromPoint({ x: 0.6, y: 0.6 }, 'astro')).toBe('subject');

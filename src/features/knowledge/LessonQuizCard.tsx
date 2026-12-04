@@ -39,12 +39,12 @@ export function LessonQuizCard({ lessonId, quiz }: LessonQuizCardProps) {
     <form
       onSubmit={handleSubmit}
       aria-labelledby={headingId}
-      className="rounded-2xl border border-slate-200/90 bg-panel/85 p-4 sm:p-5"
+      className="rounded-2xl border border-slate-700/75 bg-panel/85 p-4 sm:p-5"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <h3
           id={headingId}
-          className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-accent"
+          className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-sky-300"
         >
           <HelpCircle aria-hidden="true" className="h-4 w-4" />
           <span>Quick Self-Check</span>
@@ -54,7 +54,7 @@ export function LessonQuizCard({ lessonId, quiz }: LessonQuizCardProps) {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-8 items-center gap-1 rounded-full bg-card px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100"
+            className="inline-flex min-h-8 items-center gap-1 rounded-full bg-card px-3 py-1 text-xs font-semibold text-ink-muted ring-1 ring-slate-700 transition-colors hover:bg-slate-800 hover:text-ink"
           >
             <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
             <span>Try Again</span>
@@ -76,14 +76,15 @@ export function LessonQuizCard({ lessonId, quiz }: LessonQuizCardProps) {
               isGraded && submittedIndex === idx && idx !== quiz.correctIndex;
 
             let optionClasses =
-              'border-slate-200/90 bg-card text-ink hover:border-accent/50';
+              'border-slate-700/80 bg-card text-ink hover:border-accent/60';
             if (showAsCorrect) {
               optionClasses =
-                'border-emerald-400 bg-emerald-50/75 text-emerald-950';
+                'border-emerald-400/60 bg-emerald-500/15 text-emerald-100';
             } else if (showAsWrong) {
-              optionClasses = 'border-amber-400 bg-amber-50/80 text-amber-950';
+              optionClasses =
+                'border-amber-400/60 bg-amber-500/15 text-amber-100';
             } else if (isSelected) {
-              optionClasses = 'border-accent bg-blue-50/60 text-ink';
+              optionClasses = 'border-accent bg-sky-500/15 text-ink';
             }
 
             return (
@@ -111,13 +112,13 @@ export function LessonQuizCard({ lessonId, quiz }: LessonQuizCardProps) {
                 {showAsCorrect && (
                   <CheckCircle2
                     aria-hidden="true"
-                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
                   />
                 )}
                 {showAsWrong && (
                   <AlertCircle
                     aria-hidden="true"
-                    className="mt-0.5 h-4 w-4 shrink-0 text-meter-amber"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-400"
                   />
                 )}
               </label>
@@ -129,7 +130,7 @@ export function LessonQuizCard({ lessonId, quiz }: LessonQuizCardProps) {
       <div className="mt-3.5 flex flex-wrap items-center gap-3">
         <button
           type="submit"
-          className="inline-flex min-h-10 items-center justify-center rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
+          className="inline-flex min-h-10 items-center justify-center rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
         >
           Check Answer
         </button>
@@ -138,7 +139,7 @@ export function LessonQuizCard({ lessonId, quiz }: LessonQuizCardProps) {
           <p
             role="status"
             aria-live="polite"
-            className="text-xs font-medium text-amber-800"
+            className="text-xs font-medium text-amber-300"
           >
             Select an option first to check your answer.
           </p>
@@ -151,19 +152,19 @@ export function LessonQuizCard({ lessonId, quiz }: LessonQuizCardProps) {
           aria-live="polite"
           className={`mt-3.5 flex items-start gap-2.5 rounded-xl border p-3.5 text-xs leading-relaxed ${
             isCorrect
-              ? 'border-emerald-300 bg-emerald-50/80 text-emerald-950'
-              : 'border-amber-300 bg-amber-50/85 text-amber-950'
+              ? 'border-emerald-400/45 bg-emerald-500/12 text-emerald-100'
+              : 'border-amber-400/45 bg-amber-500/12 text-amber-100'
           }`}
         >
           {isCorrect ? (
             <CheckCircle2
               aria-hidden="true"
-              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
             />
           ) : (
             <AlertCircle
               aria-hidden="true"
-              className="mt-0.5 h-4 w-4 shrink-0 text-meter-amber"
+              className="mt-0.5 h-4 w-4 shrink-0 text-amber-400"
             />
           )}
           <div>

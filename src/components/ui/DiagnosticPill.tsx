@@ -12,9 +12,9 @@ export function DiagnosticPill({
   className = '',
 }: DiagnosticPillProps) {
   const toneStyles: Record<'neutral' | 'balanced' | 'warning', string> = {
-    neutral: 'bg-panel/90 text-ink border-sky-200/80',
-    balanced: 'bg-card/95 text-ink border-sky-200/85',
-    warning: 'bg-amber-50/90 text-amber-900 border-amber-300/80',
+    neutral: 'bg-panel/90 text-ink-muted border-slate-700/75',
+    balanced: 'bg-card/95 text-ink border-slate-700/75',
+    warning: 'bg-amber-500/15 text-amber-200 border-amber-400/40',
   };
 
   const dotStyles: Record<'neutral' | 'balanced' | 'warning', string> = {

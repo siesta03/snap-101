@@ -26,11 +26,13 @@ const QUICK_APERTURE_STOPS = [1.4, 2.8, 5.6, 11, 22] as const;
 const FOCUS_PLANES: readonly FocusPlane[] = [
   'foreground',
   'subject',
+  'midground',
   'background',
 ];
 const FOCUS_PLANE_LABELS: Record<FocusPlane, string> = {
   foreground: 'Foreground',
   subject: 'Subject',
+  midground: 'Midground',
   background: 'Background',
 };
 const BLADE_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315] as const;
@@ -79,8 +81,9 @@ export function ApertureBladesMotion({
           return next;
         });
       } else {
-        phaseRef.current = (phaseRef.current + dtSec * 0.45) % 3;
-        const planeIdx = Math.floor(phaseRef.current) % 3;
+        phaseRef.current =
+          (phaseRef.current + dtSec * 0.45) % FOCUS_PLANES.length;
+        const planeIdx = Math.floor(phaseRef.current) % FOCUS_PLANES.length;
         setPlanePhase(phaseRef.current);
         setFocusPlane(FOCUS_PLANES[planeIdx]);
       }
@@ -125,9 +128,10 @@ export function ApertureBladesMotion({
   const planeBlurs = calculateAllPlaneBlurs(focusPlane, aperture, 50, 'full-frame');
 
   const focusXMap: Record<FocusPlane, number> = {
-    foreground: 108,
-    subject: 196,
-    background: 284,
+    foreground: 96,
+    subject: 162,
+    midground: 228,
+    background: 294,
   };
   const convergeX = mode === 'aperture' ? 196 : focusXMap[focusPlane];
   const rayHalfSpread = 6 + openRatio * 34;
@@ -517,21 +521,28 @@ export function ApertureBladesMotion({
                   [
                     {
                       plane: 'foreground' as const,
-                      x: 108,
+                      x: 96,
                       label: 'FG',
                       blur: planeBlurs.foregroundBlurPx,
                       color: '#34d399',
                     },
                     {
                       plane: 'subject' as const,
-                      x: 196,
+                      x: 162,
                       label: 'SUBJ',
                       blur: planeBlurs.subjectBlurPx,
                       color: '#60a5fa',
                     },
                     {
+                      plane: 'midground' as const,
+                      x: 228,
+                      label: 'MID',
+                      blur: planeBlurs.midgroundBlurPx,
+                      color: '#38bdf8',
+                    },
+                    {
                       plane: 'background' as const,
-                      x: 284,
+                      x: 294,
                       label: 'BG',
                       blur: planeBlurs.backgroundBlurPx,
                       color: '#fbbf24',

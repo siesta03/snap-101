@@ -90,7 +90,7 @@ function LightSliderRow({
           <span className="text-accent">{icon}</span>
           <span>{label}</span>
         </label>
-        <span className="min-w-[4.25rem] rounded-full bg-white px-2.5 py-0.5 text-center font-mono text-xs font-semibold text-ink ring-1 ring-slate-200/80">
+        <span className="min-w-[4.25rem] rounded-full bg-card px-2.5 py-0.5 text-center font-mono text-xs font-semibold text-ink ring-1 ring-slate-700/80">
           {valueText}
         </span>
       </div>
@@ -165,7 +165,7 @@ export function LightingControlPanel() {
   return (
     <SurfaceCard className="space-y-5 p-5 sm:p-6">
       {/* Header + Reset */}
-      <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-700/70 pb-4">
         <div className="flex items-center gap-2.5">
           <SlidersHorizontal
             aria-hidden="true"
@@ -179,7 +179,7 @@ export function LightingControlPanel() {
         <button
           type="button"
           onClick={resetStudio}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-panel px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/75"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-700 bg-panel px-3.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-slate-800 hover:text-ink"
         >
           <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
           <span>Reset</span>
@@ -208,7 +208,7 @@ export function LightingControlPanel() {
                 className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-2xl px-2.5 py-2 text-xs font-semibold transition-colors ${
                   active
                     ? 'bg-accent text-white shadow-xs'
-                    : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                    : 'bg-panel text-ink-muted ring-1 ring-slate-700/75 hover:bg-slate-800 hover:text-ink'
                 }`}
               >
                 <SubjectIcon subjectId={subject.id} />
@@ -241,7 +241,7 @@ export function LightingControlPanel() {
                 className={`min-h-8 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                   isSelected
                     ? 'bg-accent text-white shadow-xs'
-                    : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                    : 'bg-panel text-ink-muted ring-1 ring-slate-700/75 hover:bg-slate-800 hover:text-ink'
                 }`}
               >
                 {preset.name}
@@ -254,7 +254,7 @@ export function LightingControlPanel() {
       {/* Backdrop Studio Panel */}
       <section
         aria-label="Backdrop Studio Panel"
-        className="space-y-3 rounded-2xl border border-slate-200/90 bg-panel/60 p-3.5"
+        className="space-y-3 rounded-2xl border border-slate-700/75 bg-panel/75 p-3.5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
@@ -268,8 +268,8 @@ export function LightingControlPanel() {
             onClick={toggleSilhouetteMode}
             className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
               isSilhouetteActive
-                ? 'bg-ink text-white shadow-xs'
-                : 'bg-white text-slate-800 ring-1 ring-slate-200 hover:bg-slate-100'
+                ? 'bg-amber-400 text-slate-950 shadow-xs'
+                : 'bg-card text-ink ring-1 ring-slate-700 hover:bg-slate-800'
             }`}
           >
             <Contrast aria-hidden="true" className="h-3.5 w-3.5" />
@@ -299,13 +299,13 @@ export function LightingControlPanel() {
                 className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
                   active
                     ? 'bg-accent text-white shadow-xs'
-                    : 'bg-white text-slate-700 ring-1 ring-slate-200/90 hover:bg-slate-100'
+                    : 'bg-card text-ink-muted ring-1 ring-slate-700/85 hover:bg-slate-800 hover:text-ink'
                 }`}
               >
                 <span
                   aria-hidden="true"
                   style={{ backgroundColor: swatch.hex }}
-                  className="h-3 w-3 rounded-full ring-1 ring-black/20"
+                  className="h-3 w-3 rounded-full ring-1 ring-white/25"
                 />
                 <span>{swatch.label}</span>
               </button>
@@ -314,7 +314,7 @@ export function LightingControlPanel() {
 
           <label
             htmlFor={customColorId}
-            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-slate-700 ring-1 ring-slate-200/90 hover:bg-slate-100"
+            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full bg-card px-2.5 py-1 font-mono text-[11px] font-medium text-ink-muted ring-1 ring-slate-700/85 hover:bg-slate-800 hover:text-ink"
           >
             <input
               id={customColorId}
@@ -366,17 +366,17 @@ export function LightingControlPanel() {
                 onClick={() => selectLight(light.id)}
                 className={`rounded-2xl border px-3 py-2.5 text-left transition-colors ${
                   isSelected
-                    ? 'border-accent bg-blue-50/75 ring-1 ring-accent/25'
-                    : 'border-slate-200/90 bg-panel/70 hover:bg-panel'
+                    ? 'border-accent bg-sky-500/15 ring-1 ring-accent/35'
+                    : 'border-slate-700/75 bg-panel/80 hover:bg-slate-800/75'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
                   <span
                     aria-hidden="true"
                     style={{
-                      backgroundColor: light.enabled ? lampColor : '#94A3B8',
+                      backgroundColor: light.enabled ? lampColor : '#64748B',
                     }}
-                    className="h-2.5 w-2.5 rounded-full ring-1 ring-black/15"
+                    className="h-2.5 w-2.5 rounded-full ring-1 ring-white/25"
                   />
                   <span className="font-mono text-[10px] font-semibold uppercase text-ink-muted">
                     {light.enabled ? 'On' : 'Off'}
@@ -392,7 +392,7 @@ export function LightingControlPanel() {
       </div>
 
       {/* Selected Light Power & Parameter Sliders */}
-      <div className="space-y-2.5 border-t border-slate-200/80 pt-4">
+      <div className="space-y-2.5 border-t border-slate-700/70 pt-4">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-sm font-semibold text-ink">
             {selectedLight.name}
@@ -404,7 +404,7 @@ export function LightingControlPanel() {
             className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
               selectedLight.enabled
                 ? 'bg-accent text-white shadow-xs'
-                : 'bg-panel text-slate-600 ring-1 ring-slate-200 hover:bg-slate-200/75'
+                : 'bg-panel text-ink-muted ring-1 ring-slate-700 hover:bg-slate-800 hover:text-ink'
             }`}
           >
             <Power aria-hidden="true" className="h-3.5 w-3.5" />
@@ -515,13 +515,13 @@ export function LightingControlPanel() {
                   className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-45 ${
                     active
                       ? 'bg-accent text-white shadow-xs'
-                      : 'bg-white text-slate-700 ring-1 ring-slate-200/90 hover:bg-slate-100'
+                      : 'bg-card text-ink-muted ring-1 ring-slate-700/85 hover:bg-slate-800 hover:text-ink'
                   }`}
                 >
                   <span
                     aria-hidden="true"
                     style={{ backgroundColor: gel.hex }}
-                    className="h-3 w-3 rounded-full ring-1 ring-black/15"
+                    className="h-3 w-3 rounded-full ring-1 ring-white/25"
                   />
                   <span>{gel.label}</span>
                 </button>

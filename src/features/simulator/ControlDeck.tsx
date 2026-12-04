@@ -97,7 +97,7 @@ function StopSlider({
           <span className="text-[11px] font-medium text-ink-muted">
             {subBadge}
           </span>
-          <span className="min-w-[4.5rem] rounded-full bg-white px-2.5 py-0.5 text-center font-mono text-xs font-semibold text-ink ring-1 ring-slate-200/80">
+          <span className="min-w-[4.5rem] rounded-full bg-card px-2.5 py-0.5 text-center font-mono text-xs font-semibold text-ink ring-1 ring-slate-700/80">
             {valueText}
           </span>
         </div>
@@ -109,7 +109,7 @@ function StopSlider({
           aria-label={`Decrease ${label}`}
           disabled={!canDecrement}
           onClick={onDecrement}
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200/90 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card text-ink-muted ring-1 ring-slate-700/90 transition-colors hover:bg-slate-800 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Minus aria-hidden="true" className="h-3.5 w-3.5" />
         </button>
@@ -132,7 +132,7 @@ function StopSlider({
           aria-label={`Increase ${label}`}
           disabled={!canIncrement}
           onClick={onIncrement}
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200/90 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card text-ink-muted ring-1 ring-slate-700/90 transition-colors hover:bg-slate-800 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Plus aria-hidden="true" className="h-3.5 w-3.5" />
         </button>
@@ -247,7 +247,7 @@ export function ControlDeck({ onCaptureShot }: ControlDeckProps) {
   return (
     <SurfaceCard className="p-5 sm:p-6">
       {/* Header + Tactile Shutter Release & Reset */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/70 pb-4">
         <div className="flex items-center gap-2.5">
           <SlidersHorizontal
             aria-hidden="true"
@@ -261,7 +261,7 @@ export function ControlDeck({ onCaptureShot }: ControlDeckProps) {
         <button
           type="button"
           onClick={resetToBalanced}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-panel px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/75"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-700 bg-panel px-3.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-slate-800 hover:text-ink"
         >
           <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
           <span>Reset</span>
@@ -269,12 +269,12 @@ export function ControlDeck({ onCaptureShot }: ControlDeckProps) {
       </div>
 
       {/* Physical-Style Shutter Release Button */}
-      <div className="mt-4 flex items-center justify-between gap-3 rounded-[1.25rem] border border-slate-200/90 bg-panel/75 p-3">
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-[1.25rem] border border-slate-700/75 bg-panel/85 p-3">
         <div>
           <p className="text-xs font-semibold text-ink">Shutter Release</p>
           <p className="mt-0.5 text-[11px] text-ink-muted">
             Capture HUD-free photo · Press{' '}
-            <kbd className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200">
+            <kbd className="rounded bg-card px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink ring-1 ring-slate-700">
               Space
             </kbd>
           </p>
@@ -284,9 +284,9 @@ export function ControlDeck({ onCaptureShot }: ControlDeckProps) {
           type="button"
           onClick={onCaptureShot}
           aria-label="Capture photo"
-          className="group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white p-1.5 pr-4 text-xs font-semibold text-ink shadow-sm ring-1 ring-slate-300/90 transition-all hover:ring-accent active:scale-[0.98]"
+          className="group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-card p-1.5 pr-4 text-xs font-semibold text-ink shadow-sm ring-1 ring-slate-600/80 transition-all hover:ring-accent active:scale-[0.98]"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-white shadow-inner ring-4 ring-blue-100 transition-colors group-hover:bg-accent-hover">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-white shadow-inner ring-4 ring-sky-500/20 transition-colors group-hover:bg-accent-hover">
             <Camera aria-hidden="true" className="h-4 w-4" />
           </span>
           <span>Shoot</span>
@@ -310,8 +310,8 @@ export function ControlDeck({ onCaptureShot }: ControlDeckProps) {
                 onClick={() => selectScene(item.id)}
                 className={`min-h-12 rounded-2xl border px-3 py-2 text-left transition-colors ${
                   isSelected
-                    ? 'border-accent bg-blue-50/75 text-ink ring-1 ring-accent/25'
-                    : 'border-slate-200/90 bg-panel/70 text-slate-700 hover:bg-panel'
+                    ? 'border-accent bg-sky-500/15 text-ink ring-1 ring-accent/35'
+                    : 'border-slate-700/75 bg-panel/80 text-ink-muted hover:bg-slate-800/70'
                 }`}
               >
                 <span className="block text-xs font-semibold text-ink">
@@ -342,7 +342,7 @@ export function ControlDeck({ onCaptureShot }: ControlDeckProps) {
         <div
           role="group"
           aria-label="Camera stabilization mode"
-          className="flex items-center gap-1 rounded-full bg-white/80 p-1 ring-1 ring-slate-200/80"
+          className="flex items-center gap-1 rounded-full bg-card/90 p-1 ring-1 ring-slate-700/80"
         >
           <button
             type="button"
@@ -351,7 +351,7 @@ export function ControlDeck({ onCaptureShot }: ControlDeckProps) {
             className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
               stabilization === 'handheld'
                 ? 'bg-accent text-white shadow-xs'
-                : 'text-slate-600 hover:text-ink'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
             <Hand aria-hidden="true" className="h-3.5 w-3.5" />
@@ -364,7 +364,7 @@ export function ControlDeck({ onCaptureShot }: ControlDeckProps) {
             className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
               stabilization === 'tripod'
                 ? 'bg-accent text-white shadow-xs'
-                : 'text-slate-600 hover:text-ink'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
             <Shield aria-hidden="true" className="h-3.5 w-3.5" />
@@ -431,7 +431,7 @@ export function ControlDeck({ onCaptureShot }: ControlDeckProps) {
               <span className="text-[11px] font-medium text-ink-muted">
                 {wbTint.castLabel}
               </span>
-              <span className="min-w-[4.5rem] rounded-full bg-white px-2.5 py-0.5 text-center font-mono text-xs font-semibold text-ink ring-1 ring-slate-200/80">
+              <span className="min-w-[4.5rem] rounded-full bg-card px-2.5 py-0.5 text-center font-mono text-xs font-semibold text-ink ring-1 ring-slate-700/80">
                 {settings.whiteBalanceK}K
               </span>
             </div>
@@ -453,7 +453,7 @@ export function ControlDeck({ onCaptureShot }: ControlDeckProps) {
                   className={`min-h-8 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     isSelected
                       ? 'bg-accent text-white shadow-xs'
-                      : 'bg-white text-slate-700 ring-1 ring-slate-200/90 hover:bg-slate-100'
+                      : 'bg-card text-ink-muted ring-1 ring-slate-700/85 hover:bg-slate-800 hover:text-ink'
                   }`}
                 >
                   {preset.label}
@@ -501,7 +501,7 @@ export function ControlDeck({ onCaptureShot }: ControlDeckProps) {
                   className={`min-h-8 flex-1 rounded-full px-2 py-1 font-mono text-[11px] font-medium transition-colors ${
                     active
                       ? 'bg-accent text-white shadow-xs'
-                      : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                      : 'bg-panel text-ink-muted ring-1 ring-slate-700/75 hover:bg-slate-800 hover:text-ink'
                   }`}
                 >
                   {fl}mm
@@ -529,8 +529,8 @@ export function ControlDeck({ onCaptureShot }: ControlDeckProps) {
                     onClick={() => setSensorFormat(opt.id)}
                     className={`min-h-8 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
                       active
-                        ? 'bg-white text-accent shadow-xs ring-1 ring-accent/30'
-                        : 'text-slate-600 hover:bg-white/60 hover:text-ink'
+                        ? 'bg-card text-sky-300 shadow-xs ring-1 ring-sky-400/35'
+                        : 'text-ink-muted hover:bg-slate-800/75 hover:text-ink'
                     }`}
                   >
                     {opt.label}

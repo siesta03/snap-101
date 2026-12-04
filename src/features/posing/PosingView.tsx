@@ -123,7 +123,7 @@ export function PosingView() {
           <div
             role="group"
             aria-label="Pose display mode"
-            className="inline-flex flex-wrap items-center gap-1 rounded-full border border-slate-200/90 bg-card p-1 shadow-xs"
+            className="inline-flex flex-wrap items-center gap-1 rounded-full border border-slate-700/80 bg-card p-1 shadow-xs"
           >
             {DISPLAY_MODES.map((mode) => {
               const active = displayMode === mode.id;
@@ -136,7 +136,7 @@ export function PosingView() {
                   className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                     active
                       ? 'bg-accent text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-panel hover:text-ink'
+                      : 'text-ink-muted hover:bg-panel hover:text-ink'
                   }`}
                 >
                   {mode.id === 'overlay' ? (
@@ -157,7 +157,7 @@ export function PosingView() {
             className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
               onlySaved
                 ? 'bg-accent text-white shadow-xs'
-                : 'bg-card text-ink ring-1 ring-slate-200/90 hover:bg-panel'
+                : 'bg-card text-ink ring-1 ring-slate-700/80 hover:bg-panel'
             }`}
           >
             <Bookmark
@@ -189,7 +189,7 @@ export function PosingView() {
               className={`min-h-8 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
                 environmentFilter === 'all'
                   ? 'bg-accent text-white shadow-xs'
-                  : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                  : 'bg-panel text-ink-muted ring-1 ring-slate-700/75 hover:bg-slate-800 hover:text-ink'
               }`}
             >
               All ({POSE_LIBRARY.length})
@@ -208,7 +208,7 @@ export function PosingView() {
                   className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
                     active
                       ? 'bg-accent text-white shadow-xs'
-                      : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                      : 'bg-panel text-ink-muted ring-1 ring-slate-700/75 hover:bg-slate-800 hover:text-ink'
                   }`}
                 >
                   {env.id === 'studio' ? (
@@ -226,7 +226,7 @@ export function PosingView() {
         </div>
 
         {/* Subject Category Filter */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-slate-200/80 pt-4">
+        <div className="flex flex-wrap items-center gap-2 border-t border-slate-700/70 pt-4">
           <span className="inline-flex items-center gap-1.5 pr-1 text-xs font-semibold text-ink">
             <Users aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
             <span>Category</span>
@@ -243,7 +243,7 @@ export function PosingView() {
               className={`min-h-8 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
                 categoryFilter === 'all'
                   ? 'bg-accent text-white shadow-xs'
-                  : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                  : 'bg-panel text-ink-muted ring-1 ring-slate-700/75 hover:bg-slate-800 hover:text-ink'
               }`}
             >
               All ({envMatchingPoses.length})
@@ -262,7 +262,7 @@ export function PosingView() {
                   className={`min-h-8 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
                     active
                       ? 'bg-accent text-white shadow-xs'
-                      : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                      : 'bg-panel text-ink-muted ring-1 ring-slate-700/75 hover:bg-slate-800 hover:text-ink'
                   }`}
                 >
                   {category.label} ({count})
@@ -273,7 +273,7 @@ export function PosingView() {
         </div>
 
         {/* Difficulty Filter + Result Count */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-700/70 pt-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 pr-1 text-xs font-semibold text-ink">
               <SlidersHorizontal
@@ -298,7 +298,7 @@ export function PosingView() {
                     className={`min-h-8 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                       active
                         ? 'bg-accent text-white shadow-xs'
-                        : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                        : 'bg-panel text-ink-muted ring-1 ring-slate-700/75 hover:bg-slate-800 hover:text-ink'
                     }`}
                   >
                     {level}

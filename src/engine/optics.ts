@@ -32,10 +32,11 @@ export const ASTRO_500_RULE_CONSTANT = 500;
 export const FOCUS_PLANE_DEPTHS: Record<FocusPlane, number> = {
   foreground: 0.0,
   subject: 0.45,
+  midground: 0.74,
   background: 1.0,
 };
 
-export const MIDGROUND_MOVING_DEPTH = 0.74;
+export const MIDGROUND_MOVING_DEPTH = FOCUS_PLANE_DEPTHS.midground;
 
 const REFERENCE_PLANE_SEPARATION =
   FOCUS_PLANE_DEPTHS.background - FOCUS_PLANE_DEPTHS.subject;
@@ -182,20 +183,13 @@ export function calculateMidgroundBlurPx(
   focalLengthMm: number = REFERENCE_FOCAL_LENGTH_MM,
   sensorFormat: SensorFormat = 'full-frame',
 ): number {
-  const depthDelta = Math.abs(
-    MIDGROUND_MOVING_DEPTH - FOCUS_PLANE_DEPTHS[focusPlane],
-  );
-  if (depthDelta === 0) {
-    return 0;
-  }
-
-  const baseBlur = calculateBackgroundBlurPx(
+  return calculatePlaneBlurPx(
+    'midground',
+    focusPlane,
     aperture,
     focalLengthMm,
     sensorFormat,
   );
-  const scaled = baseBlur * (depthDelta / REFERENCE_PLANE_SEPARATION);
-  return clamp(scaled, 0, MAX_BACKGROUND_BLUR_PX);
 }
 
 export function calculateAllPlaneBlurs(
@@ -336,13 +330,20 @@ export function resolveFocusPlaneFromPoint(
     return 'background';
   }
 
-  // Portrait, Night City, and Bright Daylight Plaza scenes
-  if ((x <= 0.3 && y >= 0.52) || (x <= 0.4 && y >= 0.8)) {
+  // Portrait, Night City, and Bright Daylight Plaza scenes:
+  // 1) Near foreground foliage / railing / palm in lower-left
+  if ((x <= 0.26 && y >= 0.64) || (x <= 0.34 && y >= 0.84)) {
     return 'foreground';
   }
-  if (x >= 0.5 && x <= 0.86 && y >= 0.34) {
+  // 2) Close main portrait subject anchored on right rule-of-thirds
+  if (x >= 0.52 && x <= 0.86 && y >= 0.34) {
     return 'subject';
   }
+  // 3) Middle-distance street / boardwalk lane (passing cyclist, car, or fast-walking runner)
+  if (y >= 0.56 && y <= 0.86) {
+    return 'midground';
+  }
+  // 4) Distant skyline / ocean / sky horizon
   return 'background';
 }
 
@@ -355,6 +356,7 @@ export function getDefaultFocusPointForPlane(
       case 'foreground':
         return { x: 0.24, y: 0.78 };
       case 'subject':
+      case 'midground':
         return { x: 0.62, y: 0.62 };
       case 'background':
         return { x: 0.52, y: 0.28 };
@@ -363,11 +365,13 @@ export function getDefaultFocusPointForPlane(
 
   switch (plane) {
     case 'foreground':
-      return { x: 0.16, y: 0.72 };
+      return { x: 0.14, y: 0.78 };
     case 'subject':
       return { x: 0.67, y: 0.54 };
+    case 'midground':
+      return { x: 0.36, y: 0.71 };
     case 'background':
-      return { x: 0.34, y: 0.32 };
+      return { x: 0.34, y: 0.30 };
   }
 }
 

@@ -19,6 +19,7 @@ export interface SimulatorSceneConfig {
   isNightSky: boolean;
   focusLayout: SceneFocusLayout;
   defaultFocusPlane: FocusPlane;
+  focusPlanes: readonly FocusPlane[];
   planeLabels: Record<FocusPlane, string>;
 }
 
@@ -38,10 +39,12 @@ export const SIMULATOR_SCENES: readonly SimulatorSceneConfig[] = [
     isNightSky: false,
     focusLayout: 'portrait',
     defaultFocusPlane: 'subject',
+    focusPlanes: ['foreground', 'subject', 'midground', 'background'],
     planeLabels: {
       foreground: 'Near Foliage',
-      subject: 'Close Portrait',
-      background: 'Street & Skyline',
+      subject: 'Main Portrait',
+      midground: 'Passing Cyclist',
+      background: 'Sunset Skyline',
     },
   },
   {
@@ -56,10 +59,12 @@ export const SIMULATOR_SCENES: readonly SimulatorSceneConfig[] = [
     isNightSky: false,
     focusLayout: 'portrait',
     defaultFocusPlane: 'subject',
+    focusPlanes: ['foreground', 'subject', 'midground', 'background'],
     planeLabels: {
       foreground: 'Near Railing',
-      subject: 'Close Portrait',
-      background: 'Traffic & Skyline',
+      subject: 'Main Portrait',
+      midground: 'Passing Car',
+      background: 'City Bokeh',
     },
   },
   {
@@ -74,9 +79,11 @@ export const SIMULATOR_SCENES: readonly SimulatorSceneConfig[] = [
     isNightSky: true,
     focusLayout: 'astro',
     defaultFocusPlane: 'background',
+    focusPlanes: ['foreground', 'subject', 'background'],
     planeLabels: {
       foreground: 'Pine & Tent',
       subject: 'Mountain Ridge',
+      midground: 'Mountain Ridge',
       background: 'Milky Way Stars',
     },
   },
@@ -92,10 +99,12 @@ export const SIMULATOR_SCENES: readonly SimulatorSceneConfig[] = [
     isNightSky: false,
     focusLayout: 'plaza',
     defaultFocusPlane: 'subject',
+    focusPlanes: ['foreground', 'subject', 'midground', 'background'],
     planeLabels: {
       foreground: 'Near Palm',
-      subject: 'Close Portrait',
-      background: 'Plaza & Ocean',
+      subject: 'Main Portrait',
+      midground: 'Passing Runner',
+      background: 'Clouds & Ocean',
     },
   },
 ] as const;

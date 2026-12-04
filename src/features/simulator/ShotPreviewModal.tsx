@@ -141,9 +141,9 @@ export function ShotPreviewModal() {
       className="snap-modal-dialog"
     >
       {activeShot ? (
-        <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[2rem] border border-white/80 bg-card p-5 text-ink shadow-2xl sm:p-6">
+        <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[2rem] border border-slate-700/80 bg-card p-5 text-ink shadow-2xl sm:p-6">
           {/* Modal Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/70 pb-4">
             <div>
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
                 Captured Frame #{activeShot.shotNumber} · {activeShot.capturedAt}
@@ -164,7 +164,7 @@ export function ShotPreviewModal() {
                     aria-label="Newer shot"
                     disabled={!prevShot}
                     onClick={() => prevShot && openPreview(prevShot.id)}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-panel text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200/75 disabled:opacity-40"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-panel text-ink-muted ring-1 ring-slate-700 hover:bg-slate-800 hover:text-ink disabled:opacity-40"
                   >
                     <ArrowLeft aria-hidden="true" className="h-4 w-4" />
                   </button>
@@ -173,7 +173,7 @@ export function ShotPreviewModal() {
                     aria-label="Older shot"
                     disabled={!nextShot}
                     onClick={() => nextShot && openPreview(nextShot.id)}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-panel text-slate-700 ring-1 ring-slate-200 hover:bg-slate-200/75 disabled:opacity-40"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-panel text-ink-muted ring-1 ring-slate-700 hover:bg-slate-800 hover:text-ink disabled:opacity-40"
                   >
                     <ArrowRight aria-hidden="true" className="h-4 w-4" />
                   </button>
@@ -194,7 +194,7 @@ export function ShotPreviewModal() {
                 autoFocus
                 aria-label="Close photo preview"
                 onClick={handleCloseClick}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-panel text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-200/80"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-panel text-ink-muted ring-1 ring-slate-700 transition-colors hover:bg-slate-800 hover:text-ink"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -288,8 +288,8 @@ export function ShotPreviewModal() {
           <div
             className={`mt-4 rounded-2xl border p-4 ${
               activeShot.diagnosticTone === 'warning'
-                ? 'border-amber-300/80 bg-amber-50/70'
-                : 'border-blue-200 bg-blue-50/55'
+                ? 'border-amber-400/35 bg-amber-500/12'
+                : 'border-sky-400/30 bg-sky-500/10'
             }`}
           >
             <div className="flex items-center gap-2 text-xs font-semibold text-ink">

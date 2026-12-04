@@ -65,7 +65,7 @@ export function LightingView() {
                 </p>
               </div>
 
-              <dl className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-200/80 pt-4 sm:grid-cols-4">
+              <dl className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-700/70 pt-4 sm:grid-cols-4">
                 {lights.map((light) => (
                   <div
                     key={light.id}
@@ -87,7 +87,7 @@ export function LightingView() {
                     <span
                       aria-hidden="true"
                       style={{ backgroundColor: backdrop.colorHex }}
-                      className="h-2.5 w-2.5 rounded-full ring-1 ring-black/20"
+                      className="h-2.5 w-2.5 rounded-full ring-1 ring-white/25"
                     />
                     <span>{backdrop.brightness.toFixed(1)}×</span>
                   </dd>

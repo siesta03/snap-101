@@ -47,6 +47,9 @@ export function buildSimulatorCoachingTip(
   if (wbCastLabel !== 'Neutral') {
     return `${wbCastLabel} detected — match Kelvin closer to the scene ambient light for neutral whites, or keep it intentionally for mood.`;
   }
+  if (focusPlane === 'midground') {
+    return 'Focus locked on the middle street plane — the passing car, cyclist, or runner stays optically sharp (pair with 1/500s+ shutter to freeze motion) while the close portrait and far skyline soften.';
+  }
   if (focusPlane !== 'subject') {
     return `Focus locked on ${focusPlane} — planes farther from the focus distance blur proportionally to aperture opening.`;
   }

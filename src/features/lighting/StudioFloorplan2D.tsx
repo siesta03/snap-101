@@ -188,7 +188,7 @@ export function StudioFloorplan2D() {
   );
 
   return (
-    <div className="overflow-hidden rounded-[1.5rem] bg-darkroom p-4 text-slate-100 ring-1 ring-black/15 shadow-md">
+    <div className="overflow-hidden rounded-[1.5rem] bg-darkroom p-4 text-slate-100 ring-1 ring-white/12 shadow-md">
       <div className="flex items-center justify-between gap-2 pb-2">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300">
           Top-Down Floorplan

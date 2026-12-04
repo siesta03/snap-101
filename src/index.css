@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #d5e2ef;
-  --color-panel: #e2ecf6;
-  --color-card: #f0f6fc;
+  --color-canvas: #0b1320;
+  --color-panel: #101b2c;
+  --color-card: #162338;
   --color-darkroom: #181a1c;
   --color-darkroom-elevated: #222528;
-  --color-accent: #2563eb;
-  --color-accent-hover: #1d4ed8;
-  --color-meter-amber: #d97706;
-  --color-ink: #0f1c2e;
-  --color-ink-muted: #3f536b;
+  --color-accent: #3b82f6;
+  --color-accent-hover: #2563eb;
+  --color-meter-amber: #f59e0b;
+  --color-ink: #eaf1fa;
+  --color-ink-muted: #9ab0c9;
   --radius-card: 1.5rem;
   --radius-hero: 2.5rem;
   --font-sans:
@@ -22,7 +22,10 @@
 }
 
 :root {
+  color-scheme: dark;
   --in-oklab: ;
+  --color-scrollbar-thumb: #46607d;
+  --color-scrollbar-track: #0e1827;
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -39,6 +42,8 @@
     font-size-adjust: from-font;
     line-height: 1.5;
     overflow-wrap: break-word;
+    accent-color: var(--color-accent);
+    scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -49,25 +54,25 @@
     background-color: var(--color-canvas);
     background-image:
       radial-gradient(
-        ellipse 82% 58% at 10% 0%,
-        rgb(186 214 242 / 0.75),
+        ellipse 84% 58% at 12% 0%,
+        rgb(29 56 92 / 0.52),
         transparent 64%
       ),
       radial-gradient(
-        ellipse 74% 52% at 92% 10%,
-        rgb(196 229 236 / 0.68),
+        ellipse 74% 52% at 90% 10%,
+        rgb(18 58 79 / 0.4),
         transparent 62%
       ),
       radial-gradient(
-        ellipse 78% 58% at 52% 100%,
-        rgb(194 214 238 / 0.62),
+        ellipse 78% 58% at 50% 100%,
+        rgb(23 44 74 / 0.46),
         transparent 68%
       ),
       linear-gradient(
         155deg var(--in-oklab),
-        #cfdfee 0%,
-        #dce7f3 48%,
-        #cddded 100%
+        #0a111d 0%,
+        #101c2e 48%,
+        #0c1523 100%
       );
     background-attachment: fixed;
     color: var(--color-ink);
@@ -101,41 +106,41 @@
   white-space: nowrap !important;
 }
 
-/* Soft UI pastel-blue elevated light-mode surfaces & shadows (zero purple) */
+/* Soft UI dusk slate-blue elevated dark surfaces & shadows (zero purple, zero neon) */
 .soft-surface-elevated {
   background-color: var(--color-card);
   background-image: linear-gradient(
     160deg var(--in-oklab),
-    rgb(244 248 253 / 0.92) 0%,
-    rgb(233 242 251 / 0.88) 100%
+    rgb(25 39 61 / 0.94) 0%,
+    rgb(19 30 48 / 0.92) 100%
   );
 }
 
 .soft-chrome-bar {
-  background-color: rgb(226 237 248 / 0.84);
+  background-color: rgb(14 23 38 / 0.88);
   background-image: linear-gradient(
     to right var(--in-oklab),
-    rgb(222 235 248 / 0.84),
-    rgb(233 243 251 / 0.82),
-    rgb(223 237 248 / 0.84)
+    rgb(13 22 36 / 0.9),
+    rgb(19 32 52 / 0.88),
+    rgb(14 24 39 / 0.9)
   );
 }
 
 .logo-mark-shadow {
-  filter: drop-shadow(0 2px 4px rgb(15 28 46 / 0.16));
+  filter: drop-shadow(0 2px 8px rgb(59 130 246 / 0.22));
 }
 
 .soft-card-shadow {
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.72),
-    0 1px 2px rgb(15 28 46 / 0.05),
-    0 12px 30px -14px rgb(24 52 86 / 0.14);
+    inset 0 1px 0 rgb(186 218 255 / 0.08),
+    0 2px 6px rgb(2 8 20 / 0.28),
+    0 16px 36px -14px rgb(2 8 20 / 0.58);
 }
 
 .soft-bar-shadow {
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.7),
-    0 1px 2px rgb(15 28 46 / 0.06);
+    inset 0 1px 0 rgb(186 218 255 / 0.08),
+    0 1px 3px rgb(2 8 20 / 0.35);
 }
 
 /* Non-color-only active nav indicator that survives forced-colors mode */
@@ -185,7 +190,27 @@
 
 .sticky-stage-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgb(148 163 184 / 0.55) transparent;
+  scrollbar-color: var(--color-scrollbar-thumb) transparent;
+}
+
+@supports not (scrollbar-color: auto) {
+  .sticky-stage-scroll {
+    scrollbar-width: auto;
+  }
+
+  .sticky-stage-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .sticky-stage-scroll::-webkit-scrollbar-thumb {
+    background: var(--color-scrollbar-thumb);
+    border-radius: 9999px;
+  }
+
+  .sticky-stage-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -200,9 +225,9 @@
   --slider-thumb-size: 1.25rem;
   --slider-track-radius: 9999px;
   --slider-thumb-radius: 9999px;
-  --slider-track-color: #7b899c;
+  --slider-track-color: #2c415e;
   --slider-fill-color: var(--color-accent);
-  --slider-thumb-color: #ffffff;
+  --slider-thumb-color: #eaf1fa;
   --slider-thumb-border: var(--color-accent);
   --slider-direction: to right;
 
@@ -329,7 +354,7 @@
 /* Semantic <progress> bar (WebKit & Firefox pseudo-elements in separate blocks) */
 .snap-progress {
   --progress-bar-radius: 9999px;
-  --progress-bar-track: #cbd5e1;
+  --progress-bar-track: #22344d;
   --progress-bar-fill: var(--color-accent);
 
   appearance: none;
@@ -431,8 +456,8 @@
 }
 
 .snap-modal-dialog::backdrop {
-  background: rgb(15 23 42 / 0.58);
-  backdrop-filter: blur(6px);
+  background: rgb(4 9 18 / 0.76);
+  backdrop-filter: blur(8px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -518,15 +543,15 @@
     inset-block-start: 0.15rem;
     inline-size: 1.125rem;
     block-size: 1.125rem;
-    border: 2px solid #64748b;
+    border: 2px solid #4d6788;
     border-radius: 9999px;
-    background: #ffffff;
+    background: #101b2c;
     box-sizing: border-box;
   }
 
   .snap-radio:checked + .snap-radio-text::before {
     border-color: var(--color-accent);
-    box-shadow: inset 0 0 0 4px #ffffff;
+    box-shadow: inset 0 0 0 4px #101b2c;
     background: var(--color-accent);
   }
 

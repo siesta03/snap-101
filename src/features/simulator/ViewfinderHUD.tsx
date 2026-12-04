@@ -27,6 +27,7 @@ const METER_TICKS = [-3, -2, -1, 0, 1, 2, 3] as const;
 const FOCUS_PLANE_LABELS: Record<FocusPlane, string> = {
   foreground: 'Foreground',
   subject: 'Subject',
+  midground: 'Midground',
   background: 'Background',
 };
 

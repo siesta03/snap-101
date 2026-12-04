@@ -175,7 +175,7 @@ export function KnowledgeView() {
           <div
             role="group"
             aria-label="Filter lessons by level"
-            className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-slate-200/90 bg-panel p-1"
+            className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-slate-700/75 bg-panel p-1"
           >
             {FILTER_OPTIONS.map((option) => {
               const isSelected = difficultyFilter === option;
@@ -194,8 +194,8 @@ export function KnowledgeView() {
                   onClick={() => setDifficultyFilter(option)}
                   className={`min-h-9 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                     isSelected
-                      ? 'bg-card text-accent shadow-xs'
-                      : 'text-slate-600 hover:bg-white/60 hover:text-ink'
+                      ? 'bg-card text-sky-300 shadow-xs ring-1 ring-sky-400/30'
+                      : 'text-ink-muted hover:bg-slate-800/75 hover:text-ink'
                   }`}
                 >
                   {option}{' '}
@@ -213,7 +213,7 @@ export function KnowledgeView() {
             </label>
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500"
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
             />
             <input
               id={searchInputId}
@@ -226,14 +226,14 @@ export function KnowledgeView() {
               autoCapitalize="none"
               spellCheck={false}
               enterKeyHint="search"
-              className="min-h-12 w-full rounded-full border border-slate-500/70 bg-card pr-10 pl-10 text-[max(1rem,1em)] text-ink placeholder:text-slate-500 shadow-xs transition-colors focus:border-accent"
+              className="min-h-12 w-full rounded-full border border-slate-700 bg-card pr-10 pl-10 text-[max(1rem,1em)] text-ink placeholder:text-ink-muted/75 shadow-xs transition-colors focus:border-accent"
             />
             {searchQuery && (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => setSearchQuery('')}
-                className="absolute top-1/2 right-2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-panel hover:text-ink"
+                className="absolute top-1/2 right-2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-panel hover:text-ink"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -290,8 +290,8 @@ export function KnowledgeView() {
                     onClick={() => setSelectedLessonId(lesson.id)}
                     className={`w-full rounded-[1.5rem] border p-4 text-left transition-all ${
                       isActive
-                        ? 'border-accent bg-card soft-card-shadow ring-1 ring-accent/20'
-                        : 'border-white/80 bg-card/75 hover:bg-card'
+                        ? 'border-accent bg-card soft-card-shadow ring-1 ring-accent/35'
+                        : 'border-slate-700/65 bg-card/70 hover:bg-card'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -300,14 +300,14 @@ export function KnowledgeView() {
                           <span
                             className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                               lesson.difficulty === 'Beginner'
-                                ? 'bg-blue-50 text-accent'
-                                : 'bg-amber-50 text-amber-800'
+                                ? 'bg-sky-500/15 text-sky-300'
+                                : 'bg-amber-500/15 text-amber-300'
                             }`}
                           >
                             {lesson.difficulty}
                           </span>
                           {lesson.practiceTarget.kind === 'lighting' && (
-                            <span className="inline-block rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-600">
+                            <span className="inline-block rounded-full bg-panel px-2 py-0.5 font-mono text-[10px] font-medium text-ink-muted ring-1 ring-slate-700/80">
                               3D Studio
                             </span>
                           )}
@@ -325,14 +325,14 @@ export function KnowledgeView() {
                           <>
                             <CheckCircle2
                               aria-hidden="true"
-                              className="h-5 w-5 text-emerald-600"
+                              className="h-5 w-5 text-emerald-400"
                             />
                             <span className="visually-hidden">Completed</span>
                           </>
                         ) : (
                           <Circle
                             aria-hidden="true"
-                            className="h-5 w-5 text-slate-300"
+                            className="h-5 w-5 text-slate-600"
                           />
                         )}
                       </span>

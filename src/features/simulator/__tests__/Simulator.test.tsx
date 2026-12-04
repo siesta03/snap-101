@@ -81,6 +81,12 @@ describe('Camera Settings Simulator UI', () => {
     expect(useCameraStore.getState().focusPlane).toBe('background');
 
     fireEvent.click(
+      within(focusGroup).getByRole('button', { name: /Midground/i }),
+    );
+    expect(useCameraStore.getState().focusPlane).toBe('midground');
+    expect(screen.getByText('AF · Midground')).toBeInTheDocument();
+
+    fireEvent.click(
       within(focusGroup).getByRole('button', { name: /Foreground/i }),
     );
     expect(useCameraStore.getState().focusPlane).toBe('foreground');
@@ -103,6 +109,10 @@ describe('Camera Settings Simulator UI', () => {
       }) as DOMRect;
     fireEvent.click(canvas, { clientX: 600, clientY: 330 });
     expect(useCameraStore.getState().focusPlane).toBe('subject');
+
+    // Click directly on the middle street lane (passing cyclist / car / runner) => locks Midground
+    fireEvent.click(canvas, { clientX: 340, clientY: 425 });
+    expect(useCameraStore.getState().focusPlane).toBe('midground');
   });
 
   it('captures photos via Shutter button and Spacebar, enforces 8-shot filmstrip cap, and opens EXIF Preview Modal', () => {

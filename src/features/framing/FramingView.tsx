@@ -522,12 +522,12 @@ export function FramingView() {
           {challengeScore ? (
             <SurfaceCard
               className={`p-5 ${
-                challengeScore.passed ? 'ring-1 ring-emerald-300' : ''
+                challengeScore.passed ? 'ring-1 ring-emerald-400/50' : ''
               }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">
+                  <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-sky-300">
                     <Target aria-hidden="true" className="h-3.5 w-3.5" />
                     <span>Live Challenge · {activeScene.challenge.title}</span>
                   </p>
@@ -545,8 +545,8 @@ export function FramingView() {
                     aria-live="polite"
                     className={`font-mono text-lg font-bold ${
                       challengeScore.passed
-                        ? 'text-emerald-700'
-                        : 'text-accent'
+                        ? 'text-emerald-400'
+                        : 'text-sky-300'
                     }`}
                   >
                     {challengeScore.totalScore} / 100
@@ -577,10 +577,10 @@ export function FramingView() {
                       <span
                         className={`font-mono text-[11px] font-semibold ${
                           item.status === 'good'
-                            ? 'text-emerald-700'
+                            ? 'text-emerald-400'
                             : item.status === 'close'
-                              ? 'text-accent'
-                              : 'text-meter-amber'
+                              ? 'text-sky-300'
+                              : 'text-amber-400'
                         }`}
                       >
                         {item.points}/{item.maxPoints}
@@ -598,10 +598,10 @@ export function FramingView() {
               variant="panel"
               className="flex items-center justify-between gap-3 p-4"
             >
-              <div className="flex items-center gap-2.5 text-xs text-slate-700">
+              <div className="flex items-center gap-2.5 text-xs text-ink-muted">
                 <ShieldCheck
                   aria-hidden="true"
-                  className="h-4.5 w-4.5 shrink-0 text-emerald-600"
+                  className="h-4.5 w-4.5 shrink-0 text-emerald-400"
                 />
                 <span>
                   Previewing local file{' '}
@@ -614,7 +614,7 @@ export function FramingView() {
               <button
                 type="button"
                 onClick={handleClearUpload}
-                className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
+                className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-semibold text-ink-muted ring-1 ring-slate-700 hover:bg-slate-800 hover:text-ink"
               >
                 <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                 <span>Remove</span>
@@ -626,14 +626,14 @@ export function FramingView() {
         {/* Right: Soft UI Controls Panel */}
         <SurfaceCard className="space-y-5 p-5 sm:p-6">
           {/* Header + Reset Crop */}
-          <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-700/70 pb-4">
             <h2 className="text-base font-semibold text-ink">
               Framing Controls
             </h2>
             <button
               type="button"
               onClick={handleResetCrop}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-panel px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/75"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-700 bg-panel px-3.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-slate-800 hover:text-ink"
             >
               <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Reset Crop</span>
@@ -664,7 +664,7 @@ export function FramingView() {
           />
 
           {/* Client-Side Local Photo Upload */}
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-panel/60 p-4">
+          <div className="rounded-2xl border border-dashed border-slate-600 bg-panel/70 p-4">
             <input
               ref={fileInputRef}
               type="file"
@@ -690,7 +690,7 @@ export function FramingView() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-accent shadow-xs ring-1 ring-slate-200 transition-colors hover:bg-blue-50"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-card px-3.5 py-1.5 text-xs font-semibold text-sky-300 shadow-xs ring-1 ring-sky-400/35 transition-colors hover:bg-sky-500/15"
               >
                 <ImagePlus aria-hidden="true" className="h-3.5 w-3.5" />
                 <span>Upload Photo</span>
@@ -715,8 +715,8 @@ export function FramingView() {
                     onClick={() => handleSelectScene(scene.id)}
                     className={`w-full rounded-2xl border px-3.5 py-2.5 text-left transition-colors ${
                       isSelected
-                        ? 'border-accent bg-blue-50/75 ring-1 ring-accent/25'
-                        : 'border-slate-200/90 bg-panel/70 hover:bg-panel'
+                        ? 'border-accent bg-sky-500/15 ring-1 ring-accent/35'
+                        : 'border-slate-700/75 bg-panel/80 hover:bg-slate-800/75'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -726,7 +726,7 @@ export function FramingView() {
                       {isSelected && challengeScore?.passed ? (
                         <CheckCircle2
                           aria-hidden="true"
-                          className="h-4 w-4 text-emerald-600"
+                          className="h-4 w-4 text-emerald-400"
                         />
                       ) : null}
                     </div>
@@ -761,7 +761,7 @@ export function FramingView() {
                     className={`min-h-8 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                       active
                         ? 'bg-accent text-white shadow-xs'
-                        : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                        : 'bg-panel text-ink-muted ring-1 ring-slate-700/75 hover:bg-slate-800 hover:text-ink'
                     }`}
                   >
                     {option.label}
@@ -778,8 +778,8 @@ export function FramingView() {
                   onClick={() => setFlipSpiralH((prev) => !prev)}
                   className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
                     flipSpiralH
-                      ? 'bg-blue-50 text-accent ring-1 ring-accent/30'
-                      : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                      ? 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/35'
+                      : 'bg-panel text-ink-muted ring-1 ring-slate-700/75 hover:bg-slate-800 hover:text-ink'
                   }`}
                 >
                   <FlipHorizontal2 aria-hidden="true" className="h-3.5 w-3.5" />
@@ -791,8 +791,8 @@ export function FramingView() {
                   onClick={() => setFlipSpiralV((prev) => !prev)}
                   className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
                     flipSpiralV
-                      ? 'bg-blue-50 text-accent ring-1 ring-accent/30'
-                      : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                      ? 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/35'
+                      : 'bg-panel text-ink-muted ring-1 ring-slate-700/75 hover:bg-slate-800 hover:text-ink'
                   }`}
                 >
                   <FlipVertical2 aria-hidden="true" className="h-3.5 w-3.5" />
@@ -824,7 +824,7 @@ export function FramingView() {
                     className={`min-h-8 flex-1 rounded-full px-2.5 py-1 font-mono text-xs font-medium transition-colors ${
                       active
                         ? 'bg-accent text-white shadow-xs'
-                        : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                        : 'bg-panel text-ink-muted ring-1 ring-slate-700/75 hover:bg-slate-800 hover:text-ink'
                     }`}
                   >
                     {ratio}
@@ -844,7 +844,7 @@ export function FramingView() {
                 <ZoomIn aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
                 <span>Crop Zoom</span>
               </label>
-              <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-xs font-semibold text-ink ring-1 ring-slate-200/80">
+              <span className="rounded-full bg-card px-2.5 py-0.5 font-mono text-xs font-semibold text-ink ring-1 ring-slate-700/80">
                 {displayZoom.toFixed(2)}×
               </span>
             </div>
@@ -855,7 +855,7 @@ export function FramingView() {
                 aria-label="Zoom out"
                 disabled={displayZoom <= FRAMING_MIN_ZOOM}
                 onClick={() => handleSetZoom(zoom - 0.15)}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200/90 hover:bg-slate-100 disabled:opacity-40"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card text-ink-muted ring-1 ring-slate-700/90 hover:bg-slate-800 hover:text-ink disabled:opacity-40"
               >
                 <Minus aria-hidden="true" className="h-3.5 w-3.5" />
               </button>
@@ -876,7 +876,7 @@ export function FramingView() {
                 aria-label="Zoom in"
                 disabled={displayZoom >= FRAMING_MAX_ZOOM}
                 onClick={() => handleSetZoom(zoom + 0.15)}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200/90 hover:bg-slate-100 disabled:opacity-40"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card text-ink-muted ring-1 ring-slate-700/90 hover:bg-slate-800 hover:text-ink disabled:opacity-40"
               >
                 <Plus aria-hidden="true" className="h-3.5 w-3.5" />
               </button>
