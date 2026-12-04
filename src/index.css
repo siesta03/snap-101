@@ -405,3 +405,59 @@
     translate: 0 0;
   }
 }
+
+/* Brand-consistent native quiz radios with @supports not fallback */
+.snap-radio-label {
+  position: relative;
+}
+
+.snap-radio {
+  accent-color: var(--color-accent);
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+@supports not (accent-color: #2563eb) {
+  .snap-radio {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .snap-radio + .snap-radio-text {
+    position: relative;
+    padding-inline-start: 1.75rem;
+  }
+
+  .snap-radio + .snap-radio-text::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0.15rem;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: 2px solid #64748b;
+    border-radius: 9999px;
+    background: #ffffff;
+    box-sizing: border-box;
+  }
+
+  .snap-radio:checked + .snap-radio-text::before {
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 4px #ffffff;
+    background: var(--color-accent);
+  }
+
+  .snap-radio:focus-visible + .snap-radio-text::before {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}

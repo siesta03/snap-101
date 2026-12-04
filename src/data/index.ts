@@ -5,9 +5,11 @@ export type {
   LessonDefinition,
   LessonDifficulty,
   LessonDoAvoidPair,
+  LessonPracticeTarget,
+  LessonQuizQuestion,
   LessonSimulatorPreset,
   LessonVisualCard,
-  LessonWidgetKind,
+  LessonVisualKind,
 } from './lessons';
 export {
   getLightingPreset,

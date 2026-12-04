@@ -167,15 +167,18 @@ export const useCameraStore = create<CameraState>((set) => ({
         baseForScene,
         preset.settings,
       );
+      const nextFocusPlane = preset.focusPlane ?? scene.defaultFocusPlane;
+      const nextStabilization = preset.stabilization ?? 'handheld';
       return {
         activeSceneId: scene.id,
         ambientEv: scene.ambientEv,
         ambientKelvin: scene.ambientKelvin,
         subjectMotionSpeed: scene.subjectMotionSpeed,
         settings: nextSettings,
-        focusPlane: scene.defaultFocusPlane,
+        stabilization: nextStabilization,
+        focusPlane: nextFocusPlane,
         focusPoint: getDefaultFocusPointForPlane(
-          scene.defaultFocusPlane,
+          nextFocusPlane,
           scene.focusLayout,
         ),
         focusLockId: state.focusLockId + 1,

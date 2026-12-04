@@ -1,8 +1,24 @@
-import { BookOpen, CheckCircle2, Circle } from 'lucide-react';
+import {
+  BookOpen,
+  CheckCircle2,
+  Circle,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { useId, useState } from 'react';
 import { SurfaceCard } from '../../components/ui';
-import { LESSONS, type LessonDifficulty } from '../../data';
-import { useAppStore, useCameraStore, useKnowledgeStore } from '../../store';
+import {
+  LESSONS,
+  type LessonDefinition,
+  type LessonDifficulty,
+} from '../../data';
+import {
+  useAppStore,
+  useCameraStore,
+  useKnowledgeStore,
+  useLightingStore,
+} from '../../store';
 import { LessonDetailCard } from './LessonDetailCard';
 
 type DifficultyFilter = 'All' | LessonDifficulty;
@@ -13,13 +29,39 @@ const FILTER_OPTIONS: readonly DifficultyFilter[] = [
   'Intermediate',
 ];
 
+function lessonMatchesSearch(lesson: LessonDefinition, query: string): boolean {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) {
+    return true;
+  }
+
+  const searchableParts = [
+    lesson.title,
+    lesson.subtitle,
+    lesson.takeaway,
+    lesson.difficulty,
+    ...lesson.keywords,
+    ...lesson.visualCards.flatMap((card) => [
+      card.title,
+      card.metric,
+      card.caption,
+    ]),
+  ];
+
+  return searchableParts.some((part) =>
+    part.toLowerCase().includes(normalized),
+  );
+}
+
 export function KnowledgeView() {
   const [difficultyFilter, setDifficultyFilter] =
     useState<DifficultyFilter>('All');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedLessonId, setSelectedLessonId] = useState<string>(
     LESSONS[0].id,
   );
   const progressId = useId();
+  const searchInputId = useId();
 
   const completedLessonIds = useKnowledgeStore(
     (state) => state.completedLessonIds,
@@ -27,22 +69,29 @@ export function KnowledgeView() {
   const toggleLessonComplete = useKnowledgeStore(
     (state) => state.toggleLessonComplete,
   );
-  const applyPreset = useCameraStore((state) => state.applyPreset);
+  const applySimulatorPreset = useCameraStore((state) => state.applyPreset);
+  const applyLightingPreset = useLightingStore((state) => state.applyPreset);
   const setActiveTab = useAppStore((state) => state.setActiveTab);
+
+  const searchMatchingLessons = LESSONS.filter((lesson) =>
+    lessonMatchesSearch(lesson, searchQuery),
+  );
 
   const filteredLessons =
     difficultyFilter === 'All'
-      ? LESSONS
-      : LESSONS.filter((lesson) => lesson.difficulty === difficultyFilter);
+      ? searchMatchingLessons
+      : searchMatchingLessons.filter(
+          (lesson) => lesson.difficulty === difficultyFilter,
+        );
 
   const activeLesson =
     filteredLessons.find((lesson) => lesson.id === selectedLessonId) ??
     filteredLessons[0] ??
-    LESSONS[0];
+    null;
 
-  const activeIndex = filteredLessons.findIndex(
-    (lesson) => lesson.id === activeLesson.id,
-  );
+  const activeIndex = activeLesson
+    ? filteredLessons.findIndex((lesson) => lesson.id === activeLesson.id)
+    : -1;
   const previousLesson =
     activeIndex > 0 ? filteredLessons[activeIndex - 1] : undefined;
   const nextLesson =
@@ -54,9 +103,24 @@ export function KnowledgeView() {
     completedLessonIds.includes(lesson.id),
   ).length;
 
-  const handleLoadInSimulator = () => {
-    applyPreset(activeLesson.simulatorPreset);
-    setActiveTab('simulator');
+  const handleLaunchPractice = () => {
+    if (!activeLesson) {
+      return;
+    }
+
+    if (activeLesson.practiceTarget.kind === 'simulator') {
+      applySimulatorPreset(activeLesson.practiceTarget.preset);
+      setActiveTab('simulator');
+      return;
+    }
+
+    applyLightingPreset(activeLesson.practiceTarget.presetId);
+    setActiveTab('lighting');
+  };
+
+  const handleResetFilters = () => {
+    setSearchQuery('');
+    setDifficultyFilter('All');
   };
 
   return (
@@ -75,8 +139,8 @@ export function KnowledgeView() {
             Knowledge Hub
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-muted">
-            Bite-sized visual cards, live optical mini-demos, and one-click
-            simulator presets.
+            10 visual lessons with 60 FPS motion explainers, quick self-check
+            quizzes, and one-click Simulator &amp; Lighting Studio presets.
           </p>
         </div>
 
@@ -102,129 +166,203 @@ export function KnowledgeView() {
         </SurfaceCard>
       </div>
 
-      {/* Category Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          role="group"
-          aria-label="Filter lessons by level"
-          className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-slate-200/90 bg-panel p-1"
-        >
-          {FILTER_OPTIONS.map((option) => {
-            const isSelected = difficultyFilter === option;
-            const count =
-              option === 'All'
-                ? LESSONS.length
-                : LESSONS.filter((l) => l.difficulty === option).length;
+      {/* Semantic <search> Landmark: Keyword Search + Level Filters */}
+      <search
+        aria-label="Search and filter lessons"
+        className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div
+            role="group"
+            aria-label="Filter lessons by level"
+            className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-slate-200/90 bg-panel p-1"
+          >
+            {FILTER_OPTIONS.map((option) => {
+              const isSelected = difficultyFilter === option;
+              const count =
+                option === 'All'
+                  ? searchMatchingLessons.length
+                  : searchMatchingLessons.filter(
+                      (lesson) => lesson.difficulty === option,
+                    ).length;
 
-            return (
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setDifficultyFilter(option)}
+                  className={`min-h-9 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                    isSelected
+                      ? 'bg-card text-accent shadow-xs'
+                      : 'text-slate-600 hover:bg-white/60 hover:text-ink'
+                  }`}
+                >
+                  {option}{' '}
+                  <span className="ml-0.5 font-mono text-[11px] opacity-75">
+                    ({count})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative w-full sm:w-72 md:w-80">
+            <label htmlFor={searchInputId} className="visually-hidden">
+              Search lessons by topic or keyword
+            </label>
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500"
+            />
+            <input
+              id={searchInputId}
+              type="search"
+              name="lesson-search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search (500 Rule, tripod, bokeh...)"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="search"
+              className="min-h-12 w-full rounded-full border border-slate-500/70 bg-card pr-10 pl-10 text-[max(1rem,1em)] text-ink placeholder:text-slate-500 shadow-xs transition-colors focus:border-accent"
+            />
+            {searchQuery && (
               <button
-                key={option}
                 type="button"
-                aria-pressed={isSelected}
-                onClick={() => setDifficultyFilter(option)}
-                className={`min-h-9 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
-                  isSelected
-                    ? 'bg-card text-accent shadow-xs'
-                    : 'text-slate-600 hover:bg-white/60 hover:text-ink'
-                }`}
+                aria-label="Clear search"
+                onClick={() => setSearchQuery('')}
+                className="absolute top-1/2 right-2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-panel hover:text-ink"
               >
-                {option}{' '}
-                <span className="ml-0.5 font-mono text-[11px] opacity-75">
-                  ({count})
-                </span>
+                <X aria-hidden="true" className="h-4 w-4" />
               </button>
-            );
-          })}
+            )}
+          </div>
         </div>
 
-        <p className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+        <p
+          role="status"
+          aria-live="polite"
+          className="inline-flex items-center gap-1.5 text-xs text-ink-muted"
+        >
           <BookOpen aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
           <span>
             Showing {filteredLessons.length} of {LESSONS.length} lessons
           </span>
         </p>
-      </div>
+      </search>
 
       {/* Split Workspace: Lesson Selector List + Active Interactive Lesson */}
-      <div className="grid gap-6 lg:grid-cols-[minmax(17rem,0.85fr)_minmax(0,1.65fr)] lg:items-start">
-        <ul className="space-y-2.5">
-          {filteredLessons.map((lesson) => {
-            const isActive = lesson.id === activeLesson.id;
-            const isCompleted = completedLessonIds.includes(lesson.id);
+      {filteredLessons.length === 0 || !activeLesson ? (
+        <SurfaceCard radius="hero" className="p-8 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-panel text-accent">
+            <Sparkles aria-hidden="true" className="h-6 w-6" />
+          </div>
+          <h2 className="mt-4 text-lg font-semibold text-ink">
+            No lessons match your filter
+          </h2>
+          <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-muted">
+            Try searching a broader term like &ldquo;shutter&rdquo;,
+            &ldquo;bokeh&rdquo;, &ldquo;tripod&rdquo;, or &ldquo;Rembrandt&rdquo;
+            or reset your level filter.
+          </p>
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="mt-4 inline-flex min-h-10 items-center justify-center rounded-full bg-accent px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
+          >
+            Reset Search &amp; Filters
+          </button>
+        </SurfaceCard>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-[minmax(17.5rem,0.85fr)_minmax(0,1.65fr)] lg:items-start">
+          <ul className="space-y-2.5 lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto lg:pr-1">
+            {filteredLessons.map((lesson) => {
+              const isActive = lesson.id === activeLesson.id;
+              const isCompleted = completedLessonIds.includes(lesson.id);
 
-            return (
-              <li key={lesson.id}>
-                <button
-                  type="button"
-                  aria-current={isActive ? 'true' : undefined}
-                  onClick={() => setSelectedLessonId(lesson.id)}
-                  className={`w-full rounded-[1.5rem] border p-4 text-left transition-all ${
-                    isActive
-                      ? 'border-accent bg-card soft-card-shadow ring-1 ring-accent/20'
-                      : 'border-white/80 bg-card/75 hover:bg-card'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-                          lesson.difficulty === 'Beginner'
-                            ? 'bg-blue-50 text-accent'
-                            : 'bg-amber-50 text-amber-800'
-                        }`}
-                      >
-                        {lesson.difficulty}
-                      </span>
-                      <p className="mt-1.5 text-sm font-semibold text-ink">
-                        {lesson.title}
-                      </p>
-                      <p className="mt-0.5 text-xs text-ink-muted">
-                        {lesson.subtitle}
-                      </p>
-                    </div>
+              return (
+                <li key={lesson.id}>
+                  <button
+                    type="button"
+                    aria-current={isActive ? 'true' : undefined}
+                    onClick={() => setSelectedLessonId(lesson.id)}
+                    className={`w-full rounded-[1.5rem] border p-4 text-left transition-all ${
+                      isActive
+                        ? 'border-accent bg-card soft-card-shadow ring-1 ring-accent/20'
+                        : 'border-white/80 bg-card/75 hover:bg-card'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                              lesson.difficulty === 'Beginner'
+                                ? 'bg-blue-50 text-accent'
+                                : 'bg-amber-50 text-amber-800'
+                            }`}
+                          >
+                            {lesson.difficulty}
+                          </span>
+                          {lesson.practiceTarget.kind === 'lighting' && (
+                            <span className="inline-block rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-600">
+                              3D Studio
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1.5 text-sm font-semibold text-ink">
+                          {lesson.title}
+                        </p>
+                        <p className="mt-0.5 text-xs text-ink-muted">
+                          {lesson.subtitle}
+                        </p>
+                      </div>
 
-                    <span className="mt-0.5 shrink-0">
-                      {isCompleted ? (
-                        <>
-                          <CheckCircle2
+                      <span className="mt-0.5 shrink-0">
+                        {isCompleted ? (
+                          <>
+                            <CheckCircle2
+                              aria-hidden="true"
+                              className="h-5 w-5 text-emerald-600"
+                            />
+                            <span className="visually-hidden">Completed</span>
+                          </>
+                        ) : (
+                          <Circle
                             aria-hidden="true"
-                            className="h-5 w-5 text-emerald-600"
+                            className="h-5 w-5 text-slate-300"
                           />
-                          <span className="visually-hidden">Completed</span>
-                        </>
-                      ) : (
-                        <Circle
-                          aria-hidden="true"
-                          className="h-5 w-5 text-slate-300"
-                        />
-                      )}
-                    </span>
-                  </div>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                        )}
+                      </span>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
 
-        <div key={activeLesson.id} className="view-enter">
-          <LessonDetailCard
-            lesson={activeLesson}
-            isCompleted={completedLessonIds.includes(activeLesson.id)}
-            onToggleComplete={() => toggleLessonComplete(activeLesson.id)}
-            onLoadInSimulator={handleLoadInSimulator}
-            onPrevious={
-              previousLesson
-                ? () => setSelectedLessonId(previousLesson.id)
-                : undefined
-            }
-            onNext={
-              nextLesson
-                ? () => setSelectedLessonId(nextLesson.id)
-                : undefined
-            }
-          />
+          <div key={activeLesson.id} className="view-enter">
+            <LessonDetailCard
+              lesson={activeLesson}
+              isCompleted={completedLessonIds.includes(activeLesson.id)}
+              onToggleComplete={() => toggleLessonComplete(activeLesson.id)}
+              onLaunchPractice={handleLaunchPractice}
+              onPrevious={
+                previousLesson
+                  ? () => setSelectedLessonId(previousLesson.id)
+                  : undefined
+              }
+              onNext={
+                nextLesson
+                  ? () => setSelectedLessonId(nextLesson.id)
+                  : undefined
+              }
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
