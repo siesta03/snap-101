@@ -23,8 +23,13 @@ export type {
 } from './lightingPresets';
 export { KNOWLEDGE_TRACKS, NAV_TABS } from './navigation';
 export type { KnowledgeTrackPreview, NavTabDefinition } from './navigation';
-export { POSE_CATEGORIES, POSE_DIFFICULTIES, POSE_LIBRARY } from './poses';
-export type { PoseCategoryOption } from './poses';
+export {
+  POSE_CATEGORIES,
+  POSE_DIFFICULTIES,
+  POSE_ENVIRONMENTS,
+  POSE_LIBRARY,
+} from './poses';
+export type { PoseCategoryOption, PoseEnvironmentOption } from './poses';
 export {
   DEFAULT_SIMULATOR_SCENE_ID,
   getSimulatorScene,

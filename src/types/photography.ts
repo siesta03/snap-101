@@ -81,6 +81,10 @@ export interface StudioLight {
 
 export type PoseDifficulty = 'Beginner' | 'Intermediate' | 'Advanced';
 
+export type PoseEnvironment = 'studio' | 'outdoor';
+
+export type PoseDisplayMode = 'silhouette' | 'photo' | 'overlay';
+
 export type PoseCategory =
   | 'solo-portrait'
   | 'couple'
@@ -91,25 +95,34 @@ export type PoseSilhouetteId =
   | 'solo-weight-shift'
   | 'solo-over-shoulder'
   | 'solo-wall-lean'
+  | 'solo-golden-walk'
   | 'couple-forehead-close'
+  | 'couple-studio-stool'
   | 'couple-walk-glance'
   | 'couple-seated-wrap'
   | 'grad-scroll-diagonal'
+  | 'grad-studio-chair'
   | 'grad-cap-toss'
   | 'grad-stole-step'
   | 'editorial-triangle-power'
   | 'editorial-jawline-frame'
-  | 'editorial-seated-lean';
+  | 'editorial-seated-lean'
+  | 'editorial-archway-stride';
 
 export interface PoseReference {
   id: string;
+  slug: string;
   title: string;
+  environment: PoseEnvironment;
   subjectCount: 'solo' | 'couple' | 'group';
   category: PoseCategory;
   difficulty: PoseDifficulty;
   framing: 'close-up' | 'waist-up' | 'full-body' | 'seated';
   silhouetteId: PoseSilhouetteId;
   silhouetteSvgPath: string;
+  photoUrl?: string;
+  photoFocalPoint?: string;
+  environmentTips: readonly string[];
   directorCues: [string, string, string];
   whyItWorks: string;
   mistakeVsFix: {
@@ -117,5 +130,6 @@ export interface PoseReference {
     fix: string;
   };
   recommendedFocalMm: [number, number];
-  cameraAngle: 'low' | 'eye-level' | 'slightly-high';
+  recommendedLens: string;
+  cameraAngle: string;
 }

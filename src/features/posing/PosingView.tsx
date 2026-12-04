@@ -1,24 +1,66 @@
-import { Bookmark, RotateCcw, SlidersHorizontal, Users } from 'lucide-react';
+import {
+  Bookmark,
+  Building2,
+  Eye,
+  Layers,
+  MapPin,
+  RotateCcw,
+  SlidersHorizontal,
+  Sun,
+  Users,
+} from 'lucide-react';
 import { useState } from 'react';
 import { SurfaceCard } from '../../components/ui';
-import { POSE_CATEGORIES, POSE_DIFFICULTIES, POSE_LIBRARY } from '../../data';
+import {
+  POSE_CATEGORIES,
+  POSE_DIFFICULTIES,
+  POSE_ENVIRONMENTS,
+  POSE_LIBRARY,
+} from '../../data';
 import { usePosingStore } from '../../store';
-import type { PoseCategory, PoseDifficulty } from '../../types/photography';
+import type {
+  PoseCategory,
+  PoseDifficulty,
+  PoseDisplayMode,
+  PoseEnvironment,
+} from '../../types/photography';
 import { PoseCard } from './PoseCard';
+import { PoseDetailModal } from './PoseDetailModal';
 
+type EnvironmentFilter = 'all' | PoseEnvironment;
 type CategoryFilter = 'all' | PoseCategory;
 type DifficultyFilter = 'All' | PoseDifficulty;
 
+const DISPLAY_MODES: ReadonlyArray<{
+  id: PoseDisplayMode;
+  label: string;
+}> = [
+  { id: 'silhouette', label: 'Silhouette Guide' },
+  { id: 'photo', label: 'Photo Reference' },
+  { id: 'overlay', label: 'Overlay' },
+];
+
 export function PosingView() {
+  const [environmentFilter, setEnvironmentFilter] =
+    useState<EnvironmentFilter>('all');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [difficultyFilter, setDifficultyFilter] =
     useState<DifficultyFilter>('All');
+  const [displayMode, setDisplayMode] = useState<PoseDisplayMode>('silhouette');
   const [onlySaved, setOnlySaved] = useState(false);
+  const [activeDetailPoseId, setActiveDetailPoseId] = useState<string | null>(
+    null,
+  );
 
   const savedPoseIds = usePosingStore((state) => state.savedPoseIds);
   const toggleSavedPose = usePosingStore((state) => state.toggleSavedPose);
 
-  const filteredPoses = POSE_LIBRARY.filter((pose) => {
+  const envMatchingPoses =
+    environmentFilter === 'all'
+      ? POSE_LIBRARY
+      : POSE_LIBRARY.filter((pose) => pose.environment === environmentFilter);
+
+  const filteredPoses = envMatchingPoses.filter((pose) => {
     if (categoryFilter !== 'all' && pose.category !== categoryFilter) {
       return false;
     }
@@ -31,7 +73,25 @@ export function PosingView() {
     return true;
   });
 
+  const activeDetailIndex = activeDetailPoseId
+    ? filteredPoses.findIndex((p) => p.id === activeDetailPoseId)
+    : -1;
+  const activeDetailPose =
+    activeDetailIndex >= 0
+      ? filteredPoses[activeDetailIndex]
+      : activeDetailPoseId
+        ? (POSE_LIBRARY.find((p) => p.id === activeDetailPoseId) ?? null)
+        : null;
+
+  const previousDetailPose =
+    activeDetailIndex > 0 ? filteredPoses[activeDetailIndex - 1] : undefined;
+  const nextDetailPose =
+    activeDetailIndex >= 0 && activeDetailIndex < filteredPoses.length - 1
+      ? filteredPoses[activeDetailIndex + 1]
+      : undefined;
+
   const handleResetFilters = () => {
+    setEnvironmentFilter('all');
     setCategoryFilter('all');
     setDifficultyFilter('All');
     setOnlySaved(false);
@@ -39,7 +99,7 @@ export function PosingView() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
             Module 4 · Director&apos;s Field Guide
@@ -52,32 +112,121 @@ export function PosingView() {
             Posing Assistant
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-muted">
-            Minimal silhouette guides, camera angle and focal-length pairings,
-            and natural verbal prompts you can bookmark into a local Shot List.
+            Studio &amp; Outdoor pose guides with silhouette/photo overlay
+            modes, lens pairings, setup tips, and verbal prompts saved locally
+            to your Shot List.
           </p>
         </div>
 
-        <button
-          type="button"
-          aria-pressed={onlySaved}
-          onClick={() => setOnlySaved((prev) => !prev)}
-          className={`inline-flex min-h-10 items-center gap-2 self-start rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:self-auto ${
-            onlySaved
-              ? 'bg-accent text-white shadow-xs'
-              : 'bg-card text-ink ring-1 ring-slate-200/90 hover:bg-panel'
-          }`}
-        >
-          <Bookmark
-            aria-hidden="true"
-            className={`h-3.5 w-3.5 ${onlySaved ? 'fill-current' : ''}`}
-          />
-          <span>Shot List ({savedPoseIds.length})</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Display Mode Segmented Control */}
+          <div
+            role="group"
+            aria-label="Pose display mode"
+            className="inline-flex flex-wrap items-center gap-1 rounded-full border border-slate-200/90 bg-card p-1 shadow-xs"
+          >
+            {DISPLAY_MODES.map((mode) => {
+              const active = displayMode === mode.id;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setDisplayMode(mode.id)}
+                  className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'bg-accent text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-panel hover:text-ink'
+                  }`}
+                >
+                  {mode.id === 'overlay' ? (
+                    <Layers aria-hidden="true" className="h-3.5 w-3.5" />
+                  ) : mode.id === 'silhouette' ? (
+                    <Eye aria-hidden="true" className="h-3.5 w-3.5" />
+                  ) : null}
+                  <span>{mode.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            aria-pressed={onlySaved}
+            onClick={() => setOnlySaved((prev) => !prev)}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+              onlySaved
+                ? 'bg-accent text-white shadow-xs'
+                : 'bg-card text-ink ring-1 ring-slate-200/90 hover:bg-panel'
+            }`}
+          >
+            <Bookmark
+              aria-hidden="true"
+              className={`h-3.5 w-3.5 ${onlySaved ? 'fill-current' : ''}`}
+            />
+            <span>Shot List ({savedPoseIds.length})</span>
+          </button>
+        </div>
       </div>
 
-      {/* Category & Difficulty Filter Controls */}
+      {/* Environment, Category & Difficulty Filter Controls */}
       <SurfaceCard className="space-y-4 p-5">
+        {/* Environment Filter (All / Studio (Indoor) / Outdoor) */}
         <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 pr-1 text-xs font-semibold text-ink">
+            <MapPin aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
+            <span>Environment</span>
+          </span>
+          <div
+            role="group"
+            aria-label="Filter poses by environment"
+            className="flex flex-wrap gap-1.5"
+          >
+            <button
+              type="button"
+              aria-pressed={environmentFilter === 'all'}
+              onClick={() => setEnvironmentFilter('all')}
+              className={`min-h-8 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+                environmentFilter === 'all'
+                  ? 'bg-accent text-white shadow-xs'
+                  : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+              }`}
+            >
+              All ({POSE_LIBRARY.length})
+            </button>
+            {POSE_ENVIRONMENTS.map((env) => {
+              const active = environmentFilter === env.id;
+              const count = POSE_LIBRARY.filter(
+                (p) => p.environment === env.id,
+              ).length;
+              return (
+                <button
+                  key={env.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setEnvironmentFilter(env.id)}
+                  className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'bg-accent text-white shadow-xs'
+                      : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                  }`}
+                >
+                  {env.id === 'studio' ? (
+                    <Building2 aria-hidden="true" className="h-3.5 w-3.5" />
+                  ) : (
+                    <Sun aria-hidden="true" className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {env.label} ({count})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Subject Category Filter */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-slate-200/80 pt-4">
           <span className="inline-flex items-center gap-1.5 pr-1 text-xs font-semibold text-ink">
             <Users aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
             <span>Category</span>
@@ -97,11 +246,11 @@ export function PosingView() {
                   : 'bg-panel text-slate-700 hover:bg-slate-200/80'
               }`}
             >
-              All ({POSE_LIBRARY.length})
+              All ({envMatchingPoses.length})
             </button>
             {POSE_CATEGORIES.map((category) => {
               const active = categoryFilter === category.id;
-              const count = POSE_LIBRARY.filter(
+              const count = envMatchingPoses.filter(
                 (p) => p.category === category.id,
               ).length;
               return (
@@ -123,6 +272,7 @@ export function PosingView() {
           </div>
         </div>
 
+        {/* Difficulty Filter + Result Count */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 pr-1 text-xs font-semibold text-ink">
@@ -171,8 +321,10 @@ export function PosingView() {
             <PoseCard
               key={pose.id}
               pose={pose}
+              displayMode={displayMode}
               isSaved={savedPoseIds.includes(pose.id)}
               onToggleSave={() => toggleSavedPose(pose.id)}
+              onOpenDetail={() => setActiveDetailPoseId(pose.id)}
             />
           ))}
         </div>
@@ -184,7 +336,7 @@ export function PosingView() {
           <p className="text-xs text-ink-muted">
             {onlySaved
               ? 'Tap the bookmark icon on any pose card to save it to your local Shot List.'
-              : 'Try switching category or difficulty to view more director guides.'}
+              : 'Try switching environment, category, or difficulty to view more director guides.'}
           </p>
           <button
             type="button"
@@ -196,6 +348,32 @@ export function PosingView() {
           </button>
         </SurfaceCard>
       )}
+
+      {/* Native <dialog> Pose Detail Modal */}
+      <PoseDetailModal
+        pose={activeDetailPose}
+        displayMode={displayMode}
+        onChangeDisplayMode={setDisplayMode}
+        isSaved={
+          activeDetailPose ? savedPoseIds.includes(activeDetailPose.id) : false
+        }
+        onToggleSave={() => {
+          if (activeDetailPose) {
+            toggleSavedPose(activeDetailPose.id);
+          }
+        }}
+        onClose={() => setActiveDetailPoseId(null)}
+        onPrevious={
+          previousDetailPose
+            ? () => setActiveDetailPoseId(previousDetailPose.id)
+            : undefined
+        }
+        onNext={
+          nextDetailPose
+            ? () => setActiveDetailPoseId(nextDetailPose.id)
+            : undefined
+        }
+      />
     </div>
   );
 }

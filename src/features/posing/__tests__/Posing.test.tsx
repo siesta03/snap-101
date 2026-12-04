@@ -2,9 +2,11 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { POSE_LIBRARY } from '../../../data';
 import { SHOT_LIST_STORAGE_KEY, usePosingStore } from '../../../store';
+import type { PoseReference } from '../../../types/photography';
+import { PoseMediaFrame } from '../PoseMediaFrame';
 import { PosingView } from '../PosingView';
 
-describe('Phase 2 Posing Assistant', () => {
+describe('Posing Assistant — Studio/Outdoor & Photo-Ready Upgrade', () => {
   beforeEach(() => {
     window.localStorage.clear();
     usePosingStore.setState({ savedPoseIds: [] });
@@ -14,30 +16,44 @@ describe('Phase 2 Posing Assistant', () => {
     cleanup();
   });
 
-  it('renders the full curated pose library with camera specs and 3 verbal cues per pose', () => {
+  it('renders 16 balanced Studio and Outdoor poses with photo-ready metadata and 3 verbal cues each', () => {
     render(<PosingView />);
 
-    expect(POSE_LIBRARY.length).toBeGreaterThanOrEqual(12);
-    expect(
-      screen.getByText(`Showing ${POSE_LIBRARY.length} of ${POSE_LIBRARY.length} poses`),
-    ).toBeInTheDocument();
+    expect(POSE_LIBRARY).toHaveLength(16);
+    const studioCount = POSE_LIBRARY.filter(
+      (p) => p.environment === 'studio',
+    ).length;
+    const outdoorCount = POSE_LIBRARY.filter(
+      (p) => p.environment === 'outdoor',
+    ).length;
+    expect(studioCount).toBe(8);
+    expect(outdoorCount).toBe(8);
 
-    // Every pose in data has exactly 3 director cues
+    expect(screen.getByText('Showing 16 of 16 poses')).toBeInTheDocument();
+
     for (const pose of POSE_LIBRARY) {
       expect(pose.directorCues).toHaveLength(3);
+      expect(pose.environmentTips.length).toBeGreaterThanOrEqual(2);
+      expect(pose.recommendedLens.length).toBeGreaterThan(0);
+      expect(pose.cameraAngle.length).toBeGreaterThan(0);
+      expect(pose.photoFocalPoint).toBeTruthy();
     }
 
     expect(
-      screen.getByRole('heading', { level: 2, name: '45° Back-Foot Weight Shift' }),
+      screen.getByRole('heading', {
+        level: 2,
+        name: '45° Back-Foot Weight Shift',
+      }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText('Say To Subject').length).toBe(
-      POSE_LIBRARY.length,
-    );
+    expect(screen.getAllByText('Say To Subject').length).toBe(16);
   });
 
-  it('filters poses by category and difficulty', () => {
+  it('combines Environment, Subject Category, and Difficulty filters cleanly', () => {
     render(<PosingView />);
 
+    const envGroup = screen.getByRole('group', {
+      name: 'Filter poses by environment',
+    });
     const catGroup = screen.getByRole('group', {
       name: 'Filter poses by category',
     });
@@ -45,26 +61,122 @@ describe('Phase 2 Posing Assistant', () => {
       name: 'Filter poses by difficulty',
     });
 
+    // Studio (Indoor) only => 8 poses
     fireEvent.click(
-      within(catGroup).getByRole('button', { name: /Graduation \/ Convocation/i }),
+      within(envGroup).getByRole('button', { name: /Studio \(Indoor\)/i }),
     );
-    expect(screen.getByText('Showing 3 of 12 poses')).toBeInTheDocument();
+    expect(screen.getByText('Showing 8 of 16 poses')).toBeInTheDocument();
+
+    // Combine Studio + Graduation / Convocation => 2 poses
+    fireEvent.click(
+      within(catGroup).getByRole('button', {
+        name: /Graduation \/ Convocation/i,
+      }),
+    );
+    expect(screen.getByText('Showing 2 of 16 poses')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Hero Low-Angle Cap Toss' }),
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'Classic Studio Seated Regalia Portrait',
+      }),
     ).toBeInTheDocument();
 
+    // Switch environment to Outdoor while keeping Graduation => 2 outdoor grad poses
+    fireEvent.click(
+      within(envGroup).getByRole('button', { name: /Outdoor/i }),
+    );
+    expect(screen.getByText('Showing 2 of 16 poses')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'Hero Low-Angle Cap Toss',
+      }),
+    ).toBeInTheDocument();
+
+    // Combine with Difficulty = Intermediate => 1 pose
     fireEvent.click(
       within(diffGroup).getByRole('button', { name: 'Intermediate' }),
     );
-    expect(screen.getByText('Showing 1 of 12 poses')).toBeInTheDocument();
+    expect(screen.getByText('Showing 1 of 16 poses')).toBeInTheDocument();
+  });
 
+  it('switches Display Mode (Silhouette Guide, Photo Reference, Overlay) and opens the Pose Detail Modal', () => {
+    render(<PosingView />);
+
+    const modeGroup = screen.getByRole('group', { name: 'Pose display mode' });
+    const photoBtn = within(modeGroup).getByRole('button', {
+      name: 'Photo Reference',
+    });
+    const overlayBtn = within(modeGroup).getByRole('button', {
+      name: 'Overlay',
+    });
+
+    // Default Silhouette mode has no "Photo slot ready" badge
+    expect(screen.queryByText(/Photo slot ready/i)).not.toBeInTheDocument();
+
+    // Photo Reference mode gracefully displays vector silhouettes with "Photo slot ready" badge (zero broken <img>)
+    fireEvent.click(photoBtn);
+    expect(photoBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByText('Photo slot ready').length).toBe(16);
+    expect(document.querySelectorAll('img')).toHaveLength(0);
+
+    // Overlay mode also stays graceful when photoUrl is not yet populated
+    fireEvent.click(overlayBtn);
+    expect(overlayBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByText('Photo slot ready').length).toBe(16);
+
+    // Open Pose Detail Modal for a Studio pose
     fireEvent.click(
-      within(catGroup).getByRole('button', { name: /Editorial \/ Fashion/i }),
+      screen.getByRole('button', {
+        name: 'Open full guide for 45° Back-Foot Weight Shift',
+      }),
     );
-    fireEvent.click(
-      within(diffGroup).getByRole('button', { name: 'Advanced' }),
+    expect(screen.getByText('Studio Setup & Prop Tips')).toBeInTheDocument();
+    expect(
+      screen.getByText(/\/images\/poses\/solo-weight-shift\.jpg/i),
+    ).toBeInTheDocument();
+
+    // Step to next pose inside modal and close cleanly
+    fireEvent.click(screen.getByRole('button', { name: 'Next pose' }));
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Over-the-Shoulder Studio Glance',
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close pose detail' }));
+    expect(
+      screen.queryByText('Studio Setup & Prop Tips'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders real photo + translucent overlay when photoUrl is set and falls back gracefully on image load error', () => {
+    const poseWithPhoto: PoseReference = {
+      ...POSE_LIBRARY[0],
+      photoUrl: '/images/poses/solo-weight-shift.jpg',
+      photoFocalPoint: 'center 20%',
+    };
+
+    const { rerender } = render(
+      <PoseMediaFrame pose={poseWithPhoto} displayMode="photo" />,
     );
-    expect(screen.getByText('Showing 2 of 12 poses')).toBeInTheDocument();
+    const img = screen.getByRole('img', {
+      name: /45° Back-Foot Weight Shift/i,
+    });
+    expect(img).toHaveAttribute('src', '/images/poses/solo-weight-shift.jpg');
+    expect(img).toHaveStyle({ objectPosition: 'center 20%' });
+
+    // Overlay mode renders both photo and translucent SVG overlay layer
+    rerender(<PoseMediaFrame pose={poseWithPhoto} displayMode="overlay" />);
+    expect(screen.getByTestId('pose-overlay-layer')).toBeInTheDocument();
+
+    // If the photo fails to load (404), gracefully falls back to silhouette + "Photo slot ready" badge
+    fireEvent.error(
+      screen.getByRole('img', { name: /45° Back-Foot Weight Shift/i }),
+    );
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByText('Photo slot ready')).toBeInTheDocument();
   });
 
   it('bookmarks poses to localStorage Shot List and filters saved items', () => {
@@ -85,6 +197,6 @@ describe('Phase 2 Posing Assistant', () => {
     expect(stored).toContain('solo-weight-shift');
 
     fireEvent.click(screen.getByRole('button', { name: 'Shot List (1)' }));
-    expect(screen.getByText('Showing 1 of 12 poses')).toBeInTheDocument();
+    expect(screen.getByText('Showing 1 of 16 poses')).toBeInTheDocument();
   });
 });

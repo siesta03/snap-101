@@ -2,20 +2,26 @@ import {
   ArrowDown,
   ArrowUp,
   Bookmark,
+  Building2,
   Camera,
   Eye,
+  Lightbulb,
+  Maximize2,
   MessageSquareQuote,
+  Sun,
   Telescope,
 } from 'lucide-react';
 import { SurfaceCard } from '../../components/ui';
 import { POSE_CATEGORIES } from '../../data';
-import type { PoseReference } from '../../types/photography';
-import { PoseSilhouette } from './PoseSilhouette';
+import type { PoseDisplayMode, PoseReference } from '../../types/photography';
+import { PoseMediaFrame } from './PoseMediaFrame';
 
 interface PoseCardProps {
   pose: PoseReference;
+  displayMode: PoseDisplayMode;
   isSaved: boolean;
   onToggleSave: () => void;
+  onOpenDetail: () => void;
 }
 
 const FRAMING_LABELS: Record<PoseReference['framing'], string> = {
@@ -25,23 +31,28 @@ const FRAMING_LABELS: Record<PoseReference['framing'], string> = {
   seated: 'Seated',
 };
 
-const ANGLE_META: Record<
-  PoseReference['cameraAngle'],
-  { label: string; icon: 'eye' | 'high' | 'low' }
-> = {
-  'eye-level': { label: 'Eye-Level', icon: 'eye' },
-  'slightly-high': { label: 'Slightly Above', icon: 'high' },
-  low: { label: 'Low Angle', icon: 'low' },
-};
+function getCameraAngleIcon(cameraAngle: string): 'low' | 'high' | 'eye' {
+  const lower = cameraAngle.toLowerCase();
+  if (lower.includes('low')) {
+    return 'low';
+  }
+  if (lower.includes('above') || lower.includes('high')) {
+    return 'high';
+  }
+  return 'eye';
+}
 
-export function PoseCard({ pose, isSaved, onToggleSave }: PoseCardProps) {
+export function PoseCard({
+  pose,
+  displayMode,
+  isSaved,
+  onToggleSave,
+  onOpenDetail,
+}: PoseCardProps) {
   const categoryLabel =
     POSE_CATEGORIES.find((cat) => cat.id === pose.category)?.label ??
     pose.category;
-  const angle = ANGLE_META[pose.cameraAngle];
-  const [minFocal, maxFocal] = pose.recommendedFocalMm;
-  const focalLabel =
-    minFocal === maxFocal ? `${minFocal}mm` : `${minFocal}–${maxFocal}mm`;
+  const angleIcon = getCameraAngleIcon(pose.cameraAngle);
 
   const difficultyStyles =
     pose.difficulty === 'Beginner'
@@ -52,40 +63,69 @@ export function PoseCard({ pose, isSaved, onToggleSave }: PoseCardProps) {
 
   return (
     <SurfaceCard className="flex flex-col overflow-hidden p-4">
-      {/* Neutral Darkroom Translucent SVG Silhouette Preview */}
+      {/* Neutral Darkroom Preview (Silhouette / Photo Reference / Overlay) */}
       <div className="relative overflow-hidden rounded-[1.25rem] bg-darkroom ring-1 ring-black/15">
-        <div className="aspect-[11/7] w-full bg-darkroom-elevated">
-          <PoseSilhouette silhouetteId={pose.silhouetteId} />
-        </div>
+        <PoseMediaFrame
+          pose={pose}
+          displayMode={displayMode}
+          aspectClassName="aspect-[11/7]"
+        />
 
         <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-darkroom/80 px-2.5 py-0.5 font-mono text-[10px] font-medium text-slate-200 ring-1 ring-white/15 backdrop-blur-sm">
           {FRAMING_LABELS[pose.framing]}
         </span>
 
-        <button
-          type="button"
-          aria-pressed={isSaved}
-          aria-label={
-            isSaved
-              ? `Remove ${pose.title} from Shot List`
-              : `Save ${pose.title} to Shot List`
-          }
-          onClick={onToggleSave}
-          className={`absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-sm transition-colors ${
-            isSaved
-              ? 'bg-accent text-white ring-1 ring-white/25'
-              : 'bg-darkroom/75 text-slate-200 ring-1 ring-white/15 hover:bg-darkroom'
-          }`}
-        >
-          <Bookmark
-            aria-hidden="true"
-            className={`h-3.5 w-3.5 ${isSaved ? 'fill-current' : ''}`}
-          />
-        </button>
+        <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
+          <button
+            type="button"
+            aria-label={`Open full guide for ${pose.title}`}
+            onClick={onOpenDetail}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-darkroom/75 text-slate-200 ring-1 ring-white/15 backdrop-blur-sm transition-colors hover:bg-darkroom"
+          >
+            <Maximize2 aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={isSaved}
+            aria-label={
+              isSaved
+                ? `Remove ${pose.title} from Shot List`
+                : `Save ${pose.title} to Shot List`
+            }
+            onClick={onToggleSave}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-sm transition-colors ${
+              isSaved
+                ? 'bg-accent text-white ring-1 ring-white/25'
+                : 'bg-darkroom/75 text-slate-200 ring-1 ring-white/15 hover:bg-darkroom'
+            }`}
+          >
+            <Bookmark
+              aria-hidden="true"
+              className={`h-3.5 w-3.5 ${isSaved ? 'fill-current' : ''}`}
+            />
+          </button>
+        </div>
       </div>
 
-      {/* Category & Difficulty Badges */}
+      {/* Environment, Category & Difficulty Badges */}
       <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+        <span
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+            pose.environment === 'studio'
+              ? 'bg-slate-800 text-white'
+              : 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
+          }`}
+        >
+          {pose.environment === 'studio' ? (
+            <Building2 aria-hidden="true" className="h-3 w-3" />
+          ) : (
+            <Sun aria-hidden="true" className="h-3 w-3" />
+          )}
+          <span>
+            {pose.environment === 'studio' ? 'Studio (Indoor)' : 'Outdoor'}
+          </span>
+        </span>
         <span className="rounded-full bg-panel px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
           {categoryLabel}
         </span>
@@ -98,25 +138,31 @@ export function PoseCard({ pose, isSaved, onToggleSave }: PoseCardProps) {
 
       {/* Title */}
       <h2 className="mt-2 text-base font-semibold tracking-tight text-ink">
-        {pose.title}
+        <button
+          type="button"
+          onClick={onOpenDetail}
+          className="text-left transition-colors hover:text-accent"
+        >
+          {pose.title}
+        </button>
       </h2>
 
-      {/* Camera Companion Spec Chips (Angle + Suggested Focal Length) */}
+      {/* Camera Companion Spec Chips (Angle + Recommended Lens) */}
       <div className="mt-2.5 flex flex-wrap gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-panel px-3 py-1 text-xs font-medium text-ink">
-          {angle.icon === 'eye' ? (
+          {angleIcon === 'eye' ? (
             <Eye aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
-          ) : angle.icon === 'high' ? (
+          ) : angleIcon === 'high' ? (
             <ArrowDown aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
           ) : (
             <ArrowUp aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
           )}
-          <span>{angle.label}</span>
+          <span>{pose.cameraAngle}</span>
         </span>
 
         <span className="inline-flex items-center gap-1.5 rounded-full bg-panel px-3 py-1 font-mono text-xs font-medium text-ink">
           <Telescope aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
-          <span>{focalLabel}</span>
+          <span>{pose.recommendedLens}</span>
         </span>
       </div>
 
@@ -141,12 +187,34 @@ export function PoseCard({ pose, isSaved, onToggleSave }: PoseCardProps) {
         </ol>
       </div>
 
-      {/* Quick Mistake vs Fix Footer */}
+      {/* Environment Set Tip Preview */}
+      {pose.environmentTips[0] ? (
+        <div className="mt-3 rounded-2xl border border-blue-200/70 bg-blue-50/40 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-800">
+          <p className="flex items-center gap-1.5 font-semibold text-accent">
+            <Lightbulb aria-hidden="true" className="h-3 w-3" />
+            <span>
+              {pose.environment === 'studio' ? 'Studio Tip' : 'Outdoor Tip'}
+            </span>
+          </p>
+          <p className="mt-1">{pose.environmentTips[0]}</p>
+        </div>
+      ) : null}
+
+      {/* Quick Mistake vs Fix Footer + Detail Trigger */}
       <div className="mt-3 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-[11px] leading-relaxed">
-        <p className="flex items-center gap-1.5 font-semibold text-ink">
-          <Camera aria-hidden="true" className="h-3 w-3 text-meter-amber" />
-          <span>Quick Fix</span>
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 font-semibold text-ink">
+            <Camera aria-hidden="true" className="h-3 w-3 text-meter-amber" />
+            <span>Quick Fix</span>
+          </p>
+          <button
+            type="button"
+            onClick={onOpenDetail}
+            className="text-[11px] font-semibold text-accent hover:underline"
+          >
+            Full Guide →
+          </button>
+        </div>
         <p className="mt-1 text-ink-muted">
           <span className="font-semibold text-amber-800">Avoid:</span>{' '}
           {pose.mistakeVsFix.mistake}
