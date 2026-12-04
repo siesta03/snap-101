@@ -1,4 +1,4 @@
-import { BookOpen, Camera, Crop, Users } from 'lucide-react';
+import { BookOpen, Camera, Crop, Lightbulb, Users } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { NAV_TABS } from '../../data';
 import type { AppTabId } from '../../types/photography';
@@ -13,6 +13,7 @@ const TAB_ICONS: Record<AppTabId, ComponentType<{ className?: string }>> = {
   knowledge: BookOpen,
   framing: Crop,
   posing: Users,
+  lighting: Lightbulb,
 };
 
 export function TopNavTabs({ activeTab, onSelectTab }: TopNavTabsProps) {

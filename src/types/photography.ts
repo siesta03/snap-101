@@ -1,4 +1,9 @@
-export type AppTabId = 'simulator' | 'knowledge' | 'framing' | 'posing';
+export type AppTabId =
+  | 'simulator'
+  | 'knowledge'
+  | 'framing'
+  | 'posing'
+  | 'lighting';
 
 export type ShootingMode = 'M' | 'Av' | 'Tv';
 export type SensorFormat = 'full-frame' | 'apsc-1.5' | 'apsc-1.6';
@@ -45,30 +50,58 @@ export type CompositionGuideType =
   | 'golden-ratio'
   | 'fibonacci-spiral'
   | 'diagonal-triangles'
+  | 'center-symmetry'
   | 'portrait-headroom';
 
 export type AspectRatioPreset = '3:2' | '4:5' | '16:9' | '1:1' | '9:16';
 
 export interface StudioLight {
   id: string;
+  name: string;
   role: 'key' | 'fill' | 'rim' | 'background';
   enabled: boolean;
   angleDeg: number; // -180 to 180 around subject (0 = camera front)
   elevationDeg: number; // -30 to 90
   distanceM: number; // 0.5 to 5.0 meters
   powerStops: number; // relative output -3 to +3
+  softness: number; // 0 (hard bare/snoot) to 1 (soft diffuser/softbox)
+  kelvin: number; // 2500 to 9000K
   modifier: 'bare' | 'softbox' | 'umbrella' | 'snoot';
   gelColorHex: string; // '#FFFFFF' for neutral
 }
+
+export type PoseDifficulty = 'Beginner' | 'Intermediate' | 'Advanced';
+
+export type PoseCategory =
+  | 'solo-portrait'
+  | 'couple'
+  | 'graduation'
+  | 'editorial';
+
+export type PoseSilhouetteId =
+  | 'solo-weight-shift'
+  | 'solo-over-shoulder'
+  | 'solo-wall-lean'
+  | 'couple-forehead-close'
+  | 'couple-walk-glance'
+  | 'couple-seated-wrap'
+  | 'grad-scroll-diagonal'
+  | 'grad-cap-toss'
+  | 'grad-stole-step'
+  | 'editorial-triangle-power'
+  | 'editorial-jawline-frame'
+  | 'editorial-seated-lean';
 
 export interface PoseReference {
   id: string;
   title: string;
   subjectCount: 'solo' | 'couple' | 'group';
-  category: 'portrait' | 'graduation' | 'editorial' | 'candid' | 'sports';
+  category: PoseCategory;
+  difficulty: PoseDifficulty;
   framing: 'close-up' | 'waist-up' | 'full-body' | 'seated';
+  silhouetteId: PoseSilhouetteId;
   silhouetteSvgPath: string;
-  directorCues: string[];
+  directorCues: [string, string, string];
   whyItWorks: string;
   mistakeVsFix: {
     mistake: string;

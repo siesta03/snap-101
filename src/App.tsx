@@ -1,6 +1,6 @@
 import { Aperture } from 'lucide-react';
-import { useEffect } from 'react';
-import { TopNavTabs } from './components/ui';
+import { lazy, Suspense, useEffect } from 'react';
+import { SurfaceCard, TopNavTabs } from './components/ui';
 import { NAV_TABS } from './data';
 import { FramingView } from './features/framing/FramingView';
 import { KnowledgeView } from './features/knowledge/KnowledgeView';
@@ -8,6 +8,8 @@ import { PosingView } from './features/posing/PosingView';
 import { SimulatorView } from './features/simulator/SimulatorView';
 import { useAppStore } from './store';
 import type { AppTabId } from './types/photography';
+
+const LightingView = lazy(() => import('./features/lighting/LightingView'));
 
 const VALID_TABS = new Set<string>(NAV_TABS.map((tab) => tab.id));
 
@@ -42,13 +44,13 @@ export function App() {
     if (activeDefinition) {
       document.title = activeDefinition.pageTitle;
     }
+    if (window.location.hash !== `#${activeTab}`) {
+      window.history.replaceState(null, '', `#${activeTab}`);
+    }
   }, [activeTab]);
 
   const handleSelectTab = (tab: AppTabId) => {
     setActiveTab(tab);
-    if (window.location.hash !== `#${tab}`) {
-      window.history.replaceState(null, '', `#${tab}`);
-    }
   };
 
   return (
@@ -93,6 +95,25 @@ export function App() {
           {activeTab === 'knowledge' && <KnowledgeView />}
           {activeTab === 'framing' && <FramingView />}
           {activeTab === 'posing' && <PosingView />}
+          {activeTab === 'lighting' && (
+            <Suspense
+              fallback={
+                <SurfaceCard
+                  radius="hero"
+                  className="flex min-h-[24rem] flex-col items-center justify-center gap-3 p-10 text-center"
+                >
+                  <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
+                    Loading 3D Studio
+                  </p>
+                  <p className="text-sm text-ink-muted">
+                    Initializing Three.js lighting rig and studio cyclorama…
+                  </p>
+                </SurfaceCard>
+              }
+            >
+              <LightingView />
+            </Suspense>
+          )}
         </div>
       </main>
     </div>

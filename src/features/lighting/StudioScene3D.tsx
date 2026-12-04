@@ -1,0 +1,328 @@
+import { OrbitControls } from '@react-three/drei';
+import { Canvas } from '@react-three/fiber';
+import { RotateCcw } from 'lucide-react';
+import { Component, type ReactNode, useEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import {
+  calculateLightColorHex,
+  calculateLightIntensity,
+  calculateLightPosition3D,
+  calculateSpotBeamParams,
+  STUDIO_SUBJECT_EYE_HEIGHT_M,
+} from '../../engine';
+import { useLightingStore } from '../../store';
+import type { StudioLight } from '../../types/photography';
+import { StudioBustMesh } from './StudioBustMesh';
+
+interface WebGLErrorBoundaryProps {
+  children: ReactNode;
+}
+
+interface WebGLErrorBoundaryState {
+  hasError: boolean;
+}
+
+class WebGLErrorBoundary extends Component<
+  WebGLErrorBoundaryProps,
+  WebGLErrorBoundaryState
+> {
+  state: WebGLErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): WebGLErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center text-slate-300">
+          <p className="font-mono text-xs uppercase tracking-wider text-amber-400">
+            WebGL Preview Unavailable
+          </p>
+          <p className="mt-2 max-w-sm text-xs text-slate-400">
+            Your browser or graphics context could not initialize WebGL. You can
+            still plan light geometry using the 2D top-down studio diagram.
+          </p>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function CycloramaBackdrop() {
+  const coveGeometry = useMemo(() => {
+    // Smooth studio infinity cyclorama sweeping from floor into vertical wall
+    const points: THREE.Vector2[] = [];
+    const width = 14;
+    const floorDepth = 4.5;
+    const curveRadius = 1.6;
+    const wallHeight = 5.5;
+
+    // Front floor to start of cove curve
+    points.push(new THREE.Vector2(floorDepth, 0));
+    points.push(new THREE.Vector2(-1.2, 0));
+
+    // Quarter-circle cyclorama cove curve
+    const segments = 16;
+    for (let i = 1; i <= segments; i += 1) {
+      const theta = (i / segments) * (Math.PI / 2);
+      const z = -1.2 - Math.sin(theta) * curveRadius;
+      const y = curveRadius - Math.cos(theta) * curveRadius;
+      points.push(new THREE.Vector2(z, y));
+    }
+
+    // Vertical wall up to ceiling
+    points.push(new THREE.Vector2(-1.2 - curveRadius, wallHeight));
+
+    const positions: number[] = [];
+    const indices: number[] = [];
+    const halfW = width / 2;
+
+    for (let i = 0; i < points.length; i += 1) {
+      const p = points[i];
+      positions.push(-halfW, p.y, p.x);
+      positions.push(halfW, p.y, p.x);
+
+      if (i < points.length - 1) {
+        const base = i * 2;
+        indices.push(base, base + 1, base + 2);
+        indices.push(base + 1, base + 3, base + 2);
+      }
+    }
+
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(positions, 3),
+    );
+    geom.setIndex(indices);
+    geom.computeVertexNormals();
+    return geom;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      coveGeometry.dispose();
+    };
+  }, [coveGeometry]);
+
+  return (
+    <group>
+      <mesh geometry={coveGeometry} receiveShadow>
+        <meshStandardMaterial
+          color="#202429"
+          roughness={0.94}
+          metalness={0.02}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+
+      {/* Subtle studio distance floor rings */}
+      {[1, 2, 3].map((radius) => (
+        <mesh
+          key={radius}
+          position={[0, 0.004, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
+          <ringGeometry args={[radius - 0.008, radius + 0.008, 64]} />
+          <meshBasicMaterial
+            color="#FFFFFF"
+            transparent
+            opacity={0.08}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+interface StudioSpotRigProps {
+  light: StudioLight;
+  isSelected: boolean;
+  target: THREE.Object3D;
+}
+
+function StudioSpotRig({ light, isSelected, target }: StudioSpotRigProps) {
+  const spotRef = useRef<THREE.SpotLight | null>(null);
+  const fixtureRef = useRef<THREE.Group | null>(null);
+
+  const position = calculateLightPosition3D(
+    light.angleDeg,
+    light.elevationDeg,
+    light.distanceM,
+  );
+  const intensity = light.enabled
+    ? calculateLightIntensity(light.powerStops, light.distanceM)
+    : 0;
+  const beam = calculateSpotBeamParams(light.softness);
+  const colorHex = calculateLightColorHex(light.kelvin, light.gelColorHex);
+
+  useEffect(() => {
+    if (spotRef.current) {
+      spotRef.current.target = target;
+      spotRef.current.target.updateMatrixWorld();
+    }
+    if (fixtureRef.current) {
+      fixtureRef.current.lookAt(0, STUDIO_SUBJECT_EYE_HEIGHT_M, 0);
+    }
+  }, [position, target]);
+
+  return (
+    <group>
+      <spotLight
+        ref={spotRef}
+        position={position}
+        color={colorHex}
+        intensity={intensity}
+        distance={14}
+        decay={1.8}
+        angle={beam.angleRad}
+        penumbra={beam.penumbra}
+        castShadow={light.enabled && light.role !== 'fill'}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+        shadow-bias={-0.0005}
+      />
+
+      {/* Minimal physical softbox fixture housing aimed at the bust */}
+      <group ref={fixtureRef} position={position}>
+        <mesh scale={[beam.softboxScale, beam.softboxScale * 0.78, 1]}>
+          <boxGeometry args={[0.26, 0.26, 0.06]} />
+          <meshStandardMaterial
+            color={isSelected ? '#2563EB' : '#16191D'}
+            roughness={0.6}
+            metalness={0.2}
+          />
+        </mesh>
+        <mesh
+          position={[0, 0, 0.034]}
+          scale={[beam.softboxScale, beam.softboxScale * 0.78, 1]}
+        >
+          <planeGeometry args={[0.22, 0.22]} />
+          <meshBasicMaterial
+            color={light.enabled ? colorHex : '#334155'}
+            transparent
+            opacity={light.enabled ? 0.95 : 0.45}
+          />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+function StudioStageContent({ resetCounter }: { resetCounter: number }) {
+  const lights = useLightingStore((state) => state.lights);
+  const selectedLightId = useLightingStore((state) => state.selectedLightId);
+  const controlsRef = useRef<React.ComponentRef<typeof OrbitControls> | null>(
+    null,
+  );
+
+  const faceTarget = useMemo(() => {
+    const obj = new THREE.Object3D();
+    obj.position.set(0, STUDIO_SUBJECT_EYE_HEIGHT_M, 0);
+    return obj;
+  }, []);
+
+  useEffect(() => {
+    if (resetCounter === 0 || !controlsRef.current) {
+      return;
+    }
+    const ctrl = controlsRef.current;
+    ctrl.object.position.set(0, 1.54, 3.15);
+    ctrl.target.set(0, 1.4, 0);
+    ctrl.update();
+  }, [resetCounter]);
+
+  return (
+    <>
+      <color attach="background" args={['#181A1C']} />
+      <fog attach="fog" args={['#181A1C', 6.5, 13]} />
+
+      {/* Subtle neutral darkroom bounce so shadows stay readable without washing out Split/Rim */}
+      <ambientLight intensity={0.07} color="#E2E8F0" />
+      <hemisphereLight args={['#CBD5E1', '#181A1C', 0.09]} />
+
+      <primitive object={faceTarget} />
+
+      <CycloramaBackdrop />
+      <StudioBustMesh />
+
+      {lights.map((light) => (
+        <StudioSpotRig
+          key={light.id}
+          light={light}
+          isSelected={light.id === selectedLightId}
+          target={faceTarget}
+        />
+      ))}
+
+      <OrbitControls
+        ref={controlsRef}
+        target={[0, 1.4, 0]}
+        enablePan={false}
+        enableDamping
+        dampingFactor={0.07}
+        minDistance={1.9}
+        maxDistance={5.2}
+        minPolarAngle={0.35}
+        maxPolarAngle={Math.PI / 2 - 0.05}
+      />
+    </>
+  );
+}
+
+interface StudioScene3DProps {
+  resetCounter: number;
+  onResetCamera: () => void;
+  patternName: string;
+}
+
+export function StudioScene3D({
+  resetCounter,
+  onResetCamera,
+  patternName,
+}: StudioScene3DProps) {
+  return (
+    <div className="overflow-hidden rounded-[2rem] bg-darkroom text-slate-100 ring-1 ring-black/15 shadow-lg">
+      <div className="relative aspect-[4/3] w-full bg-darkroom-elevated sm:aspect-[3/2]">
+        <WebGLErrorBoundary>
+          <Canvas
+            shadows
+            dpr={[1, 2]}
+            camera={{ position: [0, 1.54, 3.15], fov: 36, near: 0.1, far: 30 }}
+            gl={{
+              antialias: true,
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 1.05,
+            }}
+          >
+            <StudioStageContent resetCounter={resetCounter} />
+          </Canvas>
+        </WebGLErrorBoundary>
+
+        {/* Top translucent studio HUD chips */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 sm:p-4">
+          <span className="rounded-full bg-darkroom/80 px-3 py-1 font-mono text-[11px] font-semibold text-sky-300 ring-1 ring-white/15 backdrop-blur-md">
+            Pattern: {patternName}
+          </span>
+
+          <button
+            type="button"
+            onClick={onResetCamera}
+            className="pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full bg-darkroom/80 px-3 py-1.5 font-mono text-[11px] font-medium text-slate-200 ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-darkroom"
+          >
+            <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+            <span>Reset Camera</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-darkroom px-5 py-3 font-mono text-xs text-slate-300">
+        <span>Drag 3D viewport to orbit · Scroll to zoom</span>
+        <span>Cyclorama Studio · 3-Light Rig</span>
+      </div>
+    </div>
+  );
+}

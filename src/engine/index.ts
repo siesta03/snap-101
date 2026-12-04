@@ -1,21 +1,131 @@
 export {
   APERTURE_STOPS,
   BASELINE_CAMERA_SETTINGS,
+  clamp,
+  DEFAULT_AMBIENT_EV,
+  DEFAULT_AMBIENT_KELVIN,
+  DEFAULT_SUBJECT_MOTION_SPEED,
   FOCAL_LENGTH_STOPS_MM,
   FULL_FRAME_SENSOR_WIDTH_MM,
   ISO_STOPS,
   REFERENCE_FOCAL_LENGTH_MM,
   SENSOR_CROP_FACTORS,
   SHUTTER_SPEED_SECONDS,
+  snapToNearestLogStop,
+  snapToNearestStop,
+  stepDiscreteStop,
+  WHITE_BALANCE_MAX_K,
+  WHITE_BALANCE_MIN_K,
   WHITE_BALANCE_PRESETS,
 } from './constants';
-export type { WhiteBalancePreset } from './constants';
+export type {
+  ApertureStop,
+  FocalLengthStop,
+  IsoStop,
+  ShutterSpeedStop,
+  WhiteBalancePreset,
+  WhiteBalancePresetId,
+} from './constants';
 export {
+  calculateCameraEv100,
   calculateEvOffset,
+  calculateEvOffsetFromAmbient,
+  calculateExposureBrightness,
+  calculateIsoNoise,
+  calculateMotionBlur,
+  deriveExposureMetrics,
+  EV_METER_LIMIT,
+  findBalancedSettingsForScene,
+  generateDiagnosticFeedback,
+  getEvMeterReading,
+  getExposureVerdict,
+  hasCameraShakeRisk,
+  ISO_NOISE_CONSTANT,
+  MAX_MOTION_STREAK_PX,
+  MAX_NOISE_ALPHA,
+  MOTION_STREAK_CONSTANT,
+} from './exposure';
+export type {
+  DiagnosticFeedback,
+  EvMeterReading,
+  ExposureTriangle,
+  ExposureVerdict,
+  IsoNoiseResult,
+  MotionBlurLabel,
+  MotionBlurResult,
+  NoiseLabel,
+  SceneSimulationContext,
+} from './exposure';
+export {
+  calculateBackgroundBlurPx,
+  calculateDepthOfField,
   calculateEquivalentFocalLength,
   calculateHorizontalFovDeg,
+  calculateLensCompression,
+  DOF_BLUR_CONSTANT,
   formatAperture,
   formatShutterSpeed,
   getCropFactor,
+  getDepthOfFieldLabel,
+  MAX_BACKGROUND_BLUR_PX,
 } from './optics';
-export type { ExposureTriangle } from './optics';
+export type {
+  DepthOfFieldLabel,
+  DepthOfFieldResult,
+  LensCompressionResult,
+  PerspectiveCompressionLabel,
+} from './optics';
+export {
+  ASPECT_RATIO_VALUES,
+  calculateFramingBounds,
+  CHALLENGE_PASS_SCORE,
+  clampPanOffsets,
+  FRAMING_MAX_ZOOM,
+  FRAMING_MIN_ZOOM,
+  getAspectRatioNumeric,
+  projectSourcePointToViewport,
+  scoreCompositionChallenge,
+} from './composition';
+export type {
+  ChallengeCriterionScore,
+  ClampedPanResult,
+  CompositionChallengeMode,
+  CompositionChallengeSpec,
+  CompositionScoreResult,
+  CriterionStatus,
+  FramingBounds,
+  FramingTransform,
+  NormalizedPoint,
+} from './composition';
+export {
+  calculateLightColorHex,
+  calculateLightIntensity,
+  calculateLightPosition3D,
+  calculateSpotBeamParams,
+  detectStudioLightingPattern,
+  normalizeAngleDeg,
+  STUDIO_MAX_DISTANCE_M,
+  STUDIO_MAX_ELEVATION_DEG,
+  STUDIO_MAX_POWER_STOPS,
+  STUDIO_MIN_DISTANCE_M,
+  STUDIO_MIN_ELEVATION_DEG,
+  STUDIO_MIN_POWER_STOPS,
+  STUDIO_SUBJECT_EYE_HEIGHT_M,
+} from './lighting';
+export type {
+  SpotBeamParams,
+  StudioLightingPatternName,
+  StudioPatternDetection,
+} from './lighting';
+export {
+  calculateWhiteBalanceTint,
+  clampKelvin,
+  getWhiteBalanceCastLabel,
+  getWhiteBalancePreset,
+  kelvinToRgb,
+} from './whiteBalance';
+export type {
+  RgbMultipliers,
+  WhiteBalanceCastLabel,
+  WhiteBalanceTintResult,
+} from './whiteBalance';

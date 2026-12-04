@@ -1,0 +1,476 @@
+import {
+  Aperture,
+  Camera,
+  Gauge,
+  Minus,
+  Plus,
+  RotateCcw,
+  SlidersHorizontal,
+  Sparkles,
+  Sun,
+  Telescope,
+} from 'lucide-react';
+import type { CSSProperties, ReactNode } from 'react';
+import { useId } from 'react';
+import { SurfaceCard } from '../../components/ui';
+import { SIMULATOR_SCENES } from '../../data';
+import {
+  APERTURE_STOPS,
+  calculateDepthOfField,
+  calculateIsoNoise,
+  calculateLensCompression,
+  calculateMotionBlur,
+  calculateWhiteBalanceTint,
+  FOCAL_LENGTH_STOPS_MM,
+  formatAperture,
+  formatShutterSpeed,
+  ISO_STOPS,
+  SHUTTER_SPEED_SECONDS,
+  WHITE_BALANCE_MAX_K,
+  WHITE_BALANCE_MIN_K,
+  WHITE_BALANCE_PRESETS,
+} from '../../engine';
+import { useCameraStore } from '../../store';
+import type { SensorFormat } from '../../types/photography';
+
+type SliderStyleVars = CSSProperties & {
+  '--attr-min': number;
+  '--attr-max': number;
+  '--control-value': number;
+};
+
+interface StopSliderProps {
+  label: string;
+  icon: ReactNode;
+  valueText: string;
+  subBadge: string;
+  min: number;
+  max: number;
+  step?: number;
+  value: number;
+  onChange: (nextValue: number) => void;
+  onDecrement: () => void;
+  onIncrement: () => void;
+  canDecrement: boolean;
+  canIncrement: boolean;
+  sliderClassName?: string;
+}
+
+function StopSlider({
+  label,
+  icon,
+  valueText,
+  subBadge,
+  min,
+  max,
+  step = 1,
+  value,
+  onChange,
+  onDecrement,
+  onIncrement,
+  canDecrement,
+  canIncrement,
+  sliderClassName = '',
+}: StopSliderProps) {
+  const inputId = useId();
+  const sliderStyle: SliderStyleVars = {
+    '--attr-min': min,
+    '--attr-max': max,
+    '--control-value': value,
+  };
+
+  return (
+    <div className="rounded-2xl bg-panel/85 px-4 py-3">
+      <div className="flex items-center justify-between gap-2">
+        <label
+          htmlFor={inputId}
+          className="inline-flex items-center gap-2 text-xs font-semibold text-ink"
+        >
+          <span className="text-accent">{icon}</span>
+          <span>{label}</span>
+        </label>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-medium text-ink-muted">
+            {subBadge}
+          </span>
+          <span className="min-w-[4.5rem] rounded-full bg-white px-2.5 py-0.5 text-center font-mono text-xs font-semibold text-ink ring-1 ring-slate-200/80">
+            {valueText}
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-1 flex items-center gap-2">
+        <button
+          type="button"
+          aria-label={`Decrease ${label}`}
+          disabled={!canDecrement}
+          onClick={onDecrement}
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200/90 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Minus aria-hidden="true" className="h-3.5 w-3.5" />
+        </button>
+
+        <input
+          id={inputId}
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          aria-valuetext={`${label} ${valueText}`}
+          style={sliderStyle}
+          onChange={(event) => onChange(Number(event.target.value))}
+          className={`snap-slider ${sliderClassName}`.trim()}
+        />
+
+        <button
+          type="button"
+          aria-label={`Increase ${label}`}
+          disabled={!canIncrement}
+          onClick={onIncrement}
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200/90 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Plus aria-hidden="true" className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const SENSOR_OPTIONS: readonly { id: SensorFormat; label: string }[] = [
+  { id: 'full-frame', label: 'Full Frame' },
+  { id: 'apsc-1.5', label: 'APS-C 1.5×' },
+  { id: 'apsc-1.6', label: 'APS-C 1.6×' },
+];
+
+export function ControlDeck() {
+  const activeSceneId = useCameraStore((state) => state.activeSceneId);
+  const settings = useCameraStore((state) => state.settings);
+  const ambientKelvin = useCameraStore((state) => state.ambientKelvin);
+  const subjectMotionSpeed = useCameraStore(
+    (state) => state.subjectMotionSpeed,
+  );
+  const activeWbPreset = useCameraStore(
+    (state) => state.activeWhiteBalancePresetId,
+  );
+
+  const selectScene = useCameraStore((state) => state.selectScene);
+  const setAperture = useCameraStore((state) => state.setAperture);
+  const stepAperture = useCameraStore((state) => state.stepAperture);
+  const setShutterSpeed = useCameraStore((state) => state.setShutterSpeed);
+  const stepShutterSpeed = useCameraStore((state) => state.stepShutterSpeed);
+  const setIso = useCameraStore((state) => state.setIso);
+  const stepIso = useCameraStore((state) => state.stepIso);
+  const setWhiteBalanceK = useCameraStore((state) => state.setWhiteBalanceK);
+  const setWhiteBalancePreset = useCameraStore(
+    (state) => state.setWhiteBalancePreset,
+  );
+  const setFocalLength = useCameraStore((state) => state.setFocalLength);
+  const stepFocalLength = useCameraStore((state) => state.stepFocalLength);
+  const setSensorFormat = useCameraStore((state) => state.setSensorFormat);
+  const resetToBalanced = useCameraStore((state) => state.resetToBalanced);
+
+  const apertureIndex = Math.max(
+    0,
+    APERTURE_STOPS.indexOf(settings.aperture as (typeof APERTURE_STOPS)[number]),
+  );
+  const shutterIndex = Math.max(
+    0,
+    SHUTTER_SPEED_SECONDS.indexOf(
+      settings.shutterSeconds as (typeof SHUTTER_SPEED_SECONDS)[number],
+    ),
+  );
+  const isoIndex = Math.max(
+    0,
+    ISO_STOPS.indexOf(settings.iso as (typeof ISO_STOPS)[number]),
+  );
+  const focalIndex = Math.max(
+    0,
+    FOCAL_LENGTH_STOPS_MM.indexOf(
+      settings.focalLengthMm as (typeof FOCAL_LENGTH_STOPS_MM)[number],
+    ),
+  );
+
+  const dof = calculateDepthOfField(
+    settings.aperture,
+    settings.focalLengthMm,
+    settings.sensorFormat,
+  );
+  const compression = calculateLensCompression(
+    settings.focalLengthMm,
+    settings.sensorFormat,
+  );
+  const motion = calculateMotionBlur(
+    settings.shutterSeconds,
+    subjectMotionSpeed,
+    compression.equivalentFocalMm,
+  );
+  const noise = calculateIsoNoise(settings.iso);
+  const wbTint = calculateWhiteBalanceTint(
+    settings.whiteBalanceK,
+    ambientKelvin,
+  );
+
+  return (
+    <SurfaceCard className="p-5 sm:p-6">
+      {/* Header + Reset */}
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
+        <div className="flex items-center gap-2.5">
+          <SlidersHorizontal
+            aria-hidden="true"
+            className="h-5 w-5 text-accent"
+          />
+          <h2 className="text-base font-semibold text-ink">
+            Camera Control Deck
+          </h2>
+        </div>
+        <button
+          type="button"
+          onClick={resetToBalanced}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-panel px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200/75"
+        >
+          <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+          <span>Reset</span>
+        </button>
+      </div>
+
+      {/* Scene Selector */}
+      <div className="mt-4">
+        <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-ink">
+          <Camera aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
+          <span>Scene</span>
+        </p>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {SIMULATOR_SCENES.map((scene) => {
+            const isSelected = scene.id === activeSceneId;
+            return (
+              <button
+                key={scene.id}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => selectScene(scene.id)}
+                className={`min-h-12 rounded-2xl border px-3.5 py-2.5 text-left transition-colors ${
+                  isSelected
+                    ? 'border-accent bg-blue-50/75 text-ink ring-1 ring-accent/25'
+                    : 'border-slate-200/90 bg-panel/70 text-slate-700 hover:bg-panel'
+                }`}
+              >
+                <span className="block text-xs font-semibold text-ink">
+                  {scene.name}
+                </span>
+                <span className="mt-0.5 block text-[11px] text-ink-muted">
+                  EV {scene.ambientEv} · {scene.ambientKelvin}K
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Primary Exposure Triangle + Optics Controls */}
+      <div className="mt-4 space-y-3">
+        <StopSlider
+          label="Aperture"
+          icon={<Aperture aria-hidden="true" className="h-3.5 w-3.5" />}
+          valueText={formatAperture(settings.aperture)}
+          subBadge={dof.label}
+          min={0}
+          max={APERTURE_STOPS.length - 1}
+          value={apertureIndex}
+          onChange={(idx) => setAperture(APERTURE_STOPS[idx])}
+          onDecrement={() => stepAperture(-1)}
+          onIncrement={() => stepAperture(1)}
+          canDecrement={apertureIndex > 0}
+          canIncrement={apertureIndex < APERTURE_STOPS.length - 1}
+        />
+
+        <StopSlider
+          label="Shutter Speed"
+          icon={<Gauge aria-hidden="true" className="h-3.5 w-3.5" />}
+          valueText={formatShutterSpeed(settings.shutterSeconds)}
+          subBadge={motion.cameraShakeWarning ? 'Shake risk' : motion.label}
+          min={0}
+          max={SHUTTER_SPEED_SECONDS.length - 1}
+          value={shutterIndex}
+          onChange={(idx) => setShutterSpeed(SHUTTER_SPEED_SECONDS[idx])}
+          onDecrement={() => stepShutterSpeed(-1)}
+          onIncrement={() => stepShutterSpeed(1)}
+          canDecrement={shutterIndex > 0}
+          canIncrement={shutterIndex < SHUTTER_SPEED_SECONDS.length - 1}
+        />
+
+        <StopSlider
+          label="ISO"
+          icon={<Sparkles aria-hidden="true" className="h-3.5 w-3.5" />}
+          valueText={`ISO ${settings.iso}`}
+          subBadge={noise.label}
+          min={0}
+          max={ISO_STOPS.length - 1}
+          value={isoIndex}
+          onChange={(idx) => setIso(ISO_STOPS[idx])}
+          onDecrement={() => stepIso(-1)}
+          onIncrement={() => stepIso(1)}
+          canDecrement={isoIndex > 0}
+          canIncrement={isoIndex < ISO_STOPS.length - 1}
+        />
+
+        {/* White Balance (Presets + Kelvin Slider) */}
+        <div className="space-y-2 rounded-2xl bg-panel/85 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 text-xs font-semibold text-ink">
+              <Sun aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
+              <span>White Balance</span>
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-medium text-ink-muted">
+                {wbTint.castLabel}
+              </span>
+              <span className="min-w-[4.5rem] rounded-full bg-white px-2.5 py-0.5 text-center font-mono text-xs font-semibold text-ink ring-1 ring-slate-200/80">
+                {settings.whiteBalanceK}K
+              </span>
+            </div>
+          </div>
+
+          <div
+            role="group"
+            aria-label="White balance presets"
+            className="flex flex-wrap gap-1.5 pt-0.5"
+          >
+            {WHITE_BALANCE_PRESETS.map((preset) => {
+              const isSelected = activeWbPreset === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setWhiteBalancePreset(preset.id)}
+                  className={`min-h-8 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                    isSelected
+                      ? 'bg-accent text-white shadow-xs'
+                      : 'bg-white text-slate-700 ring-1 ring-slate-200/90 hover:bg-slate-100'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <KelvinSlider
+            kelvin={settings.whiteBalanceK}
+            onChange={setWhiteBalanceK}
+          />
+        </div>
+
+        {/* Focal Length + Stop Ticks + Sensor Format */}
+        <div className="space-y-2.5">
+          <StopSlider
+            label="Focal Length"
+            icon={<Telescope aria-hidden="true" className="h-3.5 w-3.5" />}
+            valueText={`${settings.focalLengthMm}mm`}
+            subBadge={compression.perspectiveLabel}
+            min={0}
+            max={FOCAL_LENGTH_STOPS_MM.length - 1}
+            value={focalIndex}
+            onChange={(idx) => setFocalLength(FOCAL_LENGTH_STOPS_MM[idx])}
+            onDecrement={() => stepFocalLength(-1)}
+            onIncrement={() => stepFocalLength(1)}
+            canDecrement={focalIndex > 0}
+            canIncrement={focalIndex < FOCAL_LENGTH_STOPS_MM.length - 1}
+          />
+
+          <div
+            role="group"
+            aria-label="Focal length quick stops"
+            className="flex flex-wrap items-center justify-between gap-1.5 px-1"
+          >
+            {FOCAL_LENGTH_STOPS_MM.map((fl) => {
+              const active = settings.focalLengthMm === fl;
+              return (
+                <button
+                  key={fl}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFocalLength(fl)}
+                  className={`min-h-8 flex-1 rounded-full px-2 py-1 font-mono text-[11px] font-medium transition-colors ${
+                    active
+                      ? 'bg-accent text-white shadow-xs'
+                      : 'bg-panel text-slate-700 hover:bg-slate-200/80'
+                  }`}
+                >
+                  {fl}mm
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-panel/85 px-4 py-2.5">
+            <span className="text-xs font-semibold text-ink">
+              Sensor Format
+            </span>
+            <div
+              role="group"
+              aria-label="Sensor format"
+              className="flex items-center gap-1"
+            >
+              {SENSOR_OPTIONS.map((opt) => {
+                const active = settings.sensorFormat === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSensorFormat(opt.id)}
+                    className={`min-h-8 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      active
+                        ? 'bg-white text-accent shadow-xs ring-1 ring-accent/30'
+                        : 'text-slate-600 hover:bg-white/60 hover:text-ink'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </SurfaceCard>
+  );
+}
+
+interface KelvinSliderProps {
+  kelvin: number;
+  onChange: (kelvin: number) => void;
+}
+
+function KelvinSlider({ kelvin, onChange }: KelvinSliderProps) {
+  const inputId = useId();
+  const sliderStyle: SliderStyleVars = {
+    '--attr-min': WHITE_BALANCE_MIN_K,
+    '--attr-max': WHITE_BALANCE_MAX_K,
+    '--control-value': kelvin,
+  };
+
+  return (
+    <div className="flex items-center gap-2">
+      <label htmlFor={inputId} className="visually-hidden">
+        White Balance Kelvin
+      </label>
+      <span className="font-mono text-[10px] text-ink-muted">2500K</span>
+      <input
+        id={inputId}
+        type="range"
+        min={WHITE_BALANCE_MIN_K}
+        max={WHITE_BALANCE_MAX_K}
+        step={50}
+        value={kelvin}
+        aria-valuetext={`White Balance ${kelvin} Kelvin`}
+        style={sliderStyle}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="snap-slider snap-slider-kelvin"
+      />
+      <span className="font-mono text-[10px] text-ink-muted">9000K</span>
+    </div>
+  );
+}

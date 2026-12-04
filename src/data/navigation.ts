@@ -36,6 +36,13 @@ export const NAV_TABS: readonly NavTabDefinition[] = [
     description:
       'Filterable pose silhouettes, verbal director cues, and quick-reference shot lists for live shoots.',
   },
+  {
+    id: 'lighting',
+    label: 'Lighting',
+    pageTitle: '3D Lighting Studio | Snap 101',
+    description:
+      'Interactive 3D studio lighting visualizer with movable Key, Fill, and Rim lights and classic presets.',
+  },
 ] as const;
 
 export interface KnowledgeTrackPreview {

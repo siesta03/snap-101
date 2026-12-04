@@ -23,11 +23,13 @@ describe('Snap 101 landing shell', () => {
     const knowledgeLink = screen.getByRole('link', { name: 'Knowledge Hub' });
     const framingLink = screen.getByRole('link', { name: 'Framing' });
     const posingLink = screen.getByRole('link', { name: 'Posing' });
+    const lightingLink = screen.getByRole('link', { name: 'Lighting' });
 
     expect(simulatorLink).toHaveAttribute('aria-current', 'page');
     expect(knowledgeLink).not.toHaveAttribute('aria-current');
     expect(framingLink).not.toHaveAttribute('aria-current');
     expect(posingLink).not.toHaveAttribute('aria-current');
+    expect(lightingLink).not.toHaveAttribute('aria-current');
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Camera Settings Simulator' }),
