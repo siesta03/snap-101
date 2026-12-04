@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import {
   calculateEvOffsetFromAmbient,
   calculateExposureBrightness,
@@ -10,6 +10,7 @@ import {
   getEvMeterReading,
 } from '../../../engine';
 import { MotionVisualFrame } from './MotionVisualFrame';
+import { useAnimationLoop } from './useAnimationLoop';
 import { useReducedMotion } from './useReducedMotion';
 
 interface ShutterCurtainMotionProps {
@@ -47,34 +48,10 @@ export function ShutterCurtainMotion({
   const [daylightIso, setDaylightIso] = useState<number>(100);
 
   const sliderId = useId();
-  const rafRef = useRef<number | null>(null);
-  const lastTimeRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    if (!isPlaying) {
-      lastTimeRef.current = null;
-      return;
-    }
-
-    const animate = (timestamp: number) => {
-      if (lastTimeRef.current === null) {
-        lastTimeRef.current = timestamp;
-      }
-      const dtSec = Math.min((timestamp - lastTimeRef.current) / 1000, 0.05);
-      lastTimeRef.current = timestamp;
-
-      setPhase((prev) => (prev + dtSec * 0.48) % 1);
-      rafRef.current = window.requestAnimationFrame(animate);
-    };
-
-    rafRef.current = window.requestAnimationFrame(animate);
-    return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-      }
-      lastTimeRef.current = null;
-    };
-  }, [isPlaying]);
+  useAnimationLoop(isPlaying, (dtSec) => {
+    setPhase((prev) => (prev + dtSec * 0.48) % 1);
+  });
 
   const shutterSeconds = SHUTTER_DEMO_STOPS[stopIndex];
   const motion = calculateMotionBlur(shutterSeconds, 7, 50);

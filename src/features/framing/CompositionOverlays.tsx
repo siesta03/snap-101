@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { CompositionGuideType } from '../../types/photography';
 
 interface CompositionOverlaysProps {
@@ -6,7 +7,7 @@ interface CompositionOverlaysProps {
   flipSpiralV?: boolean;
 }
 
-export function CompositionOverlays({
+export const CompositionOverlays = memo(function CompositionOverlays({
   guide,
   flipSpiralH = false,
   flipSpiralV = false,
@@ -191,4 +192,4 @@ export function CompositionOverlays({
       ) : null}
     </svg>
   );
-}
+});

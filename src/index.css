@@ -49,8 +49,21 @@
   }
 
   body {
+    position: relative;
     margin: 0;
     min-block-size: 100dvh;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  /* Single GPU-isolated ambient gradient layer (avoids background-attachment: fixed scroll repaints) */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    contain: strict;
     background-color: var(--color-canvas);
     background-image:
       radial-gradient(
@@ -74,8 +87,6 @@
         #101c2e 48%,
         #0c1523 100%
       );
-    background-attachment: fixed;
-    color: var(--color-ink);
   }
 
   h1,
@@ -106,23 +117,23 @@
   white-space: nowrap !important;
 }
 
-/* Soft UI dusk slate-blue elevated dark surfaces & shadows (zero purple, zero neon) */
+/* Soft UI dusk slate-blue elevated dark surfaces & shadows (zero backdrop readback cost) */
 .soft-surface-elevated {
   background-color: var(--color-card);
   background-image: linear-gradient(
     160deg var(--in-oklab),
-    rgb(25 39 61 / 0.94) 0%,
-    rgb(19 30 48 / 0.92) 100%
+    rgb(25 39 61 / 0.98) 0%,
+    rgb(19 30 48 / 0.98) 100%
   );
 }
 
 .soft-chrome-bar {
-  background-color: rgb(14 23 38 / 0.88);
+  background-color: rgb(14 23 38 / 0.96);
   background-image: linear-gradient(
     to right var(--in-oklab),
-    rgb(13 22 36 / 0.9),
-    rgb(19 32 52 / 0.88),
-    rgb(14 24 39 / 0.9)
+    rgb(13 22 36 / 0.97),
+    rgb(19 32 52 / 0.96),
+    rgb(14 24 39 / 0.97)
   );
 }
 
@@ -171,21 +182,32 @@
   }
 }
 
-@keyframes view-blur-fade {
+@keyframes view-compositor-enter {
   from {
     opacity: 0;
-    transform: translateY(6px);
-    filter: blur(4px);
+    translate: 0 6px;
   }
   to {
     opacity: 1;
-    transform: none;
-    filter: none;
+    translate: 0 0;
   }
 }
 
 .view-enter {
-  animation: view-blur-fade 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: view-compositor-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+/* Defer layout/paint on off-screen pose cards & heavy viewport containers */
+.pose-card-item {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 34rem;
+}
+
+.heavy-viewport-container {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 24rem;
 }
 
 .sticky-stage-scroll {
@@ -213,11 +235,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .view-enter {
-    animation: none;
-  }
-}
+/* Kept minimal: view-enter now opts in via prefers-reduced-motion: no-preference */
 
 /* Native accessible range sliders (WebKit & Firefox declared in separate blocks) */
 .snap-slider {

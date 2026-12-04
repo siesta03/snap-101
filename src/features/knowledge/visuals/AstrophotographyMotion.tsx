@@ -7,6 +7,7 @@ import {
   formatShutterSpeed,
 } from '../../../engine';
 import { MotionVisualFrame } from './MotionVisualFrame';
+import { useAnimationLoop } from './useAnimationLoop';
 import { useReducedMotion } from './useReducedMotion';
 
 type SliderVars = CSSProperties & {
@@ -151,60 +152,41 @@ export function AstrophotographyMotion() {
 
   const sliderId = useId();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const rafRef = useRef<number | null>(null);
-  const lastTimeRef = useRef<number | null>(null);
   const dirRef = useRef<number>(1);
   const exposureRef = useRef<number>(exposureSec);
   const focalRef = useRef<number>(focalLengthMm);
+  const lastStateSecRef = useRef<number>(exposureSec);
 
   useEffect(() => {
     exposureRef.current = exposureSec;
+    lastStateSecRef.current = exposureSec;
     focalRef.current = focalLengthMm;
     if (canvasRef.current) {
       drawNightSkyCanvas(canvasRef.current, exposureSec, focalLengthMm);
     }
   }, [exposureSec, focalLengthMm]);
 
-  useEffect(() => {
-    if (!isPlaying) {
-      lastTimeRef.current = null;
-      return;
+  useAnimationLoop(isPlaying, (dtSec) => {
+    const speedSecPerSec = 7.5;
+    let next = exposureRef.current + dirRef.current * speedSecPerSec * dtSec;
+    if (next >= MAX_EXPOSURE_SEC) {
+      next = MAX_EXPOSURE_SEC;
+      dirRef.current = -1;
+    } else if (next <= MIN_EXPOSURE_SEC) {
+      next = MIN_EXPOSURE_SEC;
+      dirRef.current = 1;
     }
+    exposureRef.current = next;
 
-    const animate = (timestamp: number) => {
-      if (lastTimeRef.current === null) {
-        lastTimeRef.current = timestamp;
-      }
-      const dtSec = Math.min((timestamp - lastTimeRef.current) / 1000, 0.05);
-      lastTimeRef.current = timestamp;
-
-      const speedSecPerSec = 7.5;
-      let next = exposureRef.current + dirRef.current * speedSecPerSec * dtSec;
-      if (next >= MAX_EXPOSURE_SEC) {
-        next = MAX_EXPOSURE_SEC;
-        dirRef.current = -1;
-      } else if (next <= MIN_EXPOSURE_SEC) {
-        next = MIN_EXPOSURE_SEC;
-        dirRef.current = 1;
-      }
-      exposureRef.current = next;
-
-      if (canvasRef.current) {
-        drawNightSkyCanvas(canvasRef.current, next, focalRef.current);
-      }
-      setExposureSec(Math.round(next));
-
-      rafRef.current = window.requestAnimationFrame(animate);
-    };
-
-    rafRef.current = window.requestAnimationFrame(animate);
-    return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-      }
-      lastTimeRef.current = null;
-    };
-  }, [isPlaying]);
+    if (canvasRef.current) {
+      drawNightSkyCanvas(canvasRef.current, next, focalRef.current);
+    }
+    const rounded = Math.round(next);
+    if (rounded !== lastStateSecRef.current) {
+      lastStateSecRef.current = rounded;
+      setExposureSec(rounded);
+    }
+  });
 
   const trails = calculateStarTrails(
     exposureSec,

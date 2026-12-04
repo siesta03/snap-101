@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   calculateLightColorHex,
   calculateSpotBeamParams,
@@ -9,6 +9,7 @@ import {
 } from '../../../engine';
 import type { StudioLight } from '../../../types/photography';
 import { MotionVisualFrame } from './MotionVisualFrame';
+import { useAnimationLoop } from './useAnimationLoop';
 import { useReducedMotion } from './useReducedMotion';
 
 type SliderVars = CSSProperties & {
@@ -36,47 +37,22 @@ export function LightingRatioMotion() {
   const sliderId = useId();
   const shadowBlurId = useId();
   const faceClipId = useId();
-  const rafRef = useRef<number | null>(null);
-  const lastTimeRef = useRef<number | null>(null);
   const dirRef = useRef<number>(1);
 
-  useEffect(() => {
-    if (!isPlaying) {
-      lastTimeRef.current = null;
-      return;
-    }
-
-    const animate = (timestamp: number) => {
-      if (lastTimeRef.current === null) {
-        lastTimeRef.current = timestamp;
+  useAnimationLoop(isPlaying, (dtSec) => {
+    setAngleDeg((prev) => {
+      const speedDegPerSec = 28;
+      let next = prev + dirRef.current * speedDegPerSec * dtSec;
+      if (next >= 150) {
+        next = 150;
+        dirRef.current = -1;
+      } else if (next <= 0) {
+        next = 0;
+        dirRef.current = 1;
       }
-      const dtSec = Math.min((timestamp - lastTimeRef.current) / 1000, 0.05);
-      lastTimeRef.current = timestamp;
-
-      setAngleDeg((prev) => {
-        const speedDegPerSec = 28;
-        let next = prev + dirRef.current * speedDegPerSec * dtSec;
-        if (next >= 150) {
-          next = 150;
-          dirRef.current = -1;
-        } else if (next <= 0) {
-          next = 0;
-          dirRef.current = 1;
-        }
-        return next;
-      });
-
-      rafRef.current = window.requestAnimationFrame(animate);
-    };
-
-    rafRef.current = window.requestAnimationFrame(animate);
-    return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-      }
-      lastTimeRef.current = null;
-    };
-  }, [isPlaying]);
+      return next;
+    });
+  });
 
   const normalizedAngle = normalizeAngleDeg(angleDeg);
   const absAngle = Math.abs(normalizedAngle);

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   calculateWhiteBalanceTint,
   clamp,
@@ -7,6 +7,7 @@ import {
   WHITE_BALANCE_MIN_K,
 } from '../../../engine';
 import { MotionVisualFrame } from './MotionVisualFrame';
+import { useAnimationLoop } from './useAnimationLoop';
 import { useReducedMotion } from './useReducedMotion';
 
 type SliderVars = CSSProperties & {
@@ -23,47 +24,22 @@ export function WhiteBalanceMotion() {
   const [kelvin, setKelvin] = useState<number>(5500);
 
   const sliderId = useId();
-  const rafRef = useRef<number | null>(null);
-  const lastTimeRef = useRef<number | null>(null);
   const dirRef = useRef<number>(1);
 
-  useEffect(() => {
-    if (!isPlaying) {
-      lastTimeRef.current = null;
-      return;
-    }
-
-    const animate = (timestamp: number) => {
-      if (lastTimeRef.current === null) {
-        lastTimeRef.current = timestamp;
+  useAnimationLoop(isPlaying, (dtSec) => {
+    setKelvin((prev) => {
+      const speedKPerSec = 1100;
+      let next = prev + dirRef.current * speedKPerSec * dtSec;
+      if (next >= WHITE_BALANCE_MAX_K) {
+        next = WHITE_BALANCE_MAX_K;
+        dirRef.current = -1;
+      } else if (next <= WHITE_BALANCE_MIN_K) {
+        next = WHITE_BALANCE_MIN_K;
+        dirRef.current = 1;
       }
-      const dtSec = Math.min((timestamp - lastTimeRef.current) / 1000, 0.05);
-      lastTimeRef.current = timestamp;
-
-      setKelvin((prev) => {
-        const speedKPerSec = 1100;
-        let next = prev + dirRef.current * speedKPerSec * dtSec;
-        if (next >= WHITE_BALANCE_MAX_K) {
-          next = WHITE_BALANCE_MAX_K;
-          dirRef.current = -1;
-        } else if (next <= WHITE_BALANCE_MIN_K) {
-          next = WHITE_BALANCE_MIN_K;
-          dirRef.current = 1;
-        }
-        return next;
-      });
-
-      rafRef.current = window.requestAnimationFrame(animate);
-    };
-
-    rafRef.current = window.requestAnimationFrame(animate);
-    return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-      }
-      lastTimeRef.current = null;
-    };
-  }, [isPlaying]);
+      return next;
+    });
+  });
 
   const snappedK = Math.round(kelvin / 100) * 100;
   const tint = calculateWhiteBalanceTint(snappedK, 5500);

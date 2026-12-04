@@ -1,19 +1,51 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { SurfaceCard, TopNavTabs } from './components/ui';
 import { NAV_TABS } from './data';
-import { FramingView } from './features/framing/FramingView';
-import { KnowledgeView } from './features/knowledge/KnowledgeView';
-import { PosingView } from './features/posing/PosingView';
 import { SimulatorView } from './features/simulator/SimulatorView';
 import { useAppStore } from './store';
 import type { AppTabId } from './types/photography';
 
+const KnowledgeView = lazy(() =>
+  import('./features/knowledge/KnowledgeView').then((mod) => ({
+    default: mod.KnowledgeView,
+  })),
+);
+const FramingView = lazy(() =>
+  import('./features/framing/FramingView').then((mod) => ({
+    default: mod.FramingView,
+  })),
+);
+const PosingView = lazy(() =>
+  import('./features/posing/PosingView').then((mod) => ({
+    default: mod.PosingView,
+  })),
+);
 const LightingView = lazy(() => import('./features/lighting/LightingView'));
 
 const VALID_TABS = new Set<string>(NAV_TABS.map((tab) => tab.id));
 
 const LOGO_URL = `${import.meta.env.BASE_URL}images/snap101-logo.png`;
 const COPYRIGHT_YEAR = new Date().getFullYear();
+
+function TabLoadingFallback({
+  eyebrow,
+  message,
+}: {
+  eyebrow: string;
+  message: string;
+}) {
+  return (
+    <SurfaceCard
+      radius="hero"
+      className="flex min-h-[24rem] flex-col items-center justify-center gap-3 p-10 text-center"
+    >
+      <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
+        {eyebrow}
+      </p>
+      <p className="text-sm text-ink-muted">{message}</p>
+    </SurfaceCard>
+  );
+}
 
 function readTabFromHash(): AppTabId | null {
   const hash = window.location.hash.replace(/^#/, '');
@@ -64,7 +96,7 @@ export function App() {
         Skip to main content
       </a>
 
-      <header className="soft-chrome-bar z-40 border-b border-slate-700/60 backdrop-blur-md md:sticky md:top-0">
+      <header className="soft-chrome-bar z-40 border-b border-slate-700/60 md:sticky md:top-0">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <a
             href="#simulator"
@@ -107,23 +139,49 @@ export function App() {
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <div key={activeTab} className="view-enter">
           {activeTab === 'simulator' && <SimulatorView />}
-          {activeTab === 'knowledge' && <KnowledgeView />}
-          {activeTab === 'framing' && <FramingView />}
-          {activeTab === 'posing' && <PosingView />}
+          {activeTab === 'knowledge' && (
+            <Suspense
+              fallback={
+                <TabLoadingFallback
+                  eyebrow="Loading Knowledge Hub"
+                  message="Preparing interactive optical lessons and motion widgets…"
+                />
+              }
+            >
+              <KnowledgeView />
+            </Suspense>
+          )}
+          {activeTab === 'framing' && (
+            <Suspense
+              fallback={
+                <TabLoadingFallback
+                  eyebrow="Loading Framing Sandbox"
+                  message="Preparing composition guides and local framing viewfinder…"
+                />
+              }
+            >
+              <FramingView />
+            </Suspense>
+          )}
+          {activeTab === 'posing' && (
+            <Suspense
+              fallback={
+                <TabLoadingFallback
+                  eyebrow="Loading Posing Assistant"
+                  message="Preparing Studio & Outdoor director reference guides…"
+                />
+              }
+            >
+              <PosingView />
+            </Suspense>
+          )}
           {activeTab === 'lighting' && (
             <Suspense
               fallback={
-                <SurfaceCard
-                  radius="hero"
-                  className="flex min-h-[24rem] flex-col items-center justify-center gap-3 p-10 text-center"
-                >
-                  <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
-                    Loading 3D Studio
-                  </p>
-                  <p className="text-sm text-ink-muted">
-                    Initializing Three.js lighting rig and studio cyclorama…
-                  </p>
-                </SurfaceCard>
+                <TabLoadingFallback
+                  eyebrow="Loading 3D Studio"
+                  message="Initializing Three.js lighting rig and studio cyclorama…"
+                />
               }
             >
               <LightingView />
@@ -132,7 +190,7 @@ export function App() {
         </div>
       </main>
 
-      <footer className="soft-chrome-bar mt-10 border-t border-slate-700/60 backdrop-blur-md">
+      <footer className="soft-chrome-bar mt-10 border-t border-slate-700/60">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-ink-muted sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <span className="flex items-center justify-center rounded-xl bg-sky-100/10 p-1 ring-1 ring-sky-300/20">

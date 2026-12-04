@@ -182,11 +182,13 @@ describe('Interactive Knowledge Hub', () => {
     expect(screen.getByText('0 / 10 completed')).toBeInTheDocument();
   });
 
-  it('deep-links Astrophotography lesson to Night Sky scene on Tripod with background focus', () => {
+  it('deep-links Astrophotography lesson to Night Sky scene on Tripod with background focus', async () => {
     render(<App />);
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Astrophotography & The 500 Rule/i }),
+      await screen.findByRole('button', {
+        name: /Astrophotography & The 500 Rule/i,
+      }),
     );
     expect(
       screen.getByRole('heading', {

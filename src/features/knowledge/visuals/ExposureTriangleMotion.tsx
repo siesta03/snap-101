@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   calculateEvOffsetFromAmbient,
   calculateExposureBrightness,
@@ -7,6 +7,7 @@ import {
   getEvMeterReading,
 } from '../../../engine';
 import { MotionVisualFrame } from './MotionVisualFrame';
+import { useAnimationLoop } from './useAnimationLoop';
 import { useReducedMotion } from './useReducedMotion';
 
 const RECIPROCAL_STEPS = [
@@ -26,24 +27,12 @@ export function ExposureTriangleMotion() {
   const [iso, setIso] = useState<number>(200);
 
   const stepIdxRef = useRef<number>(1);
-  const rafRef = useRef<number | null>(null);
   const accumRef = useRef<number>(0);
-  const lastTimeRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    if (!isPlaying) {
-      lastTimeRef.current = null;
-      return;
-    }
-
-    const animate = (timestamp: number) => {
-      if (lastTimeRef.current === null) {
-        lastTimeRef.current = timestamp;
-      }
-      const dtSec = Math.min((timestamp - lastTimeRef.current) / 1000, 0.05);
-      lastTimeRef.current = timestamp;
+  useAnimationLoop(
+    isPlaying,
+    (dtSec) => {
       accumRef.current += dtSec;
-
       if (accumRef.current >= 1.5) {
         accumRef.current = 0;
         stepIdxRef.current = (stepIdxRef.current + 1) % RECIPROCAL_STEPS.length;
@@ -51,18 +40,9 @@ export function ExposureTriangleMotion() {
         setAperture(pair.aperture);
         setIso(pair.iso);
       }
-
-      rafRef.current = window.requestAnimationFrame(animate);
-    };
-
-    rafRef.current = window.requestAnimationFrame(animate);
-    return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-      }
-      lastTimeRef.current = null;
-    };
-  }, [isPlaying]);
+    },
+    10,
+  );
 
   const evOffset = calculateEvOffsetFromAmbient(
     { aperture, shutterSeconds: 1 / 250, iso },

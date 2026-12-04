@@ -1,5 +1,5 @@
 import { Environment, Lightformer, OrbitControls } from '@react-three/drei';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useThree } from '@react-three/fiber';
 import { RotateCcw } from 'lucide-react';
 import { Component, type ReactNode, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -205,9 +205,9 @@ function StudioSpotRig({ light, isSelected, target }: StudioSpotRigProps) {
         angle={beam.angleRad}
         penumbra={beam.penumbra}
         castShadow={light.enabled && light.role !== 'fill'}
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
-        shadow-bias={-0.0005}
+        shadow-mapSize-width={512}
+        shadow-mapSize-height={512}
+        shadow-bias={-0.0006}
       />
 
       {/* Minimal physical softbox fixture housing aimed at the subject */}
@@ -252,11 +252,16 @@ function StudioStageContent({ resetCounter }: { resetCounter: number }) {
   const selectedLightId = useLightingStore((state) => state.selectedLightId);
   const subjectId = useLightingStore((state) => state.subjectId);
   const backdrop = useLightingStore((state) => state.backdrop);
+  const invalidate = useThree((state) => state.invalidate);
 
   const controlsRef = useRef<React.ComponentRef<typeof OrbitControls> | null>(
     null,
   );
   const backdropSpotRef = useRef<THREE.SpotLight | null>(null);
+
+  useEffect(() => {
+    invalidate();
+  }, [lights, selectedLightId, subjectId, backdrop, invalidate]);
 
   const faceTarget = useMemo(() => {
     const obj = new THREE.Object3D();
@@ -285,7 +290,8 @@ function StudioStageContent({ resetCounter }: { resetCounter: number }) {
     ctrl.object.position.set(0, 1.54, 3.15);
     ctrl.target.set(0, 1.4, 0);
     ctrl.update();
-  }, [resetCounter]);
+    invalidate();
+  }, [resetCounter, invalidate]);
 
   const isSilhouette = isHighKeySilhouetteSetup(lights, backdrop);
   const sceneBgHex = calculateBackdropSceneHex(
@@ -301,8 +307,8 @@ function StudioStageContent({ resetCounter }: { resetCounter: number }) {
       <color attach="background" args={[sceneBgHex]} />
       <fog attach="fog" args={[sceneBgHex, 6.8, 13.5]} />
 
-      {/* Dynamic procedural IBL cubemap: re-bakes cleanly whenever lights or backdrop change */}
-      <Environment resolution={256} frames={1}>
+      {/* Dynamic procedural IBL cubemap: 128px studio softbox map re-bakes 4x faster on slider drags */}
+      <Environment resolution={128} frames={1}>
         {lights.map((light) => {
           if (!light.enabled) {
             return null;
@@ -433,15 +439,17 @@ export function StudioScene3D({
         : 'Portrait Bust';
 
   return (
-    <div className="overflow-hidden rounded-[2rem] bg-darkroom text-slate-100 ring-1 ring-black/15 shadow-lg">
+    <div className="overflow-hidden rounded-[2rem] bg-darkroom text-slate-100 ring-1 ring-white/12 shadow-xl">
       <div className="relative aspect-[3/2] max-h-[42dvh] w-full bg-darkroom-elevated lg:max-h-none">
         <WebGLErrorBoundary>
           <Canvas
+            frameloop="demand"
             shadows
-            dpr={[1, 2]}
+            dpr={[1, 1.5]}
             camera={{ position: [0, 1.54, 3.15], fov: 36, near: 0.1, far: 30 }}
             gl={{
               antialias: true,
+              powerPreference: 'high-performance',
               toneMapping: THREE.ACESFilmicToneMapping,
               toneMappingExposure: 1.05,
             }}
@@ -450,16 +458,16 @@ export function StudioScene3D({
           </Canvas>
         </WebGLErrorBoundary>
 
-        {/* Top translucent studio HUD chips */}
+        {/* Top studio HUD chips (opaque darkroom tint avoids expensive WebGL backdrop readback) */}
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 sm:p-4">
-          <span className="rounded-full bg-darkroom/85 px-3 py-1 font-mono text-[11px] font-semibold text-sky-300 ring-1 ring-white/15 backdrop-blur-md">
+          <span className="rounded-full bg-darkroom/92 px-3 py-1 font-mono text-[11px] font-semibold text-sky-300 ring-1 ring-white/15">
             Pattern: {patternName}
           </span>
 
           <button
             type="button"
             onClick={onResetCamera}
-            className="pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full bg-darkroom/85 px-3 py-1.5 font-mono text-[11px] font-medium text-slate-200 ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-darkroom"
+            className="pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full bg-darkroom/92 px-3 py-1.5 font-mono text-[11px] font-medium text-slate-200 ring-1 ring-white/15 transition-colors hover:bg-darkroom"
           >
             <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
             <span>Reset Camera</span>

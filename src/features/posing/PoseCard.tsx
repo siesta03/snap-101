@@ -62,7 +62,7 @@ export function PoseCard({
         : 'bg-slate-700/70 text-slate-200 ring-1 ring-slate-600/80';
 
   return (
-    <SurfaceCard className="flex flex-col overflow-hidden p-4">
+    <SurfaceCard className="pose-card-item flex flex-col overflow-hidden p-4">
       {/* Neutral Darkroom Preview (Silhouette / Photo Reference / Overlay) */}
       <div className="relative overflow-hidden rounded-[1.25rem] bg-darkroom ring-1 ring-white/12">
         <PoseMediaFrame

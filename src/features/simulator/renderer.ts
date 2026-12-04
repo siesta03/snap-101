@@ -203,19 +203,30 @@ function buildMonochromeNoiseTile(size = 128): HTMLCanvasElement {
 
 export class ViewfinderRenderer {
   private bgCanvas: HTMLCanvasElement;
+  private bgSmallCanvas: HTMLCanvasElement;
+  private movingRawCanvas: HTMLCanvasElement;
+  private movingBlurCanvas: HTMLCanvasElement;
   private subjectCanvas: HTMLCanvasElement;
   private fgCanvas: HTMLCanvasElement;
   private sceneCanvas: HTMLCanvasElement;
   private noiseTile: HTMLCanvasElement;
+  private bgUsesHalfRes = false;
 
   private bgCacheKey = '';
   private subjectCacheKey = '';
   private fgCacheKey = '';
   private width = 1;
   private height = 1;
+  private halfWidth = 1;
+  private halfHeight = 1;
+  private cachedNoisePatternCtx: CanvasRenderingContext2D | null = null;
+  private cachedNoisePattern: CanvasPattern | null = null;
 
   constructor() {
     this.bgCanvas = createOffscreenCanvas(1, 1);
+    this.bgSmallCanvas = createOffscreenCanvas(1, 1);
+    this.movingRawCanvas = createOffscreenCanvas(1, 1);
+    this.movingBlurCanvas = createOffscreenCanvas(1, 1);
     this.subjectCanvas = createOffscreenCanvas(1, 1);
     this.fgCanvas = createOffscreenCanvas(1, 1);
     this.sceneCanvas = createOffscreenCanvas(1, 1);
@@ -231,8 +242,16 @@ export class ViewfinderRenderer {
 
     this.width = safeW;
     this.height = safeH;
+    this.halfWidth = Math.max(1, Math.round(safeW * 0.5));
+    this.halfHeight = Math.max(1, Math.round(safeH * 0.5));
     this.bgCanvas.width = safeW;
     this.bgCanvas.height = safeH;
+    this.bgSmallCanvas.width = this.halfWidth;
+    this.bgSmallCanvas.height = this.halfHeight;
+    this.movingRawCanvas.width = this.halfWidth;
+    this.movingRawCanvas.height = this.halfHeight;
+    this.movingBlurCanvas.width = this.halfWidth;
+    this.movingBlurCanvas.height = this.halfHeight;
     this.subjectCanvas.width = safeW;
     this.subjectCanvas.height = safeH;
     this.fgCanvas.width = safeW;
@@ -247,6 +266,12 @@ export class ViewfinderRenderer {
   dispose(): void {
     this.bgCanvas.width = 0;
     this.bgCanvas.height = 0;
+    this.bgSmallCanvas.width = 0;
+    this.bgSmallCanvas.height = 0;
+    this.movingRawCanvas.width = 0;
+    this.movingRawCanvas.height = 0;
+    this.movingBlurCanvas.width = 0;
+    this.movingBlurCanvas.height = 0;
     this.subjectCanvas.width = 0;
     this.subjectCanvas.height = 0;
     this.fgCanvas.width = 0;
@@ -255,6 +280,8 @@ export class ViewfinderRenderer {
     this.sceneCanvas.height = 0;
     this.noiseTile.width = 0;
     this.noiseTile.height = 0;
+    this.cachedNoisePatternCtx = null;
+    this.cachedNoisePattern = null;
   }
 
   renderFrame(
@@ -360,8 +387,12 @@ export class ViewfinderRenderer {
     sceneCtx.save();
     sceneCtx.clearRect(0, 0, w, h);
 
-    // Plane 1: Distant Background
-    sceneCtx.drawImage(this.bgCanvas, 0, 0);
+    // Plane 1: Distant Background (half-res cached when heavily blurred for 4x faster slider scrubbing)
+    if (this.bgUsesHalfRes) {
+      sceneCtx.drawImage(this.bgSmallCanvas, 0, 0, w, h);
+    } else {
+      sceneCtx.drawImage(this.bgCanvas, 0, 0);
+    }
 
     // Subtle live twinkling highlights on Night Sky stars when pinpoint (zero star trail)
     if (
@@ -380,26 +411,56 @@ export class ViewfinderRenderer {
     }
 
     // Plane 1.5: Middle-distance street lane (passing cyclist / city car / boardwalk runner)
-    // Sits optically behind the close portrait subject and ahead of the distant skyline.
+    // Drawn unfiltered to a compact half-res sprite buffer and blurred ONCE when defocused
+    // (avoids per-stroke full-canvas Gaussian blur overhead across motion-trail ghosts).
     const animationTime = reducedMotion ? 2.4 : elapsedSeconds;
     if (sceneId !== 'night-sky-astro') {
       const horizonY = h * 0.62;
-      sceneCtx.save();
       const movingBlur = planeBlurs.midgroundBlurPx * scaleFactor;
+
       if (movingBlur > 0.35) {
-        sceneCtx.filter = `blur(${movingBlur.toFixed(2)}px)`;
+        const rawCtx = this.movingRawCanvas.getContext('2d');
+        const blurCtx = this.movingBlurCanvas.getContext('2d');
+        if (rawCtx && blurCtx) {
+          const hw = this.halfWidth;
+          const hh = this.halfHeight;
+          rawCtx.save();
+          rawCtx.clearRect(0, 0, hw, hh);
+          rawCtx.scale(hw / w, hh / h);
+          rawCtx.translate(w * 0.48, horizonY);
+          rawCtx.scale(compression.midgroundScale, compression.midgroundScale);
+          rawCtx.translate(-w * 0.48, -horizonY);
+          this.renderMovingPlane(
+            rawCtx,
+            sceneId,
+            animationTime,
+            motion.streakPx,
+            motion.trailFactor,
+          );
+          rawCtx.restore();
+
+          blurCtx.save();
+          blurCtx.clearRect(0, 0, hw, hh);
+          blurCtx.filter = `blur(${(movingBlur * 0.5).toFixed(2)}px)`;
+          blurCtx.drawImage(this.movingRawCanvas, 0, 0);
+          blurCtx.restore();
+
+          sceneCtx.drawImage(this.movingBlurCanvas, 0, 0, w, h);
+        }
+      } else {
+        sceneCtx.save();
+        sceneCtx.translate(w * 0.48, horizonY);
+        sceneCtx.scale(compression.midgroundScale, compression.midgroundScale);
+        sceneCtx.translate(-w * 0.48, -horizonY);
+        this.renderMovingPlane(
+          sceneCtx,
+          sceneId,
+          animationTime,
+          motion.streakPx,
+          motion.trailFactor,
+        );
+        sceneCtx.restore();
       }
-      sceneCtx.translate(w * 0.48, horizonY);
-      sceneCtx.scale(compression.midgroundScale, compression.midgroundScale);
-      sceneCtx.translate(-w * 0.48, -horizonY);
-      this.renderMovingPlane(
-        sceneCtx,
-        sceneId,
-        animationTime,
-        motion.streakPx,
-        motion.trailFactor,
-      );
-      sceneCtx.restore();
     }
 
     // Plane 2: Midground Subject (Portrait / Alpine Ridge / Sunlit Subject)
@@ -419,7 +480,12 @@ export class ViewfinderRenderer {
     const peak = Math.max(r, g, b, 0.001);
     const totalBrightness = clamp(exposureBrightness * peak, 0.04, 4.6);
 
-    targetCtx.filter = `brightness(${totalBrightness.toFixed(3)})`;
+    // Skip expensive full-canvas CSS brightness filter pass when exposure is neutral (~1.0x)
+    if (Math.abs(totalBrightness - 1) >= 0.015) {
+      targetCtx.filter = `brightness(${totalBrightness.toFixed(3)})`;
+    } else {
+      targetCtx.filter = 'none';
+    }
 
     if (shake.hasShake && shake.cameraShakeBlurPx > 0) {
       this.drawWithHandheldShakeSmear(
@@ -506,13 +572,19 @@ export class ViewfinderRenderer {
     backgroundScale: number,
     starTrailLength: number,
   ): void {
-    const ctx = this.bgCanvas.getContext('2d');
+    const fullScaleFactor = this.width / 900;
+    const fullBlur = blurPx * fullScaleFactor;
+    const useHalf = fullBlur >= 3;
+    this.bgUsesHalfRes = useHalf;
+
+    const targetCanvas = useHalf ? this.bgSmallCanvas : this.bgCanvas;
+    const ctx = targetCanvas.getContext('2d');
     if (!ctx) {
       return;
     }
 
-    const w = this.width;
-    const h = this.height;
+    const w = targetCanvas.width;
+    const h = targetCanvas.height;
     const scaleFactor = w / 900;
     const effectiveBlur = blurPx * scaleFactor;
     const horizonY = sceneId === 'night-sky-astro' ? h * 0.68 : h * 0.62;
@@ -1537,7 +1609,7 @@ export class ViewfinderRenderer {
       const runnerScale = s * 0.92;
       const streakLength = streakPx * 1.45 * s;
       const samples =
-        streakPx < 1.2 ? 0 : Math.min(18, Math.max(4, Math.round(streakPx * 0.4)));
+        streakPx < 1.2 ? 0 : Math.min(10, Math.max(3, Math.round(streakPx * 0.28)));
 
       for (let i = samples; i >= 1; i -= 1) {
         const ratio = i / (samples + 1);
@@ -1575,7 +1647,7 @@ export class ViewfinderRenderer {
       const samples =
         streakPx < 1.2
           ? 0
-          : Math.min(18, Math.max(4, Math.round(streakPx * 0.4)));
+          : Math.min(10, Math.max(3, Math.round(streakPx * 0.28)));
 
       for (let i = samples; i >= 1; i -= 1) {
         const ratio = i / (samples + 1);
@@ -1618,7 +1690,7 @@ export class ViewfinderRenderer {
       const samples =
         streakPx < 1.2
           ? 0
-          : Math.min(14, Math.max(3, Math.round(streakPx * 0.3)));
+          : Math.min(9, Math.max(3, Math.round(streakPx * 0.22)));
       for (let i = samples; i >= 1; i -= 1) {
         const ratio = i / (samples + 1);
         const ghostX = x - ratio * streakLength;
@@ -1911,7 +1983,11 @@ export class ViewfinderRenderer {
     elapsedSeconds: number,
     reducedMotion: boolean,
   ): void {
-    const pattern = ctx.createPattern(this.noiseTile, 'repeat');
+    if (this.cachedNoisePatternCtx !== ctx || !this.cachedNoisePattern) {
+      this.cachedNoisePattern = ctx.createPattern(this.noiseTile, 'repeat');
+      this.cachedNoisePatternCtx = ctx;
+    }
+    const pattern = this.cachedNoisePattern;
     if (!pattern) {
       return;
     }

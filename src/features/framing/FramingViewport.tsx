@@ -66,6 +66,8 @@ export function FramingViewport({
     pointerId: number;
     lastX: number;
     lastY: number;
+    frameWidth: number;
+    frameHeight: number;
   } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isFileHover, setIsFileHover] = useState(false);
@@ -135,29 +137,33 @@ export function FramingViewport({
     if (event.button !== 0 && event.pointerType === 'mouse') {
       return;
     }
+    const frame = frameRef.current;
+    if (!frame) {
+      return;
+    }
+    const rect = frame.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return;
+    }
     event.currentTarget.setPointerCapture(event.pointerId);
     dragStateRef.current = {
       pointerId: event.pointerId,
       lastX: event.clientX,
       lastY: event.clientY,
+      frameWidth: rect.width,
+      frameHeight: rect.height,
     };
     setIsDragging(true);
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragStateRef.current;
-    const frame = frameRef.current;
-    if (!drag || drag.pointerId !== event.pointerId || !frame) {
+    if (!drag || drag.pointerId !== event.pointerId) {
       return;
     }
 
-    const rect = frame.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) {
-      return;
-    }
-
-    const dx = (event.clientX - drag.lastX) / rect.width;
-    const dy = (event.clientY - drag.lastY) / rect.height;
+    const dx = (event.clientX - drag.lastX) / drag.frameWidth;
+    const dy = (event.clientY - drag.lastY) / drag.frameHeight;
     drag.lastX = event.clientX;
     drag.lastY = event.clientY;
     onPanDelta(dx, dy);
@@ -221,7 +227,7 @@ export function FramingViewport({
   const aspectHudLabel = aspectRatio === 'original' ? 'Original' : aspectRatio;
 
   return (
-    <div className="overflow-hidden rounded-[2rem] bg-darkroom text-slate-100 ring-1 ring-black/15 shadow-lg">
+    <div className="overflow-hidden rounded-[2rem] bg-darkroom text-slate-100 ring-1 ring-white/12 shadow-xl">
       {/* Neutral darkroom matte surrounding the active aspect-ratio viewfinder */}
       <div
         onDragOver={(event) => {

@@ -26,6 +26,7 @@ function readCameraSnapshot(): RenderSnapshot {
 }
 
 export function ViewfinderCanvas({ ref }: ViewfinderCanvasProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rendererRef = useRef<ViewfinderRenderer | null>(null);
   const elapsedRef = useRef(0);
@@ -59,12 +60,13 @@ export function ViewfinderCanvas({ ref }: ViewfinderCanvasProps) {
   );
 
   useEffect(() => {
+    const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!canvas) {
       return undefined;
     }
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) {
       return undefined;
     }
@@ -74,6 +76,10 @@ export function ViewfinderCanvas({ ref }: ViewfinderCanvasProps) {
     let latestSnapshot = readCameraSnapshot();
     let rafId = 0;
     let lastTimestamp = performance.now();
+    let isSkippedByVisibility = false;
+    let isTabHidden =
+      typeof document !== 'undefined' && document.visibilityState === 'hidden';
+    let needsSingleStaticDraw = true;
 
     const motionQuery =
       typeof window.matchMedia === 'function'
@@ -81,23 +87,126 @@ export function ViewfinderCanvas({ ref }: ViewfinderCanvasProps) {
         : null;
     let reducedMotion = motionQuery?.matches ?? false;
 
-    const handleMotionChange = (event: MediaQueryListEvent) => {
-      reducedMotion = event.matches;
-    };
-    motionQuery?.addEventListener('change', handleMotionChange);
-
     const syncCanvasSize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const pixelWidth = Math.max(1, Math.round(rect.width * dpr));
-      const pixelHeight = Math.max(1, Math.round(rect.height * dpr));
+      // Cap backing buffer at 1.5x DPR and 1080px max width for crisp 60 FPS on HiDPI displays
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const rawWidth = Math.max(1, Math.round(rect.width * dpr));
+      const rawHeight = Math.max(1, Math.round(rect.height * dpr));
+      const scaleClamp = rawWidth > 1080 ? 1080 / rawWidth : 1;
+      const pixelWidth = Math.max(1, Math.round(rawWidth * scaleClamp));
+      const pixelHeight = Math.max(1, Math.round(rawHeight * scaleClamp));
 
       if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
         canvas.width = pixelWidth;
         canvas.height = pixelHeight;
         renderer.resize(pixelWidth, pixelHeight);
+        needsSingleStaticDraw = true;
       }
     };
+
+    const isLoopAllowed = () => !isSkippedByVisibility && !isTabHidden;
+
+    const stopLoop = () => {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (!isLoopAllowed()) {
+        return;
+      }
+
+      const deltaSeconds = Math.min((now - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = now;
+      elapsedRef.current += deltaSeconds;
+
+      renderer.renderFrame(
+        ctx,
+        latestSnapshot,
+        elapsedRef.current,
+        reducedMotion,
+      );
+      needsSingleStaticDraw = false;
+
+      if (!reducedMotion) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const scheduleFrame = () => {
+      if (!isLoopAllowed()) {
+        return;
+      }
+      if (rafId === 0) {
+        lastTimestamp = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const handleMotionChange = (event: MediaQueryListEvent) => {
+      reducedMotion = event.matches;
+      needsSingleStaticDraw = true;
+      if (reducedMotion) {
+        stopLoop();
+        scheduleFrame();
+      } else {
+        scheduleFrame();
+      }
+    };
+    motionQuery?.addEventListener('change', handleMotionChange);
+
+    const handleVisibilityChange = () => {
+      isTabHidden = document.visibilityState === 'hidden';
+      if (isTabHidden) {
+        stopLoop();
+      } else {
+        scheduleFrame();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Pause canvas loop automatically when scrolled off-screen (contentvisibilityautostatechange + IO fallback)
+    const supportsContentVisibility =
+      typeof document !== 'undefined' &&
+      'contentVisibility' in document.documentElement.style;
+
+    const handleContentVisibilityChange = (event: Event) => {
+      const skipped = Boolean((event as Event & { skipped?: boolean }).skipped);
+      isSkippedByVisibility = skipped;
+      if (skipped) {
+        stopLoop();
+      } else {
+        scheduleFrame();
+      }
+    };
+
+    let intersectionObserver: IntersectionObserver | null = null;
+    if (container) {
+      if (supportsContentVisibility) {
+        container.addEventListener(
+          'contentvisibilityautostatechange',
+          handleContentVisibilityChange,
+        );
+      } else if (typeof IntersectionObserver !== 'undefined') {
+        intersectionObserver = new IntersectionObserver(
+          (entries) => {
+            const visible = entries.some((entry) => entry.isIntersecting);
+            isSkippedByVisibility = !visible;
+            if (visible) {
+              scheduleFrame();
+            } else {
+              stopLoop();
+            }
+          },
+          { rootMargin: '200px' },
+        );
+        intersectionObserver.observe(container);
+      }
+    }
 
     syncCanvasSize();
 
@@ -105,6 +214,9 @@ export function ViewfinderCanvas({ ref }: ViewfinderCanvasProps) {
       typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(() => {
             syncCanvasSize();
+            if (needsSingleStaticDraw) {
+              scheduleFrame();
+            }
           })
         : null;
     resizeObserver?.observe(canvas);
@@ -120,28 +232,22 @@ export function ViewfinderCanvas({ ref }: ViewfinderCanvasProps) {
         stabilization: state.stabilization,
         focusPlane: state.focusPlane,
       };
+      needsSingleStaticDraw = true;
+      scheduleFrame();
     });
 
-    const tick = (now: number) => {
-      const deltaSeconds = Math.min((now - lastTimestamp) / 1000, 0.05);
-      lastTimestamp = now;
-      elapsedRef.current += deltaSeconds;
-
-      renderer.renderFrame(
-        ctx,
-        latestSnapshot,
-        elapsedRef.current,
-        reducedMotion,
-      );
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    rafId = window.requestAnimationFrame(tick);
+    scheduleFrame();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
       unsubscribe();
       resizeObserver?.disconnect();
+      intersectionObserver?.disconnect();
+      container?.removeEventListener(
+        'contentvisibilityautostatechange',
+        handleContentVisibilityChange,
+      );
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       motionQuery?.removeEventListener('change', handleMotionChange);
       renderer.dispose();
       rendererRef.current = null;
@@ -167,12 +273,14 @@ export function ViewfinderCanvas({ ref }: ViewfinderCanvasProps) {
   };
 
   return (
-    <canvas
-      ref={canvasRef}
-      onClick={handleCanvasClick}
-      aria-label="Live simulated camera viewfinder. Click anywhere to tap-to-focus on foreground, main subject, midground street traffic, or background."
-      role="img"
-      className="block h-full w-full cursor-crosshair"
-    />
+    <div ref={containerRef} className="heavy-viewport-container h-full w-full">
+      <canvas
+        ref={canvasRef}
+        onClick={handleCanvasClick}
+        aria-label="Live simulated camera viewfinder. Click anywhere to tap-to-focus on foreground, main subject, midground street traffic, or background."
+        role="img"
+        className="block h-full w-full cursor-crosshair"
+      />
+    </div>
   );
 }

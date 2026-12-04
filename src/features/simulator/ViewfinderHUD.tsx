@@ -143,27 +143,27 @@ export function ViewfinderHUD({
         />
       ) : null}
 
-      {/* Top translucent HUD status bar */}
+      {/* Top HUD status bar (opaque darkroom tint avoids per-frame canvas backdrop readback) */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-darkroom/75 px-3 py-1 font-mono text-[11px] font-medium text-slate-100 ring-1 ring-white/15 backdrop-blur-md">
+          <span className="rounded-full bg-darkroom/90 px-3 py-1 font-mono text-[11px] font-medium text-slate-100 ring-1 ring-white/15">
             {scene.name} · EV {scene.ambientEv}
           </span>
 
           {stabilization === 'tripod' ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 px-3 py-1 font-mono text-[11px] font-semibold text-sky-300 ring-1 ring-sky-400/40 backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-darkroom/90 px-3 py-1 font-mono text-[11px] font-semibold text-sky-300 ring-1 ring-sky-400/40">
               <Shield aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Tripod Locked</span>
             </span>
           ) : shake.hasShake ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/25 px-3 py-1 font-mono text-[11px] font-semibold text-amber-300 ring-1 ring-amber-400/45 backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-darkroom/90 px-3 py-1 font-mono text-[11px] font-semibold text-amber-300 ring-1 ring-amber-400/45">
               <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Shake Risk</span>
             </span>
           ) : null}
 
           {starTrails.hasStarTrails ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/25 px-3 py-1 font-mono text-[11px] font-semibold text-amber-200 ring-1 ring-amber-400/45 backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-darkroom/90 px-3 py-1 font-mono text-[11px] font-semibold text-amber-200 ring-1 ring-amber-400/45">
               <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Star Trails (500 Rule)</span>
             </span>
@@ -174,10 +174,10 @@ export function ViewfinderHUD({
           type="button"
           aria-pressed={showGrid}
           onClick={() => setShowGrid((prev) => !prev)}
-          className={`pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] font-medium backdrop-blur-md transition-colors ${
+          className={`pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] font-medium transition-colors ${
             showGrid
-              ? 'bg-accent/90 text-white ring-1 ring-white/25'
-              : 'bg-darkroom/75 text-slate-200 ring-1 ring-white/15 hover:bg-darkroom/90'
+              ? 'bg-accent/95 text-white ring-1 ring-white/25'
+              : 'bg-darkroom/90 text-slate-200 ring-1 ring-white/15 hover:bg-darkroom'
           }`}
         >
           <Grid3x3 aria-hidden="true" className="h-3.5 w-3.5" />

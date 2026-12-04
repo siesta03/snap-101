@@ -1,11 +1,12 @@
 import type { CSSProperties } from 'react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   calculateCameraShake,
   clamp,
   formatShutterSpeed,
 } from '../../../engine';
 import { MotionVisualFrame } from './MotionVisualFrame';
+import { useAnimationLoop } from './useAnimationLoop';
 import { useReducedMotion } from './useReducedMotion';
 
 type SliderVars = CSSProperties & {
@@ -34,36 +35,12 @@ export function HandheldShakeMotion() {
   const [jitterTick, setJitterTick] = useState<number>(0);
 
   const sliderId = useId();
-  const rafRef = useRef<number | null>(null);
   const elapsedRef = useRef<number>(0);
-  const lastTimeRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    if (!isPlaying) {
-      lastTimeRef.current = null;
-      return;
-    }
-
-    const animate = (timestamp: number) => {
-      if (lastTimeRef.current === null) {
-        lastTimeRef.current = timestamp;
-      }
-      const dtSec = Math.min((timestamp - lastTimeRef.current) / 1000, 0.05);
-      lastTimeRef.current = timestamp;
-      elapsedRef.current += dtSec;
-
-      setJitterTick(elapsedRef.current);
-      rafRef.current = window.requestAnimationFrame(animate);
-    };
-
-    rafRef.current = window.requestAnimationFrame(animate);
-    return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-      }
-      lastTimeRef.current = null;
-    };
-  }, [isPlaying]);
+  useAnimationLoop(isPlaying, (dtSec) => {
+    elapsedRef.current += dtSec;
+    setJitterTick(elapsedRef.current);
+  });
 
   const shutterSeconds = SHAKE_SHUTTER_STOPS[stopIndex];
   const handheld = calculateCameraShake(

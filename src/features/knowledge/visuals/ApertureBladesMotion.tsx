@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   APERTURE_STOPS,
   calculateAllPlaneBlurs,
@@ -10,6 +10,7 @@ import {
 } from '../../../engine';
 import type { FocusPlane } from '../../../types/photography';
 import { MotionVisualFrame } from './MotionVisualFrame';
+import { useAnimationLoop } from './useAnimationLoop';
 import { useReducedMotion } from './useReducedMotion';
 
 interface ApertureBladesMotionProps {
@@ -48,57 +49,32 @@ export function ApertureBladesMotion({
 
   const sliderId = useId();
   const clipId = useId();
-  const rafRef = useRef<number | null>(null);
-  const lastTimeRef = useRef<number | null>(null);
   const directionRef = useRef<number>(1);
   const phaseRef = useRef<number>(0);
 
-  useEffect(() => {
-    if (!isPlaying) {
-      lastTimeRef.current = null;
-      return;
+  useAnimationLoop(isPlaying, (dtSec) => {
+    if (mode === 'aperture') {
+      setStopFloat((prev) => {
+        const speed = 1.65; // stops per second
+        let next = prev + directionRef.current * speed * dtSec;
+        const maxIndex = APERTURE_STOPS.length - 1;
+        if (next >= maxIndex) {
+          next = maxIndex;
+          directionRef.current = -1;
+        } else if (next <= 0) {
+          next = 0;
+          directionRef.current = 1;
+        }
+        return next;
+      });
+    } else {
+      phaseRef.current =
+        (phaseRef.current + dtSec * 0.45) % FOCUS_PLANES.length;
+      const planeIdx = Math.floor(phaseRef.current) % FOCUS_PLANES.length;
+      setPlanePhase(phaseRef.current);
+      setFocusPlane(FOCUS_PLANES[planeIdx]);
     }
-
-    const animate = (timestamp: number) => {
-      if (lastTimeRef.current === null) {
-        lastTimeRef.current = timestamp;
-      }
-      const dtSec = Math.min((timestamp - lastTimeRef.current) / 1000, 0.05);
-      lastTimeRef.current = timestamp;
-
-      if (mode === 'aperture') {
-        setStopFloat((prev) => {
-          const speed = 1.65; // stops per second
-          let next = prev + directionRef.current * speed * dtSec;
-          const maxIndex = APERTURE_STOPS.length - 1;
-          if (next >= maxIndex) {
-            next = maxIndex;
-            directionRef.current = -1;
-          } else if (next <= 0) {
-            next = 0;
-            directionRef.current = 1;
-          }
-          return next;
-        });
-      } else {
-        phaseRef.current =
-          (phaseRef.current + dtSec * 0.45) % FOCUS_PLANES.length;
-        const planeIdx = Math.floor(phaseRef.current) % FOCUS_PLANES.length;
-        setPlanePhase(phaseRef.current);
-        setFocusPlane(FOCUS_PLANES[planeIdx]);
-      }
-
-      rafRef.current = window.requestAnimationFrame(animate);
-    };
-
-    rafRef.current = window.requestAnimationFrame(animate);
-    return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-      }
-      lastTimeRef.current = null;
-    };
-  }, [isPlaying, mode]);
+  });
 
   const snappedIndex = clamp(
     Math.round(stopFloat),

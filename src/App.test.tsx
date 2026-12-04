@@ -49,7 +49,7 @@ describe('Snap 101 landing shell', () => {
     expect(footer).toHaveTextContent(/© \d{4} Lazy Sleep\. All rights reserved\./);
   });
 
-  it('switches views, current-page indicator, and document title across all tabs', () => {
+  it('switches views, current-page indicator, and document title across all tabs', async () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole('link', { name: 'Knowledge Hub' }));
@@ -58,7 +58,7 @@ describe('Snap 101 landing shell', () => {
       'page',
     );
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Knowledge Hub' }),
+      await screen.findByRole('heading', { level: 1, name: 'Knowledge Hub' }),
     ).toBeInTheDocument();
     expect(document.title).toBe('Knowledge Hub | Snap 101');
 
@@ -68,7 +68,10 @@ describe('Snap 101 landing shell', () => {
       'page',
     );
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Framing & Composition' }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Framing & Composition',
+      }),
     ).toBeInTheDocument();
     expect(document.title).toBe('Framing & Composition | Snap 101');
 
@@ -78,7 +81,10 @@ describe('Snap 101 landing shell', () => {
       'page',
     );
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Posing Assistant' }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Posing Assistant',
+      }),
     ).toBeInTheDocument();
     expect(document.title).toBe('Posing Assistant | Snap 101');
   });

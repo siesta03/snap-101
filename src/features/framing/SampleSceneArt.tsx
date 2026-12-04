@@ -1,10 +1,13 @@
+import { memo } from 'react';
 import type { FramingSceneId } from '../../data';
 
 interface SampleSceneArtProps {
   sceneId: FramingSceneId;
 }
 
-export function SampleSceneArt({ sceneId }: SampleSceneArtProps) {
+export const SampleSceneArt = memo(function SampleSceneArt({
+  sceneId,
+}: SampleSceneArtProps) {
   switch (sceneId) {
     case 'street-portrait':
       return <StreetPortraitScene />;
@@ -13,7 +16,7 @@ export function SampleSceneArt({ sceneId }: SampleSceneArtProps) {
     case 'glass-arcade':
       return <GlassArcadeScene />;
   }
-}
+});
 
 /**
  * 16:10 (1600x1000) Portrait scene facing RIGHT.

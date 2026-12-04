@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { calculateLensCompression, clamp } from '../../../engine';
 import { MotionVisualFrame } from './MotionVisualFrame';
+import { useAnimationLoop } from './useAnimationLoop';
 import { useReducedMotion } from './useReducedMotion';
 
 type SliderVars = CSSProperties & {
@@ -20,47 +21,22 @@ export function FocalCompressionMotion() {
   const [focalMm, setFocalMm] = useState<number>(50);
 
   const sliderId = useId();
-  const rafRef = useRef<number | null>(null);
-  const lastTimeRef = useRef<number | null>(null);
   const dirRef = useRef<number>(1);
 
-  useEffect(() => {
-    if (!isPlaying) {
-      lastTimeRef.current = null;
-      return;
-    }
-
-    const animate = (timestamp: number) => {
-      if (lastTimeRef.current === null) {
-        lastTimeRef.current = timestamp;
+  useAnimationLoop(isPlaying, (dtSec) => {
+    setFocalMm((prev) => {
+      const speedMmPerSec = 26;
+      let next = prev + dirRef.current * speedMmPerSec * dtSec;
+      if (next >= MAX_FOCAL_MM) {
+        next = MAX_FOCAL_MM;
+        dirRef.current = -1;
+      } else if (next <= MIN_FOCAL_MM) {
+        next = MIN_FOCAL_MM;
+        dirRef.current = 1;
       }
-      const dtSec = Math.min((timestamp - lastTimeRef.current) / 1000, 0.05);
-      lastTimeRef.current = timestamp;
-
-      setFocalMm((prev) => {
-        const speedMmPerSec = 26;
-        let next = prev + dirRef.current * speedMmPerSec * dtSec;
-        if (next >= MAX_FOCAL_MM) {
-          next = MAX_FOCAL_MM;
-          dirRef.current = -1;
-        } else if (next <= MIN_FOCAL_MM) {
-          next = MIN_FOCAL_MM;
-          dirRef.current = 1;
-        }
-        return next;
-      });
-
-      rafRef.current = window.requestAnimationFrame(animate);
-    };
-
-    rafRef.current = window.requestAnimationFrame(animate);
-    return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-      }
-      lastTimeRef.current = null;
-    };
-  }, [isPlaying]);
+      return next;
+    });
+  });
 
   const roundedFocal = Math.round(focalMm);
   const comp = calculateLensCompression(focalMm, 'full-frame');
