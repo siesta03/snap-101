@@ -47,7 +47,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'waist-up',
     silhouetteId: 'solo-weight-shift',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center top',
+    photoUrl: '/images/poses/solo-weight-shift.svg',
+    photoFocalPoint: 'center 20%',
     environmentTips: [
       'Keep the subject at least 1.5m–2m in front of a seamless paper backdrop so background shadows fall off softly.',
       'Place a 45° key softbox on the open-chest side to sculpt a clean Rembrandt or Loop pattern.',
@@ -79,7 +80,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'close-up',
     silhouetteId: 'solo-over-shoulder',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center 20%',
+    photoUrl: '/images/poses/solo-over-shoulder.svg',
+    photoFocalPoint: 'center 22%',
     environmentTips: [
       'Position a feathered softbox slightly behind the turned shoulder for crisp jawline separation against a dark sweep.',
       'Use a silver or white bounce card just below chest height to lift catchlights into the turned eyes.',
@@ -144,7 +146,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'waist-up',
     silhouetteId: 'solo-golden-walk',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center top',
+    photoUrl: '/images/poses/solo-golden-walk.svg',
+    photoFocalPoint: 'center 22%',
     environmentTips: [
       'Place the low sun 135°–160° behind the subject so golden backlight halos hair and shoulders while their face stays evenly shaded.',
       'Keep distant foliage or streetlamps 10m+ behind the subject so 85mm wide-open bokeh turns clutter into creamy glow.',
@@ -211,7 +214,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'seated',
     silhouetteId: 'couple-studio-stool',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center 24%',
+    photoUrl: '/images/poses/couple-studio-stool.svg',
+    photoFocalPoint: 'center 22%',
     environmentTips: [
       'Pair a wooden posing stool with a low apple box under one foot so staggered heights form a natural editorial pyramid.',
       'Keep a subtle V-flat bounce opposite the key light to preserve detail in dark studio outfits.',
@@ -276,7 +280,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'seated',
     silhouetteId: 'couple-seated-wrap',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center 28%',
+    photoUrl: '/images/poses/couple-seated-wrap.svg',
+    photoFocalPoint: 'center 26%',
     environmentTips: [
       'Choose a bench under dappled tree shade with brighter sunlit foliage far behind for natural three-dimensional separation.',
       'Angle the camera 30° along the bench instead of square-on so knees and forearms lengthen gracefully.',
@@ -310,7 +315,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'waist-up',
     silhouetteId: 'grad-scroll-diagonal',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center top',
+    photoUrl: '/images/poses/grad-scroll-diagonal.svg',
+    photoFocalPoint: 'center 20%',
     environmentTips: [
       'Keep key-light elevation moderate (25°–30°) in the studio so the mortarboard brim does not cast a dark bar across the eyes.',
       'Add a subtle rear rim light aimed at the shoulders to separate black graduation robes from dark backdrops.',
@@ -342,7 +348,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'seated',
     silhouetteId: 'grad-studio-chair',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center 22%',
+    photoUrl: '/images/poses/grad-studio-chair.svg',
+    photoFocalPoint: 'center 20%',
     environmentTips: [
       'Use an armless wooden studio chair or posing bench angled 45° away from camera so the gown drapes cleanly without bunching.',
       'Place a white foamcore reflector on the graduate’s lap (out of frame) to softly brighten eyes beneath the cap.',
@@ -407,7 +414,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'full-body',
     silhouetteId: 'grad-stole-step',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center 25%',
+    photoUrl: '/images/poses/grad-stole-step.svg',
+    photoFocalPoint: 'center 18%',
     environmentTips: [
       'Use historic campus colonnades or grand stone steps in late-afternoon open shade so architectural lines frame the graduate cleanly.',
       'Shoot at f/2.8–f/4.0 so the campus landmark stays recognizable while gently softening distracting passersby.',
@@ -474,7 +482,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'seated',
     silhouetteId: 'editorial-seated-lean',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center 25%',
+    photoUrl: '/images/poses/editorial-seated-lean.svg',
+    photoFocalPoint: 'center 22%',
     environmentTips: [
       'Use a minimalist studio stool or stacked full apple boxes on a seamless sweep so clean negative space emphasizes angular limb geometry.',
       'Angle a hard gridded key or crisp stripbox 60° off-axis to carve dramatic editorial contrast across tailoring.',
@@ -539,7 +548,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'full-body',
     silhouetteId: 'editorial-archway-stride',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center 26%',
+    photoUrl: '/images/poses/editorial-archway-stride.svg',
+    photoFocalPoint: 'center 18%',
     environmentTips: [
       'Align street crosswalks, glass colonnades, or sunlit alley shadows as crisp leading lines behind the stride.',
       'Use 1/640s+ shutter speed and shoot low from hip level while the subject steps diagonally across bright directional side light.',

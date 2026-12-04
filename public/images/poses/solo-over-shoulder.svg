@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <radialGradient id="bg" cx="68%" cy="30%" r="74%">
+      <stop offset="0%" stop-color="#949EA9"/>
+      <stop offset="65%" stop-color="#7B8591"/>
+      <stop offset="100%" stop-color="#646E7A"/>
+    </radialGradient>
+    <linearGradient id="skin" x1="0.85" y1="0.1" x2="0.1" y2="0.95">
+      <stop offset="0%" stop-color="#FCF9F5"/>
+      <stop offset="60%" stop-color="#EEE7DC"/>
+      <stop offset="100%" stop-color="#C8BEB0"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0.8" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#4A494C"/>
+      <stop offset="100%" stop-color="#262629"/>
+    </linearGradient>
+    <filter id="blur" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <!-- Studio Cyclorama -->
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <ellipse cx="560" cy="310" rx="300" ry="340" fill="#FFFFFF" opacity="0.09" filter="url(#blur)"/>
+
+  <!-- Close-up Over-the-Shoulder Studio Glance -->
+  <g stroke="#22262C" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Far back & draped sweater/top receding softly -->
+    <path d="M 110 1000 C 122 835 162 710 236 644 C 312 580 426 572 526 608 C 608 638 666 728 692 865 L 714 1000 Z"
+          fill="url(#top)" stroke-width="3.4"/>
+    <!-- Subtle fabric drape folds -->
+    <path d="M 244 765 C 325 795 435 812 560 780" fill="none" stroke="#6E7076" stroke-width="2.4" opacity="0.55"/>
+    <path d="M 280 875 C 375 896 472 900 584 868" fill="none" stroke="#181A1F" stroke-width="3" opacity="0.45"/>
+
+    <!-- Bare graceful near shoulder dropped low & open neckline -->
+    <path d="M 234 652 C 266 570 338 542 426 556 C 482 566 534 592 558 636 C 534 696 446 732 342 716 C 282 706 244 684 234 652 Z"
+          fill="url(#skin)" stroke-width="3"/>
+    <!-- Delicate clavicle & shoulder highlight -->
+    <ellipse cx="332" cy="624" rx="56" ry="26" fill="#FFFFFF" opacity="0.48" stroke="none" filter="url(#blur)"/>
+    <path d="M 332 640 C 372 622 418 614 468 618" fill="none" stroke="#8F857A" stroke-width="2.2" opacity="0.7"/>
+
+    <!-- Elongated turned neck -->
+    <path d="M 358 430 C 362 504 358 552 346 600 C 384 624 446 622 478 584 C 466 538 462 490 468 438 Z"
+          fill="url(#skin)" stroke-width="2.8"/>
+    <!-- Sternocleidomastoid soft shading showing graceful turn -->
+    <path d="M 442 454 C 418 504 398 556 374 600" fill="none" stroke="#A69B8E" stroke-width="7" opacity="0.34"/>
+    <path d="M 366 462 C 386 488 424 494 456 476 C 424 508 380 510 358 486 Z" fill="#8C8277" opacity="0.3" stroke="none"/>
+
+    <!-- Flowing swept hair framing far side and falling lightly down back -->
+    <path d="M 352 174 C 436 146 538 178 564 268 C 584 338 584 440 598 548 C 604 594 592 642 568 670 C 520 644 484 584 474 510 C 464 438 468 380 462 340 Z"
+          fill="#37322E" stroke-width="3.2"/>
+    <path d="M 520 264 C 546 355 554 465 562 595" fill="none" stroke="#6E655D" stroke-width="2.2" opacity="0.65"/>
+    <path d="M 498 310 C 516 404 522 505 538 618" fill="none" stroke="#6E655D" stroke-width="1.8" opacity="0.55"/>
+
+    <!-- Turned Head (3/4 over-the-shoulder glance; nose stops neatly inside cheek line) -->
+    <path d="M 304 282 C 296 342 308 408 340 448 C 368 474 416 472 448 446 C 476 418 494 362 490 292 C 484 218 438 184 388 186 C 334 188 310 228 304 282 Z"
+          fill="url(#skin)" stroke-width="3.2"/>
+
+    <!-- Soft beauty-light shadow on far cheek -->
+    <path d="M 446 266 C 466 322 464 396 426 446 C 452 436 478 398 486 344 C 490 302 478 264 456 244 Z"
+          fill="#998E82" opacity="0.32" stroke="none"/>
+    <!-- Sculpted highlight on near cheek & nose bridge -->
+    <ellipse cx="352" cy="360" rx="26" ry="20" fill="#FFFFFF" opacity="0.42" stroke="none" filter="url(#blur)"/>
+
+    <!-- Hair crown & soft front wave -->
+    <path d="M 298 290 C 304 222 344 176 410 174 C 468 172 512 204 524 274 C 504 236 462 214 410 218 C 356 222 320 250 306 296 Z"
+          fill="#413B36" stroke-width="2.8"/>
+    <path d="M 332 204 C 378 182 448 182 496 220" fill="none" stroke="#756C63" stroke-width="2.2" opacity="0.7"/>
+    <!-- Loose wispy hair strand near cheekbone -->
+    <path d="M 464 268 C 478 314 474 368 456 412" fill="none" stroke="#2D2926" stroke-width="2"/>
+
+    <!-- Ear catching subtle rim light -->
+    <path d="M 480 330 C 498 332 500 374 480 388 C 472 392 466 388 466 378" fill="url(#skin)" stroke-width="2.4"/>
+
+    <!-- Eyebrows (expressive over-the-shoulder glance) -->
+    <path d="M 314 308 Q 332 298 352 306" fill="none" stroke-width="3.2"/>
+    <path d="M 382 306 Q 408 296 434 308" fill="none" stroke-width="3.2"/>
+
+    <!-- Eyes glancing cleanly toward camera -->
+    <path d="M 318 330 Q 335 320 352 330 Q 336 338 318 330 Z" fill="#FFFFFF" stroke-width="2.3"/>
+    <circle cx="332" cy="329" r="6" fill="#23272D" stroke="none"/>
+    <circle cx="334" cy="327" r="2" fill="#FFFFFF" stroke="none"/>
+
+    <path d="M 386 330 Q 406 320 426 331 Q 406 340 386 330 Z" fill="#FFFFFF" stroke-width="2.3"/>
+    <circle cx="402" cy="329" r="6.2" fill="#23272D" stroke="none"/>
+    <circle cx="404" cy="327" r="2" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Delicate 3/4 nose bridge -->
+    <path d="M 366 318 L 352 372 C 350 382 362 386 372 382" fill="none" stroke-width="2.3"/>
+    <path d="M 368 326 L 356 374 L 372 380 Z" fill="#9E9488" opacity="0.24" stroke="none"/>
+
+    <!-- Softly parted lips -->
+    <path d="M 342 414 Q 364 406 388 414" fill="none" stroke-width="2.2"/>
+    <path d="M 346 416 Q 366 430 386 415" fill="#D5B3A4" fill-opacity="0.52" stroke-width="1.9"/>
+    <path d="M 352 415 Q 366 419 380 415" fill="none" stroke="#22262C" stroke-width="1.6"/>
+  </g>
+</svg>

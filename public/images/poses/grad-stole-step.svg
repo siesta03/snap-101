@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7F5EF"/>
+      <stop offset="100%" stop-color="#EFEBE2"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0.82" y1="0.1" x2="0.18" y2="0.9">
+      <stop offset="0%" stop-color="#FBF7F0"/>
+      <stop offset="65%" stop-color="#EFE6DA"/>
+      <stop offset="100%" stop-color="#CEBFAF"/>
+    </linearGradient>
+    <linearGradient id="gown" x1="0.82" y1="0" x2="0.18" y2="1">
+      <stop offset="0%" stop-color="#3F4550"/>
+      <stop offset="55%" stop-color="#272C34"/>
+      <stop offset="100%" stop-color="#171A20"/>
+    </linearGradient>
+    <linearGradient id="stole" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#87AED2"/>
+      <stop offset="100%" stop-color="#4B6E91"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E7E0D5"/>
+      <stop offset="100%" stop-color="#D4CBBB"/>
+    </linearGradient>
+    <filter id="wash" x="-14%" y="-14%" width="128%" height="128%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+
+  <!-- Warm Paper & Historic Campus Colonnade Watercolor Wash -->
+  <rect width="800" height="1000" fill="url(#paper)"/>
+  <!-- Pale sky peeking through campus arches -->
+  <rect x="0" y="0" width="800" height="580" fill="#DDE9F2" opacity="0.45"/>
+
+  <!-- Architectural Arched Colonnade (soft background pencil & stone wash) -->
+  <g stroke="#B8AFA2" stroke-width="1.8" opacity="0.72">
+    <path d="M 40 740 L 40 120 L 760 120 L 760 740 Z" fill="none" stroke="none"/>
+    <!-- Left and right classical pillars -->
+    <rect x="64" y="128" width="94" height="632" fill="url(#stone)"/>
+    <rect x="642" y="128" width="94" height="632" fill="url(#stone)"/>
+    <!-- Classical stone arch framing the graduate -->
+    <path d="M 158 310 C 158 148 642 148 642 310 L 642 128 L 158 128 Z" fill="url(#stone)"/>
+    <path d="M 158 310 C 158 148 642 148 642 310" fill="none" stroke="#9C9284" stroke-width="2.4"/>
+    <!-- Distant campus roofline & trees softened inside arch -->
+    <ellipse cx="245" cy="520" rx="115" ry="90" fill="#C9D2C2" stroke="none" opacity="0.55" filter="url(#wash)"/>
+    <ellipse cx="565" cy="530" rx="110" ry="85" fill="#C9D2C2" stroke="none" opacity="0.55" filter="url(#wash)"/>
+  </g>
+
+  <!-- Grand Campus Stone Steps (staggered elevation) -->
+  <g stroke="#ABA193" stroke-width="2">
+    <polygon points="0,786 800,786 800,842 0,842" fill="#E4DDD2"/>
+    <polygon points="0,842 800,842 800,906 0,906" fill="#DDD5C8"/>
+    <polygon points="0,906 800,906 800,1000 0,1000" fill="#D5CCBE"/>
+  </g>
+  <ellipse cx="408" cy="918" rx="160" ry="20" fill="#2A2824" opacity="0.22" filter="url(#wash)"/>
+
+  <g stroke="#20242A" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Full-Body Graduate: Back leg straight on lower step, front foot placed one step higher -->
+    <!-- Back straight leg & shoe on lower step -->
+    <path d="M 332 764 L 376 764 L 372 904 L 336 904 Z" fill="#1F2329" stroke-width="2.6"/>
+    <path d="M 334 902 L 376 902 L 392 920 L 328 920 Z" fill="#191C22" stroke-width="2.4"/>
+
+    <!-- Front foot resting one step higher (staggered knee lift) -->
+    <path d="M 432 752 L 478 752 L 472 848 L 436 848 Z" fill="#1F2329" stroke-width="2.6"/>
+    <path d="M 436 846 L 478 846 L 502 864 L 432 864 Z" fill="#191C22" stroke-width="2.4"/>
+
+    <!-- Full Academic Gown draping cleanly with staggered step flare -->
+    <path d="M 314 334 C 348 312 450 312 486 336 C 514 438 524 612 518 790 L 424 790 L 414 770 L 296 814 C 288 646 294 452 314 334 Z"
+          fill="url(#gown)" stroke-width="3.2"/>
+    <!-- Vertical drapery crease lines -->
+    <path d="M 342 520 C 336 626 330 726 326 804 M 466 516 C 474 614 480 706 484 784"
+          fill="none" stroke="#4D5462" stroke-width="2.2" opacity="0.58"/>
+
+    <!-- Graduation Stole with gold trim -->
+    <path d="M 352 320 L 386 322 L 392 598 L 344 596 Z" fill="url(#stole)" stroke-width="2.6"/>
+    <path d="M 414 322 L 448 320 L 456 596 L 408 598 Z" fill="url(#stole)" stroke-width="2.6"/>
+    <path d="M 346 576 L 390 578 M 410 578 L 454 576" fill="none" stroke="#DFBD72" stroke-width="4.5"/>
+    <!-- White collared V-neck peeking at center -->
+    <path d="M 378 322 L 400 374 L 422 322 Z" fill="#F8F5EE" stroke-width="2"/>
+
+    <!-- Relaxed Arms forming crisp air triangles between elbows and torso, fingertips pinching stole near collarbone -->
+    <!-- Left arm -->
+    <path d="M 316 346 C 266 408 262 478 294 504 C 318 522 350 478 368 432 L 344 416 C 326 444 312 458 308 452 C 304 440 312 406 332 378 Z"
+          fill="url(#gown)" stroke-width="3"/>
+    <!-- Right arm -->
+    <path d="M 484 346 C 534 408 538 478 506 504 C 482 522 450 478 432 432 L 456 416 C 474 444 488 458 492 452 C 496 440 488 406 468 378 Z"
+          fill="url(#gown)" stroke-width="3"/>
+    <!-- Light fingertips pinching stole edges near collarbones -->
+    <path d="M 348 416 C 362 402 380 404 384 418 C 380 432 364 436 350 428 Z" fill="url(#skin)" stroke-width="2.3"/>
+    <path d="M 452 416 C 438 402 420 404 416 418 C 420 432 436 436 450 428 Z" fill="url(#skin)" stroke-width="2.3"/>
+
+    <!-- Neck & Proud Graduate Head -->
+    <path d="M 376 266 L 376 324 C 394 338 414 338 426 324 L 424 266 Z" fill="url(#skin)" stroke-width="2.5"/>
+    <path d="M 348 184 C 344 224 356 260 378 278 C 394 292 416 290 430 276 C 450 256 456 222 452 184 Z"
+          fill="url(#skin)" stroke-width="2.8"/>
+    <path d="M 344 190 C 334 224 336 264 352 292 L 364 276 C 356 248 356 218 358 190 Z" fill="#2E2926" stroke-width="2.2"/>
+    <path d="M 454 190 C 464 224 462 264 446 292 L 434 276 C 442 248 442 218 440 190 Z" fill="#2E2926" stroke-width="2.2"/>
+
+    <!-- Mortarboard Cap & Gold Tassel -->
+    <path d="M 348 188 C 354 156 376 144 400 144 C 424 144 446 156 452 188 C 422 178 378 178 348 188 Z"
+          fill="#242830" stroke-width="2.5"/>
+    <polygon points="292,146 400,108 508,144 400,178" fill="#2F343D" stroke-width="2.8"/>
+    <circle cx="400" cy="142" r="4.5" fill="#DFBD72" stroke-width="1.6"/>
+    <path d="M 404 142 C 444 144 476 154 488 172 L 494 224" fill="none" stroke="#DFBD72" stroke-width="4.2"/>
+
+    <!-- Proud Joyful Smile -->
+    <path d="M 368 206 Q 380 201 392 206 M 410 206 Q 422 201 434 206" fill="none" stroke-width="2.4"/>
+    <circle cx="380" cy="218" r="3.8" fill="#20242A" stroke="none"/>
+    <circle cx="421" cy="218" r="3.8" fill="#20242A" stroke="none"/>
+    <path d="M 400 214 L 398 240 L 406 242" fill="none" stroke-width="1.9"/>
+    <path d="M 382 256 Q 400 270 420 256" fill="none" stroke-width="2.3"/>
+  </g>
+</svg>

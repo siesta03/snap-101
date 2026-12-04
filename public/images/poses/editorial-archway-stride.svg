@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7F5F0"/>
+      <stop offset="100%" stop-color="#EFECE5"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0.82" y1="0.1" x2="0.18" y2="0.9">
+      <stop offset="0%" stop-color="#FBF7F0"/>
+      <stop offset="65%" stop-color="#EFE5D8"/>
+      <stop offset="100%" stop-color="#CEBFB0"/>
+    </linearGradient>
+    <linearGradient id="trench" x1="0.85" y1="0.05" x2="0.15" y2="0.95">
+      <stop offset="0%" stop-color="#DECBB0"/>
+      <stop offset="55%" stop-color="#C6AF8F"/>
+      <stop offset="100%" stop-color="#9E8768"/>
+    </linearGradient>
+    <linearGradient id="innerSuit" x1="0.8" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#353A44"/>
+      <stop offset="100%" stop-color="#191C22"/>
+    </linearGradient>
+    <filter id="wash" x="-14%" y="-14%" width="128%" height="128%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+
+  <!-- Warm Paper & Minimalist Architectural Concrete/Glass Archway Wash -->
+  <rect width="800" height="1000" fill="url(#paper)"/>
+  <!-- Pale street sky & modern glass facade reflections -->
+  <rect x="0" y="0" width="800" height="680" fill="#E2ECF2" opacity="0.45"/>
+
+  <g stroke="#B8B2A8" stroke-width="1.8" opacity="0.72">
+    <!-- Modern Concrete Archway Perspective -->
+    <polygon points="0,0 230,0 164,740 0,775" fill="#E3DFD8"/>
+    <polygon points="620,0 800,0 800,770 676,735" fill="#DCD7CE"/>
+    <path d="M 192 260 C 204 72 648 72 664 260 L 664 0 L 192 0 Z" fill="#E6E2DB"/>
+    <!-- Architectural glass curtain-wall lines -->
+    <path d="M 290 120 L 290 730 M 415 95 L 415 730 M 540 115 L 540 730" stroke="#C5C9CE" stroke-width="1.4" opacity="0.55"/>
+    <!-- Diagonal sidewalk & street shadow leading lines -->
+    <polygon points="0,770 800,730 800,1000 0,1000" fill="#E9E4DC" stroke="none"/>
+    <polygon points="0,842 800,778 800,848 0,928" fill="#DDD6CA" stroke="none" opacity="0.75"/>
+  </g>
+  <ellipse cx="426" cy="918" rx="205" ry="22" fill="#23252A" opacity="0.22" filter="url(#wash)"/>
+
+  <g stroke="#20242A" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Flowing Trench Coat Tail billowing back from crisp runway stride -->
+    <path d="M 332 396 C 270 500 226 624 196 742 L 336 748 L 386 588 Z"
+          fill="#AE9778" stroke-width="2.8"/>
+
+    <!-- Back trailing leg pushed behind in bold asymmetric stride -->
+    <path d="M 358 564 L 274 862 L 328 874 L 410 612 Z" fill="url(#innerSuit)" stroke-width="3.2"/>
+    <path d="M 272 858 L 328 872 L 332 908 L 254 900 Z" fill="#16191E" stroke-width="2.6"/>
+
+    <!-- Forward stepping leg landing cleanly heel-first diagonally right -->
+    <path d="M 418 552 L 538 874 L 484 886 L 372 598 Z" fill="url(#innerSuit)" stroke-width="3.2"/>
+    <path d="M 484 882 L 538 872 L 588 906 C 594 912 588 918 574 918 L 486 916 Z" fill="#16191E" stroke-width="2.6"/>
+
+    <!-- Trailing Left Arm swinging back cleanly opening negative space between elbow & waist -->
+    <path d="M 356 322 C 294 378 242 450 202 522 L 242 544 C 282 482 324 422 368 378 Z"
+          fill="url(#trench)" stroke-width="3"/>
+    <path d="M 204 522 C 186 544 176 568 188 578 C 202 580 222 562 240 542 Z"
+          fill="url(#skin)" stroke-width="2.4"/>
+
+    <!-- Inner dark sleek turtleneck & waist -->
+    <path d="M 378 308 L 456 312 L 450 568 L 368 568 Z" fill="url(#innerSuit)" stroke-width="2.6"/>
+
+    <!-- Tailored Flowing Trench Coat Panels billowing mid-stride -->
+    <path d="M 342 308 C 370 294 398 296 410 318 L 386 532 L 278 738 L 222 708 C 266 588 306 444 342 308 Z"
+          fill="url(#trench)" stroke-width="3.2"/>
+    <path d="M 426 308 C 456 300 490 310 506 334 C 520 448 532 586 558 720 L 456 710 L 434 520 Z"
+          fill="url(#trench)" stroke-width="3.2"/>
+    <!-- Sharp trench lapels & storm flap lines -->
+    <path d="M 344 318 L 398 402 L 352 436 M 478 318 L 432 402 L 484 434"
+          fill="none" stroke-width="2.4"/>
+    <!-- Trailing sash belt catching wind -->
+    <path d="M 340 468 C 304 494 268 524 238 560" fill="none" stroke="#B49B7A" stroke-width="10"/>
+    <path d="M 340 468 C 304 494 268 524 238 560" fill="none" stroke="#20242A" stroke-width="2.2"/>
+
+    <!-- Leading Right Arm relaxed near coat pocket -->
+    <path d="M 494 342 C 534 406 544 476 516 546 L 478 536 C 494 478 490 426 468 380 Z"
+          fill="url(#trench)" stroke-width="3"/>
+    <path d="M 478 534 C 468 560 472 586 490 590 C 504 584 514 562 516 542 Z"
+          fill="url(#skin)" stroke-width="2.4"/>
+
+    <!-- Neck & Head snapped back smoothly toward camera -->
+    <path d="M 398 248 L 396 308 C 414 322 436 320 446 306 L 444 248 Z" fill="url(#skin)" stroke-width="2.5"/>
+    <!-- Wind-swept editorial hair streaming subtly left -->
+    <path d="M 366 178 C 334 206 322 246 336 286 C 362 278 386 266 402 252 Z" fill="#292523" stroke-width="2.4"/>
+    <path d="M 374 176 C 372 214 384 250 406 268 C 424 282 446 278 460 262 C 478 242 482 208 476 174 C 470 138 444 120 416 122 C 388 124 374 146 374 176 Z"
+          fill="url(#skin)" stroke-width="3"/>
+    <path d="M 370 184 C 364 144 390 116 426 118 C 458 120 480 142 480 174 C 462 152 434 148 408 158 C 390 166 378 184 374 204 Z"
+          fill="#292523" stroke-width="2.6"/>
+
+    <!-- Confident Lookbook Gaze -->
+    <path d="M 398 192 Q 410 187 422 191 M 438 191 Q 450 186 462 191" fill="none" stroke-width="2.4"/>
+    <circle cx="411" cy="204" r="3.8" fill="#20242A" stroke="none"/>
+    <circle cx="449" cy="204" r="3.8" fill="#20242A" stroke="none"/>
+    <path d="M 432 200 L 435 228 L 427 231" fill="none" stroke-width="1.9"/>
+    <path d="M 416 248 Q 430 252 444 247" fill="none" stroke-width="2.2"/>
+  </g>
+</svg>

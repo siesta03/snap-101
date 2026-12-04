@@ -104,8 +104,7 @@ describe('Posing Assistant — Studio/Outdoor & Photo-Ready Upgrade', () => {
     render(<PosingView />);
 
     const posesWithPhoto = POSE_LIBRARY.filter((p) => Boolean(p.photoUrl)).length;
-    const posesWithoutPhoto = POSE_LIBRARY.length - posesWithPhoto;
-    expect(posesWithPhoto).toBe(6);
+    expect(posesWithPhoto).toBe(16);
 
     const modeGroup = screen.getByRole('group', { name: 'Pose display mode' });
     const silhouetteBtn = within(modeGroup).getByRole('button', {
@@ -118,12 +117,10 @@ describe('Posing Assistant — Studio/Outdoor & Photo-Ready Upgrade', () => {
       name: 'Overlay',
     });
 
-    // Default Photo Reference mode renders real images for populated sketches and graceful slots for the rest
+    // Default Photo Reference mode renders all 16 reference artworks with zero empty slots
     expect(photoBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(document.querySelectorAll('img')).toHaveLength(posesWithPhoto);
-    expect(screen.getAllByText('Photo slot ready')).toHaveLength(
-      posesWithoutPhoto,
-    );
+    expect(document.querySelectorAll('img')).toHaveLength(16);
+    expect(screen.queryByText('Photo slot ready')).not.toBeInTheDocument();
 
     // Silhouette Guide mode hides photos and "Photo slot ready" badges
     fireEvent.click(silhouetteBtn);
@@ -131,15 +128,13 @@ describe('Posing Assistant — Studio/Outdoor & Photo-Ready Upgrade', () => {
     expect(document.querySelectorAll('img')).toHaveLength(0);
     expect(screen.queryByText(/Photo slot ready/i)).not.toBeInTheDocument();
 
-    // Overlay mode renders populated photos with translucent SVG overlay layer on top
+    // Overlay mode renders all 16 reference artworks with translucent SVG overlay layers on top
     fireEvent.click(overlayBtn);
     expect(overlayBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(document.querySelectorAll('img')).toHaveLength(posesWithPhoto);
-    expect(screen.getAllByTestId('pose-overlay-layer')).toHaveLength(
-      posesWithPhoto,
-    );
+    expect(document.querySelectorAll('img')).toHaveLength(16);
+    expect(screen.getAllByTestId('pose-overlay-layer')).toHaveLength(16);
 
-    // Open Pose Detail Modal for a Studio pose without a photo yet
+    // Open Pose Detail Modal for a Studio pose and verify its artwork & tips render
     fireEvent.click(
       screen.getByRole('button', {
         name: 'Open full guide for 45° Back-Foot Weight Shift',
@@ -147,8 +142,10 @@ describe('Posing Assistant — Studio/Outdoor & Photo-Ready Upgrade', () => {
     );
     expect(screen.getByText('Studio Setup & Prop Tips')).toBeInTheDocument();
     expect(
-      screen.getByText(/\/images\/poses\/solo-weight-shift\.jpg/i),
-    ).toBeInTheDocument();
+      screen.getAllByRole('img', {
+        name: /45° Back-Foot Weight Shift/i,
+      }).length,
+    ).toBeGreaterThanOrEqual(2);
 
     // Step to next pose inside modal and close cleanly
     fireEvent.click(screen.getByRole('button', { name: 'Next pose' }));
@@ -165,20 +162,36 @@ describe('Posing Assistant — Studio/Outdoor & Photo-Ready Upgrade', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('renders real photo + translucent overlay when photoUrl is set and falls back gracefully on image load error', () => {
-    const poseWithPhoto: PoseReference = {
+  it('renders real photo + translucent overlay when photoUrl is set and falls back gracefully when missing or on load error', () => {
+    const poseWithoutPhoto: PoseReference = {
       ...POSE_LIBRARY[0],
-      photoUrl: '/images/poses/solo-weight-shift.jpg',
-      photoFocalPoint: 'center 20%',
+      photoUrl: undefined,
     };
 
     const { rerender } = render(
-      <PoseMediaFrame pose={poseWithPhoto} displayMode="photo" />,
+      <PoseMediaFrame
+        pose={poseWithoutPhoto}
+        displayMode="photo"
+        showSlotPathHint
+      />,
     );
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByText(/Photo slot ready/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/\/images\/poses\/solo-weight-shift\.jpg/i),
+    ).toBeInTheDocument();
+
+    const poseWithPhoto: PoseReference = {
+      ...POSE_LIBRARY[0],
+      photoUrl: '/images/poses/solo-weight-shift.svg',
+      photoFocalPoint: 'center 20%',
+    };
+
+    rerender(<PoseMediaFrame pose={poseWithPhoto} displayMode="photo" />);
     const img = screen.getByRole('img', {
       name: /45° Back-Foot Weight Shift/i,
     });
-    expect(img).toHaveAttribute('src', '/images/poses/solo-weight-shift.jpg');
+    expect(img).toHaveAttribute('src', '/images/poses/solo-weight-shift.svg');
     expect(img).toHaveStyle({ objectPosition: 'center 20%' });
 
     // Overlay mode renders both photo and translucent SVG overlay layer

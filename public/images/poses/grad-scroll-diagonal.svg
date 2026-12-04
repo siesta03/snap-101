@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <radialGradient id="bg" cx="62%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#959FAA"/>
+      <stop offset="65%" stop-color="#7C8692"/>
+      <stop offset="100%" stop-color="#656F7B"/>
+    </radialGradient>
+    <linearGradient id="skin" x1="0.8" y1="0.1" x2="0.15" y2="0.9">
+      <stop offset="0%" stop-color="#FBF8F3"/>
+      <stop offset="65%" stop-color="#EFE8DD"/>
+      <stop offset="100%" stop-color="#CEC4B7"/>
+    </linearGradient>
+    <linearGradient id="gown" x1="0.85" y1="0" x2="0.15" y2="1">
+      <stop offset="0%" stop-color="#3F444D"/>
+      <stop offset="55%" stop-color="#282C33"/>
+      <stop offset="100%" stop-color="#191C21"/>
+    </linearGradient>
+    <linearGradient id="stole" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#E6C98B"/>
+      <stop offset="100%" stop-color="#B99652"/>
+    </linearGradient>
+    <filter id="wash" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <!-- Studio Cyclorama Sweep -->
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <ellipse cx="490" cy="340" rx="320" ry="360" fill="#FFFFFF" opacity="0.08" filter="url(#wash)"/>
+
+  <g stroke="#20242A" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Structured Academic Gown angled 45 degrees -->
+    <path d="M 244 510 C 194 584 166 756 154 1000 L 642 1000 C 632 778 606 604 548 504 C 514 474 474 462 420 462 L 352 464 C 304 470 266 484 244 510 Z"
+          fill="url(#gown)" stroke-width="3.4"/>
+    <!-- Gown pleated folds -->
+    <path d="M 278 564 C 264 692 252 835 248 995" fill="none" stroke="#4D5460" stroke-width="2.6" opacity="0.6"/>
+    <path d="M 526 558 C 546 690 556 836 560 995" fill="none" stroke="#4D5460" stroke-width="2.6" opacity="0.55"/>
+    <path d="M 412 588 L 414 995" fill="none" stroke="#111317" stroke-width="2.4" opacity="0.7"/>
+
+    <!-- Subtle rim light along dark gown shoulders -->
+    <path d="M 244 508 C 270 482 308 468 352 464" fill="none" stroke="#E2E8F0" stroke-width="3" opacity="0.45"/>
+
+    <!-- Satin Graduation Stole draping cleanly down front -->
+    <path d="M 342 466 L 384 466 L 372 790 L 310 778 Z" fill="url(#stole)" stroke-width="2.8"/>
+    <path d="M 430 466 L 474 466 L 494 780 L 434 790 Z" fill="url(#stole)" stroke-width="2.8"/>
+    <!-- Crisp white shirt collar peeking in V -->
+    <path d="M 368 468 L 408 552 L 444 468 Z" fill="#F8F5F0" stroke-width="2.4"/>
+
+    <!-- Sleeves curving in toward waist -->
+    <path d="M 244 522 C 216 618 228 708 290 742 C 324 756 354 752 372 738" fill="url(#gown)" stroke-width="3"/>
+    <path d="M 548 518 C 584 610 568 688 504 714 C 482 722 464 720 454 712" fill="url(#gown)" stroke-width="3"/>
+
+    <!-- Rolled Diploma Scroll held diagonally across waist -->
+    <g transform="rotate(-18 410 715)">
+      <rect x="272" y="692" width="276" height="44" rx="18" fill="#FAF6EE" stroke="#22262C" stroke-width="3"/>
+      <ellipse cx="536" cy="714" rx="10" ry="20" fill="#E4DCCE" stroke="#22262C" stroke-width="2.4"/>
+      <ellipse cx="536" cy="714" rx="5" ry="11" fill="#C4B9A7" stroke="none"/>
+      <!-- Satin ribbon tie in center -->
+      <rect x="398" y="690" width="22" height="48" rx="4" fill="#9E3B3B" stroke="#22262C" stroke-width="2.2"/>
+      <path d="M 409 738 L 392 768 M 409 738 L 428 764" fill="none" stroke="#9E3B3B" stroke-width="6"/>
+    </g>
+
+    <!-- Both relaxed hands cradling diploma scroll -->
+    <path d="M 308 726 C 326 710 356 718 364 740 C 360 760 330 766 306 754 Z" fill="url(#skin)" stroke-width="2.6"/>
+    <path d="M 326 734 L 352 730 M 328 746 L 352 742" fill="none" stroke-width="1.6"/>
+    <path d="M 454 684 C 474 668 502 674 510 698 C 504 718 476 722 454 710 Z" fill="url(#skin)" stroke-width="2.6"/>
+    <path d="M 468 692 L 494 688 M 470 704 L 494 700" fill="none" stroke-width="1.6"/>
+
+    <!-- Neck -->
+    <path d="M 368 398 L 364 476 C 392 498 430 496 446 474 L 440 398 Z" fill="url(#skin)" stroke-width="2.6"/>
+    <path d="M 370 406 C 384 440 416 448 440 426 C 420 456 382 456 368 434 Z" fill="#9B9186" opacity="0.34" stroke="none"/>
+
+    <!-- Graduate Head (chin level so mortarboard never casts eye shadow) -->
+    <path d="M 324 274 C 318 326 334 380 364 408 C 388 426 422 426 444 406 C 472 378 482 328 476 274 Z"
+          fill="url(#skin)" stroke-width="3"/>
+    <!-- Hair framing sides under cap -->
+    <path d="M 320 278 C 310 318 314 366 328 396 L 344 374 C 334 344 334 306 340 278 Z" fill="#322E2B" stroke-width="2.4"/>
+    <path d="M 476 278 C 488 318 486 366 470 396 L 456 374 C 464 344 464 306 460 278 Z" fill="#322E2B" stroke-width="2.4"/>
+
+    <!-- Mortarboard Graduation Cap & Tassel cleanly to camera-right side -->
+    <!-- Skullcap dome -->
+    <path d="M 324 278 C 330 232 362 214 402 214 C 444 214 474 234 478 278 C 436 264 366 264 324 278 Z"
+          fill="#262A30" stroke-width="2.8"/>
+    <!-- Diamond flat board angled gently upward -->
+    <polygon points="244,218 402,164 562,216 402,262" fill="#31363E" stroke-width="3.2"/>
+    <line x1="244" y1="218" x2="402" y2="262" stroke="#5E6673" stroke-width="2"/>
+    <circle cx="402" cy="212" r="6" fill="#D4B06A" stroke-width="2"/>
+    <!-- Gold Tassel draped neatly to side away from eyes -->
+    <path d="M 406 212 C 462 216 516 226 534 252 L 542 332" fill="none" stroke="#D4B06A" stroke-width="5"/>
+    <path d="M 542 332 L 532 372 M 542 332 L 542 376 M 542 332 L 552 372" fill="none" stroke="#D4B06A" stroke-width="3.2"/>
+
+    <!-- Warm confident facial features -->
+    <path d="M 352 302 Q 372 294 390 301 M 414 301 Q 434 294 452 302" fill="none" stroke-width="3"/>
+    <path d="M 356 320 Q 372 312 388 320 Q 372 327 356 320 Z" fill="#FFFFFF" stroke-width="2.2"/>
+    <circle cx="372" cy="319" r="5" fill="#23272D" stroke="none"/>
+    <circle cx="374" cy="317" r="1.7" fill="#FFFFFF" stroke="none"/>
+    <path d="M 416 320 Q 432 312 448 320 Q 432 327 416 320 Z" fill="#FFFFFF" stroke-width="2.2"/>
+    <circle cx="432" cy="319" r="5" fill="#23272D" stroke="none"/>
+    <circle cx="434" cy="317" r="1.7" fill="#FFFFFF" stroke="none"/>
+    <path d="M 402 312 L 400 350 C 400 356 408 358 412 353" fill="none" stroke-width="2"/>
+    <!-- Warm proud smile -->
+    <path d="M 374 374 Q 402 392 430 374" fill="#FFFFFF" fill-opacity="0.7" stroke-width="2.3"/>
+    <path d="M 378 375 Q 402 382 426 375" fill="none" stroke-width="1.6"/>
+  </g>
+</svg>

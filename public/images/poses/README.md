@@ -20,32 +20,32 @@ Snap 101's Posing Assistant is built with a **photo-ready architecture**. Until 
 
 ---
 
-## Expected Filenames (16 Poses)
+## Active Pose Reference Artworks (16 / 16 Included)
 
-6 starter charcoal/watercolor pose reference sketches are already included and active below (`Included`). Drop in the remaining 10 files—or replace any sketch with a real photograph—using the exact filenames below.
+All 16 poses now include matching `4:5` minimalist charcoal-ink & soft watercolor reference artwork (`6` illustrated `.jpg` sketches + `10` crisp `800×1000` vector `.svg` sketches). You can swap any entry with a real photograph at any time by dropping a `.webp` or `.jpg` into this folder and updating `photoUrl` in `src/data/poses.ts`.
 
 ### Studio (Indoor) — 8 Poses
 
-| Category | Pose Title | Filename | Status | Default `photoFocalPoint` |
+| Category | Pose Title | Active File | Status | Default `photoFocalPoint` |
 | :--- | :--- | :--- | :--- | :--- |
-| Solo Portrait | 45° Back-Foot Weight Shift | `solo-weight-shift.jpg` | Photo slot ready | `center top` |
-| Solo Portrait | Over-the-Shoulder Studio Glance | `solo-over-shoulder.jpg` | Photo slot ready | `center 20%` |
+| Solo Portrait | 45° Back-Foot Weight Shift | `solo-weight-shift.svg` | **Included (vector sketch)** | `center 20%` |
+| Solo Portrait | Over-the-Shoulder Studio Glance | `solo-over-shoulder.svg` | **Included (vector sketch)** | `center 22%` |
 | Couple | Forehead-to-Temple Close Connection | `couple-forehead-close.jpg` | **Included (sketch art)** | `center 20%` |
-| Couple | Studio Stool & Back-Hug Editorial | `couple-studio-stool.jpg` | Photo slot ready | `center 24%` |
-| Graduation / Convocation | Scroll & Gown Diagonal Stance | `grad-scroll-diagonal.jpg` | Photo slot ready | `center top` |
-| Graduation / Convocation | Classic Studio Seated Regalia Portrait | `grad-studio-chair.jpg` | Photo slot ready | `center 22%` |
+| Couple | Studio Stool & Back-Hug Editorial | `couple-studio-stool.svg` | **Included (vector sketch)** | `center 22%` |
+| Graduation / Convocation | Scroll & Gown Diagonal Stance | `grad-scroll-diagonal.svg` | **Included (vector sketch)** | `center 20%` |
+| Graduation / Convocation | Classic Studio Seated Regalia Portrait | `grad-studio-chair.svg` | **Included (vector sketch)** | `center 20%` |
 | Editorial / Fashion | Jawline Fingertip Frame | `editorial-jawline-frame.jpg` | **Included (sketch art)** | `center 22%` |
-| Editorial / Fashion | Apple-Box & Stool Diagonal Lean | `editorial-seated-lean.jpg` | Photo slot ready | `center 25%` |
+| Editorial / Fashion | Apple-Box & Stool Diagonal Lean | `editorial-seated-lean.svg` | **Included (vector sketch)** | `center 22%` |
 
 ### Outdoor — 8 Poses
 
-| Category | Pose Title | Filename | Status | Default `photoFocalPoint` |
+| Category | Pose Title | Active File | Status | Default `photoFocalPoint` |
 | :--- | :--- | :--- | :--- | :--- |
 | Solo Portrait | Relaxed Wall Lean & Pocket Anchor | `solo-wall-lean.jpg` | **Included (sketch art)** | `center 16%` |
-| Solo Portrait | Golden-Hour Hair Tuck & Stroll | `solo-golden-walk.jpg` | Photo slot ready | `center top` |
+| Solo Portrait | Golden-Hour Hair Tuck & Stroll | `solo-golden-walk.svg` | **Included (vector sketch)** | `center 22%` |
 | Couple | Stroll Hand-in-Hand & Look Back | `couple-walk-glance.jpg` | **Included (sketch art)** | `center 26%` |
-| Couple | Park Bench Wrap & Chin-on-Shoulder | `couple-seated-wrap.jpg` | Photo slot ready | `center 28%` |
+| Couple | Park Bench Wrap & Chin-on-Shoulder | `couple-seated-wrap.svg` | **Included (vector sketch)** | `center 26%` |
 | Graduation / Convocation | Hero Low-Angle Cap Toss | `grad-cap-toss.jpg` | **Included (sketch art)** | `center 32%` |
-| Graduation / Convocation | Classic Stole Hold & Architectural Step | `grad-stole-step.jpg` | Photo slot ready | `center 25%` |
+| Graduation / Convocation | Classic Stole Hold & Architectural Step | `grad-stole-step.svg` | **Included (vector sketch)** | `center 18%` |
 | Editorial / Fashion | Sculpted Triangle Arm & Power Stance | `editorial-triangle-power.jpg` | **Included (sketch art)** | `center 18%` |
-| Editorial / Fashion | Mid-Stride Street Lookbook Turn | `editorial-archway-stride.jpg` | Photo slot ready | `center 26%` |
+| Editorial / Fashion | Mid-Stride Street Lookbook Turn | `editorial-archway-stride.svg` | **Included (vector sketch)** | `center 18%` |

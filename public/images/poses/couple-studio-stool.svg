@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <radialGradient id="bg" cx="55%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#96A0AB"/>
+      <stop offset="65%" stop-color="#7D8793"/>
+      <stop offset="100%" stop-color="#66707C"/>
+    </radialGradient>
+    <linearGradient id="skin" x1="0.8" y1="0.1" x2="0.1" y2="0.95">
+      <stop offset="0%" stop-color="#FBF8F3"/>
+      <stop offset="65%" stop-color="#EFE8DD"/>
+      <stop offset="100%" stop-color="#CCC2B5"/>
+    </linearGradient>
+    <linearGradient id="darkCoat" x1="0.8" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#4A4B4E"/>
+      <stop offset="100%" stop-color="#27282B"/>
+    </linearGradient>
+    <linearGradient id="creamKnit" x1="0.8" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#F7F3EC"/>
+      <stop offset="100%" stop-color="#D7CEC2"/>
+    </linearGradient>
+    <filter id="wash" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <!-- Studio Cyclorama -->
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <ellipse cx="430" cy="915" rx="235" ry="38" fill="#1F242B" opacity="0.26" filter="url(#wash)"/>
+
+  <g stroke="#22262C" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Minimalist Wooden Studio Posing Stool -->
+    <path d="M 332 694 L 516 694 L 522 722 L 326 722 Z" fill="#9E8264" stroke-width="3"/>
+    <path d="M 358 722 L 336 922 M 490 722 L 512 922 M 424 722 L 424 912" fill="none" stroke="#6E5741" stroke-width="11"/>
+    <path d="M 358 722 L 336 922 M 490 722 L 512 922" fill="none" stroke="#22262C" stroke-width="2.6"/>
+    <line x1="348" y1="836" x2="500" y2="836" stroke="#6E5741" stroke-width="7"/>
+
+    <!-- Standing Partner (Left-back, leaning subtly inward behind stool) -->
+    <!-- Standing trousers -->
+    <path d="M 244 630 L 352 630 L 340 918 L 266 918 L 254 744 Z" fill="#32353B" stroke-width="3"/>
+    <!-- Standing dark studio blazer -->
+    <path d="M 232 350 C 266 322 342 324 396 356 L 424 456 L 376 638 L 222 634 C 214 530 216 420 232 350 Z"
+          fill="url(#darkCoat)" stroke-width="3.2"/>
+    <!-- Standing neck & head leaning slightly in toward seated partner -->
+    <path d="M 304 282 L 302 346 L 356 346 L 352 288 Z" fill="url(#skin)" stroke-width="2.6"/>
+    <path d="M 284 218 C 282 266 300 302 332 310 C 362 316 382 288 386 244 C 390 198 366 168 332 168 C 300 168 286 190 284 218 Z"
+          fill="url(#skin)" stroke-width="3"/>
+    <!-- Standing hair -->
+    <path d="M 278 232 C 276 184 306 156 348 160 C 382 164 396 194 388 228 C 370 198 338 192 310 206 C 296 214 290 228 286 244 Z"
+          fill="#35312D" stroke-width="2.6"/>
+    <!-- Standing facial features (warm smile toward camera/partner) -->
+    <path d="M 326 232 Q 338 226 350 232 M 360 232 Q 370 227 380 233" fill="none" stroke-width="2.4"/>
+    <circle cx="339" cy="242" r="3.4" fill="#23272D" stroke="none"/>
+    <circle cx="369" cy="242" r="3.4" fill="#23272D" stroke="none"/>
+    <path d="M 358 242 L 360 264 L 352 267" fill="none" stroke-width="2"/>
+    <path d="M 340 282 Q 354 290 368 281" fill="none" stroke-width="2.2"/>
+
+    <!-- Seated Partner (Perched tall on front third of stool, knees angled 45 deg right) -->
+    <!-- Angled seated trousers & shoes -->
+    <path d="M 378 656 L 520 656 C 556 660 584 686 588 728 L 570 910 L 524 912 L 516 742 L 486 742 L 464 918 L 418 918 L 404 748 C 384 730 374 698 378 656 Z"
+          fill="#4A4643" stroke-width="3.2"/>
+    <path d="M 418 916 L 468 916 L 478 932 L 414 932 Z" fill="#25272B" stroke-width="2.4"/>
+    <path d="M 524 910 L 574 910 L 588 926 L 520 926 Z" fill="#25272B" stroke-width="2.4"/>
+
+    <!-- Seated cream knit sweater torso -->
+    <path d="M 378 446 C 414 424 484 428 524 456 C 548 518 552 590 532 668 L 376 668 C 362 590 364 510 378 446 Z"
+          fill="url(#creamKnit)" stroke-width="3.2"/>
+    <path d="M 418 514 C 424 568 424 614 416 660" fill="none" stroke="#B6ADA1" stroke-width="2.4" opacity="0.65"/>
+
+    <!-- Standing partner's arm draped warmly across seated partner's shoulder -->
+    <path d="M 360 398 C 402 436 456 462 512 470 C 528 474 536 490 524 502 C 498 510 442 504 388 474"
+          fill="url(#darkCoat)" stroke-width="3"/>
+    <!-- Gentle hand resting near collarbone/shoulder -->
+    <path d="M 508 472 C 524 470 542 478 544 492 C 542 504 522 506 504 500 Z" fill="url(#skin)" stroke-width="2.4"/>
+    <path d="M 526 480 L 540 484 M 526 490 L 540 492" fill="none" stroke-width="1.6"/>
+
+    <!-- Seated partner's hands resting lightly on lap / partner's hand -->
+    <path d="M 402 522 C 398 576 414 614 468 634 C 490 642 508 632 502 614 C 474 598 446 576 440 536"
+          fill="url(#creamKnit)" stroke-width="2.8"/>
+    <ellipse cx="496" cy="626" rx="18" ry="12" fill="url(#skin)" stroke-width="2.2"/>
+
+    <!-- Seated partner neck & head tilted warmly inward -->
+    <path d="M 426 376 L 424 440 L 474 440 L 470 378 Z" fill="url(#skin)" stroke-width="2.6"/>
+    <!-- Long wavy hair behind seated partner -->
+    <path d="M 398 310 C 392 252 430 226 472 232 C 516 238 544 282 544 352 C 544 406 534 454 514 480 L 414 452 Z"
+          fill="#51463E" stroke-width="3"/>
+    <path d="M 406 296 C 402 344 416 382 446 394 C 476 402 502 374 504 328 C 506 282 486 254 454 254 C 424 254 408 272 406 296 Z"
+          fill="url(#skin)" stroke-width="3"/>
+    <!-- Hair parting sweep -->
+    <path d="M 402 308 C 408 264 438 244 476 256 C 498 264 510 292 508 326 C 520 288 506 244 468 236 C 430 228 400 256 398 296 Z"
+          fill="#5C5047" stroke-width="2.4"/>
+    <!-- Seated partner facial features -->
+    <path d="M 422 314 Q 434 308 446 314 M 462 314 Q 474 308 486 315" fill="none" stroke-width="2.4"/>
+    <circle cx="434" cy="324" r="3.4" fill="#23272D" stroke="none"/>
+    <circle cx="473" cy="324" r="3.4" fill="#23272D" stroke="none"/>
+    <path d="M 454 324 L 451 346 L 459 349" fill="none" stroke-width="2"/>
+    <path d="M 438 364 Q 454 374 470 364" fill="none" stroke-width="2.2"/>
+  </g>
+</svg>

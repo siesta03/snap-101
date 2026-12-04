@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <radialGradient id="bg" cx="62%" cy="34%" r="72%">
+      <stop offset="0%" stop-color="#96A0AB"/>
+      <stop offset="65%" stop-color="#7D8793"/>
+      <stop offset="100%" stop-color="#68727E"/>
+    </radialGradient>
+    <linearGradient id="skin" x1="0.8" y1="0.1" x2="0.15" y2="0.9">
+      <stop offset="0%" stop-color="#FBF8F3"/>
+      <stop offset="65%" stop-color="#EFE9DF"/>
+      <stop offset="100%" stop-color="#CFC6BA"/>
+    </linearGradient>
+    <linearGradient id="jacket" x1="0.9" y1="0.1" x2="0.1" y2="0.9">
+      <stop offset="0%" stop-color="#5B5D61"/>
+      <stop offset="55%" stop-color="#3E4044"/>
+      <stop offset="100%" stop-color="#282A2E"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="0.8" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#FAF7F2"/>
+      <stop offset="100%" stop-color="#DDD5C9"/>
+    </linearGradient>
+    <filter id="softWash" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <!-- Studio Cyclorama Sweep -->
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <ellipse cx="520" cy="360" rx="340" ry="380" fill="#FFFFFF" opacity="0.08" filter="url(#softWash)"/>
+
+  <!-- Soft shadow cast behind subject on studio left -->
+  <ellipse cx="330" cy="690" rx="190" ry="260" fill="#2A3038" opacity="0.16" filter="url(#softWash)"/>
+
+  <!-- 45-degree Angled Torso & Tailored Blazer (chest turned toward right key light) -->
+  <g stroke="#22262C" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Far (right) shoulder angled slightly away/forward toward light -->
+    <path d="M 248 532 C 218 575 194 690 184 820 L 210 1000 L 585 1000 C 594 870 594 745 574 630 C 556 540 520 495 470 474 L 348 476 C 304 484 268 504 248 532 Z"
+          fill="url(#jacket)" stroke-width="3.2"/>
+
+    <!-- Inner ivory shirt V-neck -->
+    <path d="M 358 476 L 456 474 L 472 548 L 432 768 L 352 572 Z"
+          fill="url(#shirt)" stroke-width="2.6"/>
+    <!-- Subtle shirt fold wash -->
+    <path d="M 390 545 C 402 612 406 678 418 742" fill="none" stroke="#B7AEA2" stroke-width="4" opacity="0.55"/>
+
+    <!-- Blazer lapels -->
+    <path d="M 354 476 L 314 554 L 352 586 L 328 620 L 424 770" fill="#4B4E53" stroke-width="2.8"/>
+    <path d="M 462 474 L 502 548 L 474 584 L 494 614 L 432 770" fill="#5A5D63" stroke-width="2.8"/>
+    <!-- Lapel stitch & pocket hint -->
+    <path d="M 488 708 L 548 696" fill="none" stroke="#22262C" stroke-width="2.4"/>
+
+    <!-- Relaxed front (left) arm dropping smoothly from 45-deg front shoulder -->
+    <path d="M 246 540 C 208 625 204 755 218 890 C 228 945 245 985 256 1000" fill="none" stroke-width="3.2"/>
+    <path d="M 294 632 C 288 730 294 845 304 1000" fill="none" stroke-width="2.6"/>
+    <!-- Graphite shading along shadow-side sleeve -->
+    <path d="M 224 610 C 216 720 226 835 244 960" fill="none" stroke="#181B20" stroke-width="18" opacity="0.24" filter="url(#softWash)"/>
+
+    <!-- Far arm resting naturally back -->
+    <path d="M 548 565 C 562 670 558 810 542 985" fill="none" stroke-width="2.8"/>
+    <path d="M 426 770 L 424 1000" fill="none" stroke-width="2.4" opacity="0.7"/>
+    <circle cx="448" cy="818" r="8" fill="#2A2D32" stroke-width="2"/>
+    <circle cx="446" cy="895" r="8" fill="#2A2D32" stroke-width="2"/>
+
+    <!-- Neck & collarbone shadow -->
+    <path d="M 366 392 L 358 486 C 385 512 435 512 456 480 L 444 398 Z" fill="url(#skin)" stroke-width="2.8"/>
+    <path d="M 366 402 C 378 446 394 468 418 474 C 392 480 370 468 360 448 Z" fill="#9E9489" opacity="0.38" stroke="none"/>
+    <path d="M 368 470 C 392 496 428 494 452 470" fill="none" stroke="#7A7269" stroke-width="2" opacity="0.65"/>
+
+    <!-- Head turned gracefully back toward lens (eyes near upper third y~305) -->
+    <!-- Back hair mass -->
+    <path d="M 318 272 C 304 205 344 148 416 146 C 484 144 522 192 510 264 C 504 300 492 332 478 348 L 338 340 Z"
+          fill="#35312E" stroke-width="3"/>
+    <!-- Ears -->
+    <path d="M 332 294 C 318 294 316 330 330 342 C 337 346 342 342 344 334" fill="url(#skin)" stroke-width="2.4"/>
+    <path d="M 476 292 C 490 294 490 328 476 340 C 470 344 465 340 464 332" fill="url(#skin)" stroke-width="2.4"/>
+
+    <!-- Face contour (sculpted jaw, subtle forward-chin elegance) -->
+    <path d="M 334 252 C 330 310 342 364 368 396 C 388 416 420 416 442 396 C 468 366 478 314 476 254 C 474 202 444 182 406 182 C 366 182 336 204 334 252 Z"
+          fill="url(#skin)" stroke-width="3"/>
+
+    <!-- Soft Rembrandt-style cheek & jaw shadow on camera-left side -->
+    <path d="M 336 258 C 334 318 348 368 376 398 C 392 410 406 410 414 406 C 392 394 374 364 368 328 C 364 294 358 266 346 250 Z"
+          fill="#9E9488" opacity="0.34" stroke="none"/>
+    <!-- Subtle sunlit cheek highlight on right -->
+    <ellipse cx="440" cy="322" rx="22" ry="18" fill="#FFFFFF" opacity="0.45" stroke="none" filter="url(#softWash)"/>
+
+    <!-- Hair hairline & layered strands -->
+    <path d="M 326 266 C 332 216 364 192 410 192 C 446 192 470 208 480 248 C 492 212 480 166 436 154 C 382 140 330 174 320 226 C 316 244 320 258 326 266 Z"
+          fill="#3E3A36" stroke-width="2.6"/>
+    <path d="M 358 172 C 396 156 446 162 474 196" fill="none" stroke="#6E6760" stroke-width="2.2" opacity="0.7"/>
+    <path d="M 342 196 C 378 176 428 176 462 204" fill="none" stroke="#6E6760" stroke-width="1.8" opacity="0.6"/>
+
+    <!-- Eyebrows -->
+    <path d="M 356 276 Q 376 268 394 274" fill="none" stroke-width="3.2"/>
+    <path d="M 418 274 Q 438 267 458 275" fill="none" stroke-width="3.2"/>
+
+    <!-- Eyes looking directly into lens -->
+    <path d="M 360 296 Q 376 287 392 296 Q 376 303 360 296 Z" fill="#FFFFFF" stroke-width="2.2"/>
+    <circle cx="377" cy="295" r="5.5" fill="#2A2D32" stroke="none"/>
+    <circle cx="379" cy="293" r="1.8" fill="#FFFFFF" stroke="none"/>
+
+    <path d="M 420 296 Q 436 287 453 296 Q 436 303 420 296 Z" fill="#FFFFFF" stroke-width="2.2"/>
+    <circle cx="436" cy="295" r="5.5" fill="#2A2D32" stroke="none"/>
+    <circle cx="438" cy="293" r="1.8" fill="#FFFFFF" stroke="none"/>
+
+    <!-- Nose bridge & soft left-side shadow -->
+    <path d="M 407 284 L 404 334 C 404 342 414 344 418 338" fill="none" stroke-width="2.2"/>
+    <path d="M 396 338 Q 406 344 418 339" fill="none" stroke-width="1.8" opacity="0.7"/>
+    <path d="M 404 294 L 394 336 L 406 340 Z" fill="#9E9488" opacity="0.28" stroke="none"/>
+
+    <!-- Relaxed calm mouth -->
+    <path d="M 384 366 Q 406 361 428 366" fill="none" stroke-width="2.2"/>
+    <path d="M 388 367 Q 406 377 424 367" fill="#D4B7A8" fill-opacity="0.45" stroke-width="1.8"/>
+    <path d="M 397 385 Q 406 388 415 385" fill="none" stroke="#8C837A" stroke-width="1.6" opacity="0.6"/>
+  </g>
+</svg>

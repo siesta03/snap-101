@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <radialGradient id="bg" cx="64%" cy="28%" r="76%">
+      <stop offset="0%" stop-color="#96A0AC"/>
+      <stop offset="58%" stop-color="#7A8490"/>
+      <stop offset="100%" stop-color="#5F6975"/>
+    </radialGradient>
+    <linearGradient id="skin" x1="0.88" y1="0.1" x2="0.12" y2="0.9">
+      <stop offset="0%" stop-color="#FBF8F3"/>
+      <stop offset="58%" stop-color="#EFE7DC"/>
+      <stop offset="100%" stop-color="#C8BDB0"/>
+    </linearGradient>
+    <linearGradient id="blazer" x1="0.85" y1="0.05" x2="0.15" y2="0.95">
+      <stop offset="0%" stop-color="#434954"/>
+      <stop offset="52%" stop-color="#292E36"/>
+      <stop offset="100%" stop-color="#191C22"/>
+    </linearGradient>
+    <linearGradient id="trouser" x1="0.8" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#343942"/>
+      <stop offset="100%" stop-color="#1A1D23"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#B09374"/>
+      <stop offset="100%" stop-color="#765D45"/>
+    </linearGradient>
+    <filter id="wash" x="-12%" y="-12%" width="124%" height="124%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <!-- Calibrated Studio Cyclorama with off-axis key falloff -->
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <ellipse cx="425" cy="918" rx="250" ry="34" fill="#1C2026" opacity="0.3" filter="url(#wash)"/>
+  <path d="M 110 885 L 690 885" stroke="#535C68" stroke-width="1.5" opacity="0.35"/>
+
+  <g stroke="#20242A" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Minimalist Studio Apple Box & Stool -->
+    <polygon points="205,650 385,622 440,656 260,686" fill="url(#wood)" stroke-width="2.8"/>
+    <polygon points="205,650 260,686 260,884 205,846" fill="#7D644B" stroke-width="2.6"/>
+    <polygon points="260,686 440,656 440,854 260,884" fill="#9A7F62" stroke-width="2.6"/>
+    <!-- Apple box hand cutout -->
+    <rect x="322" y="742" width="58" height="22" rx="11" fill="#46382B" stroke="#22262C" stroke-width="2"/>
+
+    <!-- Back tucked leg (heel tucked beneath stool for clean angular triangle) -->
+    <path d="M 358 636 C 420 644 456 672 442 732 L 382 868 L 344 862 L 380 726 L 314 680 Z"
+          fill="url(#trouser)" stroke-width="3"/>
+    <path d="M 342 860 L 384 866 L 392 894 L 324 892 Z" fill="#181B20" stroke-width="2.5"/>
+
+    <!-- Extended diagonal front leg reaching toward lower-right corner -->
+    <path d="M 294 592 C 378 584 470 598 518 648 L 622 874 L 568 886 L 464 686 C 414 676 346 672 288 656 Z"
+          fill="url(#trouser)" stroke-width="3.2"/>
+    <path d="M 464 686 L 594 876" fill="none" stroke="#4D5462" stroke-width="2" opacity="0.55"/>
+    <!-- Sleek pointed editorial ankle boot -->
+    <path d="M 568 882 L 624 870 L 672 912 C 676 918 670 924 656 924 L 570 922 Z"
+          fill="#171A1F" stroke-width="2.8"/>
+
+    <!-- Back arm anchored lightly behind hip on apple box -->
+    <path d="M 314 402 C 254 452 224 532 238 614 L 266 644 L 288 632 C 276 566 290 502 332 454 Z"
+          fill="url(#blazer)" stroke-width="3"/>
+    <path d="M 252 634 C 260 652 282 658 296 646 L 284 628 Z" fill="url(#skin)" stroke-width="2.2"/>
+
+    <!-- Tailored Blazer & Torso leaning 15 deg forward toward camera -->
+    <path d="M 308 386 C 350 364 434 366 476 394 C 504 452 486 536 446 614 L 292 618 C 280 546 286 462 308 386 Z"
+          fill="url(#blazer)" stroke-width="3.2"/>
+    <!-- Crisp blazer lapel & minimalist inner turtleneck -->
+    <path d="M 378 370 L 424 374 L 408 486 L 372 478 Z" fill="#1D2128" stroke-width="2.2"/>
+    <path d="M 358 372 L 382 474 L 350 452 Z M 446 376 L 410 478 L 448 456 Z" fill="#353B45" stroke-width="2.2"/>
+    <!-- Key-light highlight stroke along right blazer shoulder -->
+    <path d="M 456 392 C 476 426 474 476 464 522" fill="none" stroke="#858F9E" stroke-width="2.2" opacity="0.55"/>
+
+    <!-- Front Arm: forearm resting gently across raised front knee -->
+    <path d="M 464 402 C 512 452 528 532 496 602 L 420 622 L 414 590 L 466 566 C 476 520 464 470 442 436 Z"
+          fill="url(#blazer)" stroke-width="3.2"/>
+    <!-- Relaxed elongated editorial hand draping lightly off front knee -->
+    <path d="M 418 592 C 392 598 374 618 368 648 C 378 652 388 644 396 630 L 404 652 C 414 652 418 638 424 620 Z"
+          fill="url(#skin)" stroke-width="2.4"/>
+
+    <!-- Elongated Neck & Sculpted Editorial Head -->
+    <path d="M 378 318 L 378 378 C 398 392 424 390 436 374 L 434 316 Z" fill="url(#skin)" stroke-width="2.6"/>
+    <!-- Sleek pulled-back hair bun silhouette -->
+    <ellipse cx="354" cy="230" rx="34" ry="30" fill="#23252A" stroke-width="2.4"/>
+    <path d="M 352 214 C 354 176 382 156 416 156 C 454 156 476 184 474 226 C 470 278 454 318 428 338 C 408 352 384 348 368 330 C 350 304 346 258 352 214 Z"
+          fill="url(#skin)" stroke-width="3"/>
+    <!-- Hairline sweep -->
+    <path d="M 350 236 C 344 192 372 152 418 152 C 454 152 474 176 476 206 C 454 186 416 184 388 198 C 370 208 362 232 362 260 Z"
+          fill="#25282E" stroke-width="2.6"/>
+    <!-- Cheekbone shadow accent -->
+    <path d="M 374 282 C 382 302 394 318 410 326" fill="none" stroke="#8C8074" stroke-width="2" opacity="0.45"/>
+
+    <!-- Calm, direct editorial gaze -->
+    <path d="M 382 238 Q 396 232 410 237 M 430 236 Q 445 231 458 236" fill="none" stroke-width="2.6"/>
+    <circle cx="398" cy="252" r="4.2" fill="#20242A" stroke="none"/>
+    <circle cx="443" cy="252" r="4.2" fill="#20242A" stroke="none"/>
+    <path d="M 421 248 L 424 282 L 415 286" fill="none" stroke-width="2"/>
+    <path d="M 402 308 Q 418 313 434 307" fill="none" stroke-width="2.3"/>
+  </g>
+</svg>

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <radialGradient id="bg" cx="56%" cy="32%" r="74%">
+      <stop offset="0%" stop-color="#949EA9"/>
+      <stop offset="65%" stop-color="#7B8591"/>
+      <stop offset="100%" stop-color="#646E7A"/>
+    </radialGradient>
+    <linearGradient id="skin" x1="0.8" y1="0.1" x2="0.15" y2="0.9">
+      <stop offset="0%" stop-color="#FBF8F3"/>
+      <stop offset="65%" stop-color="#EFE8DD"/>
+      <stop offset="100%" stop-color="#CDC3B6"/>
+    </linearGradient>
+    <linearGradient id="gown" x1="0.85" y1="0" x2="0.15" y2="1">
+      <stop offset="0%" stop-color="#3E434D"/>
+      <stop offset="55%" stop-color="#272B32"/>
+      <stop offset="100%" stop-color="#181B20"/>
+    </linearGradient>
+    <linearGradient id="stole" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#93B7D8"/>
+      <stop offset="100%" stop-color="#52769B"/>
+    </linearGradient>
+    <filter id="wash" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <!-- Studio Cyclorama -->
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <ellipse cx="415" cy="918" rx="220" ry="34" fill="#1D2228" opacity="0.28" filter="url(#wash)"/>
+
+  <g stroke="#20242A" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Classic Armless Studio Posing Stool angled 45 deg -->
+    <path d="M 278 672 L 478 672 L 484 700 L 272 700 Z" fill="#8C7156" stroke-width="3"/>
+    <path d="M 304 700 L 284 912 M 452 700 L 470 912 M 378 700 L 378 902" fill="none" stroke="#624D3A" stroke-width="11"/>
+    <path d="M 304 700 L 284 912 M 452 700 L 470 912" fill="none" stroke="#22262C" stroke-width="2.4"/>
+
+    <!-- Seated Graduate perched tall on front edge of stool -->
+    <!-- Draped lower gown & angled knees/legs toward camera-right -->
+    <path d="M 284 624 L 476 620 C 538 626 574 662 568 724 L 542 904 L 440 904 L 424 756 L 308 738 C 280 722 272 674 284 624 Z"
+          fill="url(#gown)" stroke-width="3.2"/>
+    <!-- Shoes peeking cleanly beneath hem -->
+    <path d="M 442 902 L 494 902 L 508 920 L 438 920 Z" fill="#1E2126" stroke-width="2.4"/>
+    <path d="M 504 896 L 552 896 L 568 914 L 500 914 Z" fill="#1E2126" stroke-width="2.4"/>
+
+    <!-- Upper academic gown leaning 10 deg forward toward softbox -->
+    <path d="M 294 426 C 330 404 420 404 468 430 C 504 484 514 558 504 644 L 282 644 C 272 562 276 482 294 426 Z"
+          fill="url(#gown)" stroke-width="3.2"/>
+    <path d="M 326 490 C 318 552 316 610 318 654" fill="none" stroke="#4D5460" stroke-width="2.4" opacity="0.6"/>
+
+    <!-- Smooth flat academic stole framing lapels -->
+    <path d="M 340 412 L 376 414 L 382 652 L 332 650 Z" fill="url(#stole)" stroke-width="2.6"/>
+    <path d="M 408 414 L 444 412 L 462 650 L 414 652 Z" fill="url(#stole)" stroke-width="2.6"/>
+    <path d="M 366 414 L 392 480 L 418 414 Z" fill="#F8F5F0" stroke-width="2.2"/>
+
+    <!-- Sleeves & forearms resting naturally toward front knee -->
+    <path d="M 296 446 C 266 520 278 604 348 634 L 408 646" fill="url(#gown)" stroke-width="3"/>
+    <path d="M 468 446 C 506 518 514 592 478 634 L 442 646" fill="url(#gown)" stroke-width="3"/>
+
+    <!-- Leather Diploma Folder resting diagonally across front knee -->
+    <g transform="rotate(-10 436 656)">
+      <rect x="346" y="618" width="182" height="72" rx="8" fill="#3B495C" stroke="#1E232A" stroke-width="3"/>
+      <rect x="358" y="628" width="158" height="52" rx="4" fill="none" stroke="#D4B06A" stroke-width="1.8" opacity="0.8"/>
+      <circle cx="437" cy="654" r="10" fill="none" stroke="#D4B06A" stroke-width="1.8"/>
+    </g>
+
+    <!-- Relaxed open fingers resting lightly over diploma cover -->
+    <path d="M 374 636 C 392 624 418 630 424 648 C 418 664 394 666 374 656 Z" fill="url(#skin)" stroke-width="2.4"/>
+    <path d="M 442 630 C 460 618 484 624 488 642 C 482 658 460 660 442 650 Z" fill="url(#skin)" stroke-width="2.4"/>
+
+    <!-- Neck & Head -->
+    <path d="M 366 352 L 364 418 C 386 436 414 434 428 416 L 424 352 Z" fill="url(#skin)" stroke-width="2.6"/>
+    <path d="M 332 252 C 328 298 342 342 368 364 C 388 380 416 378 434 362 C 458 338 466 296 462 252 Z"
+          fill="url(#skin)" stroke-width="3"/>
+    <path d="M 328 256 C 320 288 322 326 334 348 L 346 332 C 340 306 340 278 344 256 Z" fill="#342E2A" stroke-width="2.2"/>
+    <path d="M 462 256 C 470 288 468 326 456 348 L 444 332 C 450 306 450 278 446 256 Z" fill="#342E2A" stroke-width="2.2"/>
+
+    <!-- Mortarboard Cap -->
+    <path d="M 332 256 C 338 218 364 202 398 202 C 432 202 458 218 462 256 C 424 244 370 244 332 256 Z"
+          fill="#252930" stroke-width="2.6"/>
+    <polygon points="264,204 398,158 532,202 398,242" fill="#30353D" stroke-width="3"/>
+    <circle cx="398" cy="198" r="5" fill="#D4B06A" stroke-width="1.8"/>
+    <path d="M 402 198 C 448 202 492 212 508 234 L 514 298" fill="none" stroke="#D4B06A" stroke-width="4.5"/>
+
+    <!-- Warm composed expression -->
+    <path d="M 356 276 Q 372 270 386 276 M 408 276 Q 424 270 438 276" fill="none" stroke-width="2.6"/>
+    <circle cx="372" cy="291" r="4.2" fill="#23272D" stroke="none"/>
+    <circle cx="422" cy="291" r="4.2" fill="#23272D" stroke="none"/>
+    <path d="M 397 286 L 395 318 L 404 321" fill="none" stroke-width="2"/>
+    <path d="M 376 340 Q 398 352 420 340" fill="none" stroke-width="2.3"/>
+  </g>
+</svg>
