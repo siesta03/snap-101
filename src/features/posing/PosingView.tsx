@@ -46,7 +46,7 @@ export function PosingView() {
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [difficultyFilter, setDifficultyFilter] =
     useState<DifficultyFilter>('All');
-  const [displayMode, setDisplayMode] = useState<PoseDisplayMode>('silhouette');
+  const [displayMode, setDisplayMode] = useState<PoseDisplayMode>('photo');
   const [onlySaved, setOnlySaved] = useState(false);
   const [activeDetailPoseId, setActiveDetailPoseId] = useState<string | null>(
     null,

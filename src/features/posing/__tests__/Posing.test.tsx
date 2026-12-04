@@ -100,10 +100,17 @@ describe('Posing Assistant — Studio/Outdoor & Photo-Ready Upgrade', () => {
     expect(screen.getByText('Showing 1 of 16 poses')).toBeInTheDocument();
   });
 
-  it('switches Display Mode (Silhouette Guide, Photo Reference, Overlay) and opens the Pose Detail Modal', () => {
+  it('switches Display Mode (Photo Reference, Silhouette Guide, Overlay) and opens the Pose Detail Modal', () => {
     render(<PosingView />);
 
+    const posesWithPhoto = POSE_LIBRARY.filter((p) => Boolean(p.photoUrl)).length;
+    const posesWithoutPhoto = POSE_LIBRARY.length - posesWithPhoto;
+    expect(posesWithPhoto).toBe(6);
+
     const modeGroup = screen.getByRole('group', { name: 'Pose display mode' });
+    const silhouetteBtn = within(modeGroup).getByRole('button', {
+      name: 'Silhouette Guide',
+    });
     const photoBtn = within(modeGroup).getByRole('button', {
       name: 'Photo Reference',
     });
@@ -111,21 +118,28 @@ describe('Posing Assistant — Studio/Outdoor & Photo-Ready Upgrade', () => {
       name: 'Overlay',
     });
 
-    // Default Silhouette mode has no "Photo slot ready" badge
+    // Default Photo Reference mode renders real images for populated sketches and graceful slots for the rest
+    expect(photoBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(document.querySelectorAll('img')).toHaveLength(posesWithPhoto);
+    expect(screen.getAllByText('Photo slot ready')).toHaveLength(
+      posesWithoutPhoto,
+    );
+
+    // Silhouette Guide mode hides photos and "Photo slot ready" badges
+    fireEvent.click(silhouetteBtn);
+    expect(silhouetteBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(document.querySelectorAll('img')).toHaveLength(0);
     expect(screen.queryByText(/Photo slot ready/i)).not.toBeInTheDocument();
 
-    // Photo Reference mode gracefully displays vector silhouettes with "Photo slot ready" badge (zero broken <img>)
-    fireEvent.click(photoBtn);
-    expect(photoBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getAllByText('Photo slot ready').length).toBe(16);
-    expect(document.querySelectorAll('img')).toHaveLength(0);
-
-    // Overlay mode also stays graceful when photoUrl is not yet populated
+    // Overlay mode renders populated photos with translucent SVG overlay layer on top
     fireEvent.click(overlayBtn);
     expect(overlayBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getAllByText('Photo slot ready').length).toBe(16);
+    expect(document.querySelectorAll('img')).toHaveLength(posesWithPhoto);
+    expect(screen.getAllByTestId('pose-overlay-layer')).toHaveLength(
+      posesWithPhoto,
+    );
 
-    // Open Pose Detail Modal for a Studio pose
+    // Open Pose Detail Modal for a Studio pose without a photo yet
     fireEvent.click(
       screen.getByRole('button', {
         name: 'Open full guide for 45° Back-Foot Weight Shift',

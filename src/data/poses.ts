@@ -111,7 +111,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'full-body',
     silhouetteId: 'solo-wall-lean',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center 22%',
+    photoUrl: '/images/poses/solo-wall-lean.jpg',
+    photoFocalPoint: 'center 16%',
     environmentTips: [
       'Seek open shade along textured brick, stone, or concrete facades to avoid harsh midday raccoon-eye shadows.',
       'Shoot slightly down the length of the wall rather than flat-on so receding perspective lines frame the subject.',
@@ -177,7 +178,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'waist-up',
     silhouetteId: 'couple-forehead-close',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center 25%',
+    photoUrl: '/images/poses/couple-forehead-close.jpg',
+    photoFocalPoint: 'center 20%',
     environmentTips: [
       'Use a large octabox or umbrella centered slightly high so both faces share even soft falloff without one nose casting a shadow on the other.',
       'Step down to f/4–f/5.6 in studio strobes so both partners’ eyes stay razor-sharp together.',
@@ -241,7 +243,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'full-body',
     silhouetteId: 'couple-walk-glance',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center 30%',
+    photoUrl: '/images/poses/couple-walk-glance.jpg',
+    photoFocalPoint: 'center 26%',
     environmentTips: [
       'Use wide tree-lined avenues, boardwalks, or bridge railings as natural leading lines converging behind the couple.',
       'Keep shutter at 1/500s+ with continuous autofocus (AF-C) so walking steps and flowing clothes freeze crisply.',
@@ -371,7 +374,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'full-body',
     silhouetteId: 'grad-cap-toss',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center 30%',
+    photoUrl: '/images/poses/grad-cap-toss.jpg',
+    photoFocalPoint: 'center 32%',
     environmentTips: [
       'Position open sky or clean campus rooflines behind the graduate so the dark airborne mortarboard pops with crisp silhouette contrast.',
       'Dial shutter speed to 1/1000s+ in burst mode to freeze the spinning tassel and peak celebratory jump.',
@@ -437,7 +441,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'close-up',
     silhouetteId: 'editorial-jawline-frame',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center 24%',
+    photoUrl: '/images/poses/editorial-jawline-frame.jpg',
+    photoFocalPoint: 'center 22%',
     environmentTips: [
       'Use a high centered beauty dish or Butterfly softbox plus a white clamshell bounce below to sculpt cheekbones cleanly.',
       'Keep a dark neutral studio backdrop 2m+ behind so skin tones and hand contours carry full graphic impact.',
@@ -501,7 +506,8 @@ export const POSE_LIBRARY: readonly PoseReference[] = [
     framing: 'full-body',
     silhouetteId: 'editorial-triangle-power',
     silhouetteSvgPath: 'M60,30',
-    photoFocalPoint: 'center 24%',
+    photoUrl: '/images/poses/editorial-triangle-power.jpg',
+    photoFocalPoint: 'center 18%',
     environmentTips: [
       'Frame against bold modern concrete, steel walkways, or minimalist sky horizons so negative space amplifies the angular silhouette.',
       'Shoot from waist-to-knee height on a 35mm lens during crisp late-afternoon directional sunlight for magazine stature.',

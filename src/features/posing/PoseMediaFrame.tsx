@@ -10,6 +10,23 @@ interface PoseMediaFrameProps {
   showSlotPathHint?: boolean;
 }
 
+function resolveAssetUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('data:') ||
+    trimmed.startsWith('blob:')
+  ) {
+    return trimmed;
+  }
+  const base = import.meta.env.BASE_URL || '/';
+  if (trimmed.startsWith('/')) {
+    return `${base.replace(/\/$/, '')}${trimmed}`;
+  }
+  return `${base}${trimmed}`;
+}
+
 export function PoseMediaFrame({
   pose,
   displayMode,
@@ -19,23 +36,26 @@ export function PoseMediaFrame({
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   const hasPhotoUrl = Boolean(pose.photoUrl && pose.photoUrl.trim().length > 0);
-  const photoFailed = hasPhotoUrl && failedUrl === pose.photoUrl;
-  const canDisplayPhoto = hasPhotoUrl && !photoFailed;
+  const resolvedPhotoUrl = hasPhotoUrl && pose.photoUrl
+    ? resolveAssetUrl(pose.photoUrl)
+    : undefined;
+  const photoFailed = Boolean(resolvedPhotoUrl && failedUrl === resolvedPhotoUrl);
+  const canDisplayPhoto = Boolean(resolvedPhotoUrl && !photoFailed);
 
   const wantsPhoto = displayMode === 'photo' || displayMode === 'overlay';
   const showPhotoSlotReadyBadge = wantsPhoto && !canDisplayPhoto;
 
   return (
     <div className={`relative w-full overflow-hidden bg-darkroom-elevated ${aspectClassName}`}>
-      {wantsPhoto && canDisplayPhoto ? (
+      {wantsPhoto && canDisplayPhoto && resolvedPhotoUrl ? (
         <>
           <img
-            src={pose.photoUrl}
+            src={resolvedPhotoUrl}
             alt={`${pose.title} — ${pose.environment === 'studio' ? 'Studio' : 'Outdoor'} pose reference`}
             style={{ objectPosition: pose.photoFocalPoint ?? 'center top' }}
             loading="lazy"
             decoding="async"
-            onError={() => setFailedUrl(pose.photoUrl ?? null)}
+            onError={() => setFailedUrl(resolvedPhotoUrl)}
             className="h-full w-full object-cover"
           />
           {displayMode === 'overlay' ? (
